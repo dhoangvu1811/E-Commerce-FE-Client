@@ -1,5 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react'
 
+import { useRouter } from 'next/navigation'
+
 import Image from 'next/image'
 
 import type { SubmitHandler } from 'react-hook-form';
@@ -8,10 +10,17 @@ import { useForm } from 'react-hook-form'
 import toast from 'react-hot-toast'
 
 import { useAppDispatch, useAppSelector } from '@/redux/store'
-import { updateProfile, changePassword, uploadAvatar, fetchProfile } from '@/redux/slices/authSlice'
+import {
+  updateProfile,
+  changePassword,
+  uploadAvatar,
+  fetchProfile,
+  clearAuth
+} from '@/redux/slices/authSlice'
 import type { UpdateProfileRequest, ChangePasswordRequest } from '@/types/auth.type'
 
 const AccountDetails = () => {
+  const router = useRouter()
   const dispatch = useAppDispatch()
   const { user } = useAppSelector((state) => state.authReducer)
   const [uploadingAvatar, setUploadingAvatar] = useState(false)
@@ -78,17 +87,14 @@ const AccountDetails = () => {
   ) => {
     try {
       await dispatch(changePassword(data)).unwrap()
-      toast.success('Đổi mật khẩu thành công')
+      toast.success('Đổi mật khẩu thành công. Vui lòng đăng nhập lại.')
       resetPassword()
 
-
-      // Re-fetch profile to update typeAccount (OAuth → LOCAL) in Redux state
-      // This may fail if sessions were revoked (expected behavior for password change)
-      try {
-        await dispatch(fetchProfile()).unwrap()
-      } catch {
-        // Session revoked after password change — user will be redirected to login
-      }
+      // Password changed -> backend revokes all sessions, so force re-login on FE.
+      dispatch(clearAuth())
+      setTimeout(() => {
+        router.push('/signin')
+      }, 1000)
     } catch (error: any) {
       // Error toast handled by axios interceptor
       resetPassword()
@@ -406,7 +412,15 @@ return
                 id='newPassword'
                 {...registerPassword('newPassword', {
                   required: 'Required',
-                  minLength: { value: 6, message: 'Min 6 chars' }
+                  minLength: {
+                    value: 8,
+                    message: 'Mật khẩu phải có ít nhất 8 ký tự'
+                  },
+                  pattern: {
+                    value: /^(?=.*[a-zA-Z])(?=.*\d)[A-Za-z\d\W]{8,256}$/,
+                    message:
+                      'Mật khẩu phải có ít nhất 8 ký tự, bao gồm chữ cái và số'
+                  }
                 })}
                 className='rounded-md border border-gray-3 bg-gray-1 placeholder:text-dark-5 w-full py-2.5 px-5 pr-12 outline-none duration-200 focus:border-transparent focus:shadow-input focus:ring-2 focus:ring-blue/20'
               />
