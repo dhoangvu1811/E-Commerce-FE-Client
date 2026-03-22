@@ -1,3 +1,5 @@
+import type { ApiResponse } from '@/types/api.type'
+
 export interface ReviewUser {
   id: number
   name: string
@@ -33,11 +35,7 @@ export interface ReviewEligibility {
   myReview: ReviewItem | null
 }
 
-export interface ReviewApiResponse<T> {
-  code: number
-  message: string
-  data: T
-}
+export type ReviewApiResponse<T> = ApiResponse<T>
 
 export interface CreateReviewPayload {
   productId: number

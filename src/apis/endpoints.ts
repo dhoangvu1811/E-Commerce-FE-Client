@@ -22,6 +22,8 @@ export const API_ENDPOINTS = {
     REFRESH_TOKEN: '/users/refresh-token',
     SEND_VERIFICATION_EMAIL: '/users/send-verification-email',
     VERIFY_ACCOUNT: '/users/verify-account',
+    FORGOT_PASSWORD: '/users/forgot-password',
+    RESET_PASSWORD: '/users/reset-password',
     GOOGLE: '/users/auth/google',
     GOOGLE_CALLBACK: '/users/auth/google/callback',
     FACEBOOK: '/users/auth/facebook',

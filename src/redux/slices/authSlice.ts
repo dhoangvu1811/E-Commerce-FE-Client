@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 
 import { authService } from '@/services/auth.service'
@@ -10,7 +11,9 @@ import type {
   UpdateProfileRequest,
   SendVerificationEmailRequest,
   VerifyAccountRequest,
-  RevokeSessionRequest
+  RevokeSessionRequest,
+  ForgotPasswordRequest,
+  ResetPasswordRequest
 } from '@/types/auth.type'
 
 interface AuthState {
@@ -18,7 +21,7 @@ interface AuthState {
   isAuthenticated: boolean
   loading: boolean
   error: string | null
-  initialized: boolean  // true sau khi fetchProfile đã resolve hoặc reject lần đầu
+  initialized: boolean // true sau khi fetchProfile đã resolve hoặc reject lần đầu
 }
 
 const initialState: AuthState = {
@@ -30,66 +33,43 @@ const initialState: AuthState = {
 }
 
 // Thunks
-export const login = createAsyncThunk(
-  'auth/login',
-  async (data: LoginRequest, { rejectWithValue }) => {
-    try {
-      const response = await authService.login(data)
+export const login = createAsyncThunk('auth/login', async (data: LoginRequest, { rejectWithValue }) => {
+  try {
+    const response = await authService.login(data)
 
-      
-return response.data.data
-    } catch (error: any) {
-      return rejectWithValue(
-        error.response?.data?.message || 'Đăng nhập thất bại'
-      )
-    }
+    return response.data.data
+  } catch (error: any) {
+    return rejectWithValue(error.response?.data?.message || 'Đăng nhập thất bại')
   }
-)
+})
 
-export const register = createAsyncThunk(
-  'auth/register',
-  async (data: RegisterRequest, { rejectWithValue }) => {
-    try {
-      const response = await authService.register(data)
+export const register = createAsyncThunk('auth/register', async (data: RegisterRequest, { rejectWithValue }) => {
+  try {
+    const response = await authService.register(data)
 
-      
-return response.data.data
-    } catch (error: any) {
-      return rejectWithValue(
-        error.response?.data?.message || 'Đăng ký thất bại'
-      )
-    }
+    return response.data.data
+  } catch (error: any) {
+    return rejectWithValue(error.response?.data?.message || 'Đăng ký thất bại')
   }
-)
+})
 
-export const logout = createAsyncThunk(
-  'auth/logout',
-  async (_, { rejectWithValue }) => {
-    try {
-      await authService.logout()
-    } catch (error: any) {
-      return rejectWithValue(
-        error.response?.data?.message || 'Đăng xuất thất bại'
-      )
-    }
+export const logout = createAsyncThunk('auth/logout', async (_, { rejectWithValue }) => {
+  try {
+    await authService.logout()
+  } catch (error: any) {
+    return rejectWithValue(error.response?.data?.message || 'Đăng xuất thất bại')
   }
-)
+})
 
-export const fetchProfile = createAsyncThunk(
-  'auth/fetchProfile',
-  async (_, { rejectWithValue }) => {
-    try {
-      const response = await userService.getProfile()
+export const fetchProfile = createAsyncThunk('auth/fetchProfile', async (_, { rejectWithValue }) => {
+  try {
+    const response = await userService.getProfile()
 
-      
-return response.data.data
-    } catch (error: any) {
-      return rejectWithValue(
-        error.response?.data?.message || 'Lấy thông tin người dùng thất bại'
-      )
-    }
+    return response.data.data
+  } catch (error: any) {
+    return rejectWithValue(error.response?.data?.message || 'Lấy thông tin người dùng thất bại')
   }
-)
+})
 
 export const updateProfile = createAsyncThunk(
   'auth/updateProfile',
@@ -97,12 +77,9 @@ export const updateProfile = createAsyncThunk(
     try {
       const response = await userService.updateProfile(data)
 
-      
-return response.data.data
+      return response.data.data
     } catch (error: any) {
-      return rejectWithValue(
-        error.response?.data?.message || 'Cập nhật thông tin thất bại'
-      )
+      return rejectWithValue(error.response?.data?.message || 'Cập nhật thông tin thất bại')
     }
   }
 )
@@ -113,9 +90,7 @@ export const changePassword = createAsyncThunk(
     try {
       await userService.changePassword(data)
     } catch (error: any) {
-      return rejectWithValue(
-        error.response?.data?.message || 'Đổi mật khẩu thất bại'
-      )
+      return rejectWithValue(error.response?.data?.message || 'Đổi mật khẩu thất bại')
     }
   }
 )
@@ -126,13 +101,11 @@ export const sendVerificationEmail = createAsyncThunk(
     try {
       const response = await authService.sendVerificationEmail(data)
 
-      
-return response.data.data
+      return response.data.data
     } catch (error: any) {
       const message = error.response?.data?.message || 'Gửi email xác thực thất bại'
 
-      
-return rejectWithValue(message)
+      return rejectWithValue(message)
     }
   }
 )
@@ -143,63 +116,78 @@ export const verifyAccount = createAsyncThunk(
     try {
       const response = await authService.verifyAccount(data)
 
-      
-return response.data.data
+      return response.data.data
     } catch (error: any) {
       const message = error.response?.data?.message || 'Xác minh tài khoản thất bại'
 
-      
-return rejectWithValue(message)
+      return rejectWithValue(message)
     }
   }
 )
 
-export const uploadAvatar = createAsyncThunk(
-  'auth/uploadAvatar',
-  async (file: File, { rejectWithValue }) => {
+export const forgotPassword = createAsyncThunk(
+  'auth/forgotPassword',
+  async (data: ForgotPasswordRequest, { rejectWithValue }) => {
     try {
-      const response = await userService.uploadAvatar(file)
+      const response = await authService.forgotPassword(data)
 
-      
-return response.data.data
+      return response.data.data
     } catch (error: any) {
-      const message = error.response?.data?.message || 'Upload ảnh thất bại'
+      const message = error.response?.data?.message || 'Gửi yêu cầu quên mật khẩu thất bại'
 
-      
-return rejectWithValue(message)
+      return rejectWithValue(message)
     }
   }
 )
 
-export const fetchMySessions = createAsyncThunk(
-  'auth/fetchMySessions',
-  async (_, { rejectWithValue }) => {
+export const resetPassword = createAsyncThunk(
+  'auth/resetPassword',
+  async (data: ResetPasswordRequest, { rejectWithValue }) => {
     try {
-      const response = await userService.getMySessions()
-
-      
-return response.data.data
+      await authService.resetPassword(data)
     } catch (error: any) {
-      const message = error.response?.data?.message || 'Lấy danh sách phiên đăng nhập thất bại'
+      const message = error.response?.data?.message || 'Đặt lại mật khẩu thất bại'
 
-      
-return rejectWithValue(message)
+      return rejectWithValue(message)
     }
   }
 )
+
+export const uploadAvatar = createAsyncThunk('auth/uploadAvatar', async (file: File, { rejectWithValue }) => {
+  try {
+    const response = await userService.uploadAvatar(file)
+
+    return response.data.data
+  } catch (error: any) {
+    const message = error.response?.data?.message || 'Upload ảnh thất bại'
+
+    return rejectWithValue(message)
+  }
+})
+
+export const fetchMySessions = createAsyncThunk('auth/fetchMySessions', async (_, { rejectWithValue }) => {
+  try {
+    const response = await userService.getMySessions()
+
+    return response.data.data
+  } catch (error: any) {
+    const message = error.response?.data?.message || 'Lấy danh sách phiên đăng nhập thất bại'
+
+    return rejectWithValue(message)
+  }
+})
 
 export const revokeMySession = createAsyncThunk(
   'auth/revokeMySession',
   async (data: RevokeSessionRequest, { rejectWithValue }) => {
     try {
       await userService.revokeSession(data)
-      
-return data.sessionId
+
+      return data.sessionId
     } catch (error: any) {
       const message = error.response?.data?.message || 'Thu hồi phiên đăng nhập thất bại'
 
-      
-return rejectWithValue(message)
+      return rejectWithValue(message)
     }
   }
 )
@@ -208,17 +196,17 @@ const authSlice = createSlice({
   name: 'auth',
   initialState,
   reducers: {
-    clearAuth: (state) => {
+    clearAuth: state => {
       state.user = null
       state.isAuthenticated = false
       state.error = null
     }
   },
-  extraReducers: (builder) => {
+  extraReducers: builder => {
     builder
 
       // Login
-      .addCase(login.pending, (state) => {
+      .addCase(login.pending, state => {
         state.loading = true
         state.error = null
       })
@@ -233,17 +221,12 @@ const authSlice = createSlice({
       })
 
       // Register
-      .addCase(register.pending, (state) => {
+      .addCase(register.pending, state => {
         state.loading = true
         state.error = null
       })
-      .addCase(register.fulfilled, (state) => {
+      .addCase(register.fulfilled, state => {
         state.loading = false
-
-        // Usually register doesn't auto-login or returns user?
-        // API Doc says returns User.
-        // Assuming we redirect to login or auto-login.
-        // For now, simple state update if needed, or nothing.
       })
       .addCase(register.rejected, (state, action) => {
         state.loading = false
@@ -251,13 +234,13 @@ const authSlice = createSlice({
       })
 
       // Logout
-      .addCase(logout.fulfilled, (state) => {
+      .addCase(logout.fulfilled, state => {
         state.user = null
         state.isAuthenticated = false
       })
 
       // Fetch Profile
-      .addCase(fetchProfile.pending, (state) => {
+      .addCase(fetchProfile.pending, _state => {
         // Silent loading mostly? Or global loading
       })
       .addCase(fetchProfile.fulfilled, (state, action) => {
@@ -265,7 +248,7 @@ const authSlice = createSlice({
         state.user = action.payload
         state.initialized = true
       })
-      .addCase(fetchProfile.rejected, (state) => {
+      .addCase(fetchProfile.rejected, state => {
         state.user = null
         state.isAuthenticated = false
         state.initialized = true

@@ -166,12 +166,12 @@ const Signin = () => {
                   <p>Default Account: admin@gmail.com / 123456</p>
                 </div>
 
-                <a
-                  href='#'
+                <Link
+                  href='/forgot-password'
                   className='block text-center text-dark-4 mt-4.5 ease-out duration-200 hover:text-dark'
                 >
                   Forget your password?
-                </a>
+                </Link>
 
                 <span className='relative z-1 block font-medium text-center mt-4.5'>
                   <span className='block absolute -z-1 left-0 top-1/2 h-px w-full bg-gray-3'></span>
