@@ -7,6 +7,8 @@ import type {
   RegisterRequest,
   SendVerificationEmailRequest,
   VerifyAccountRequest,
+  ForgotPasswordRequest,
+  ResetPasswordRequest,
   User
 } from '@/types/auth.type'
 
@@ -48,6 +50,20 @@ export const authService = {
     return await axiosInstance.get<ApiResponse<User>>(
       API_ENDPOINTS.AUTH.VERIFY_ACCOUNT,
       { params }
+    )
+  },
+
+  forgotPassword: async (data: ForgotPasswordRequest) => {
+    return await axiosInstance.post<ApiResponse<{ expiresIn: string }>>(
+      API_ENDPOINTS.AUTH.FORGOT_PASSWORD,
+      data
+    )
+  },
+
+  resetPassword: async (data: ResetPasswordRequest) => {
+    return await axiosInstance.post<ApiResponse<null>>(
+      API_ENDPOINTS.AUTH.RESET_PASSWORD,
+      data
     )
   }
 }
