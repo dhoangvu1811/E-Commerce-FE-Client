@@ -1,3 +1,5 @@
+import type { ApiResponse } from '@/types/api.type'
+
 export interface ContactPayload {
   fullName: string
   email: string
@@ -15,11 +17,7 @@ export interface ContactItem {
   createdAt: string
 }
 
-export interface ContactApiResponse<T> {
-  code: number
-  message: string
-  data: T
-}
+export type ContactApiResponse<T> = ApiResponse<T>
 
 export interface ContactSubmitResult {
   contact: ContactItem
