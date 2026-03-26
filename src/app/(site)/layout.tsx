@@ -1,4 +1,5 @@
 "use client";
+import { Analytics } from "@vercel/analytics/next"
 import { useState, useEffect } from "react";
 
 import "../css/euclid-circular-a-font.css";
@@ -58,6 +59,7 @@ export default function RootLayout({
             <ScrollToTop />
             <Footer />
             <ToastProvider />
+            <Analytics />
           </>
         )}
       </body>
