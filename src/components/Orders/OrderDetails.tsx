@@ -145,8 +145,9 @@ const OrderDetails = ({ orderItem }: OrderDetailsProps) => {
                 {orderItem.shippingAddress.phone}
               </p>
               <p>
-                {orderItem.shippingAddress.address},{' '}
-                {orderItem.shippingAddress.city},{' '}
+                {orderItem.shippingAddress.addressLine},{' '}
+                {orderItem.shippingAddress.ward},{' '}
+                {orderItem.shippingAddress.district},{' '}
                 {orderItem.shippingAddress.province}
               </p>
             </div>

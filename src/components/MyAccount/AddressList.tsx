@@ -196,10 +196,10 @@ const AddressList = () => {
                   </span>
                 </p>
                 <p className='text-custom-sm text-dark-5'>
-                  {addr.address}
+                  {addr.addressLine}
                 </p>
                 <p className='text-custom-sm text-dark-5'>
-                  {addr.city}, {addr.province}
+                  {addr.ward}, {addr.district}, {addr.province}
                   {addr.postalCode ? ` - ${addr.postalCode}` : ''}
                 </p>
               </div>
@@ -251,7 +251,7 @@ const AddressList = () => {
       <ConfirmationModal
         isOpen={confirmOpen}
         title='Xóa địa chỉ'
-        message={`Bạn có chắc chắn muốn xóa địa chỉ "${addressToDelete?.fullName} - ${addressToDelete?.address}" không?`}
+        message={`Bạn có chắc chắn muốn xóa địa chỉ "${addressToDelete?.fullName} - ${addressToDelete?.addressLine}" không?`}
         onConfirm={handleConfirmDelete}
         onCancel={() => setConfirmOpen(false)}
         confirmText='Xóa'

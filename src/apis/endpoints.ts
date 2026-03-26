@@ -80,6 +80,15 @@ export const API_ENDPOINTS = {
     SET_DEFAULT: (id: number) => `/shipping-addresses/${id}/default`
   },
 
+  // Shipping fee and location metadata
+  SHIPPING: {
+    PROVINCES: '/shipping/locations/provinces',
+    DISTRICTS: '/shipping/locations/districts',
+    WARDS: '/shipping/locations/wards',
+    SERVICES: '/shipping/services',
+    QUOTE: '/shipping/quote'
+  },
+
   // Wishlist Management
   WISHLIST: {
     GET: '/wishlist',

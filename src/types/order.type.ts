@@ -37,9 +37,15 @@ export interface ShippingAddress {
   id?: string | number
   name: string
   phone: string
-  address: string
-  city: string
+  addressLine: string
+  address?: string
+  fullAddress: string
+  provinceId?: number
+  districtId?: number
+  district?: string
   province: string
+  wardCode?: string
+  ward?: string
   postalCode?: string
   isDefault?: boolean
 }
@@ -112,16 +118,9 @@ export interface CreateOrderPayload {
     productId: string | number
     quantity: number
   }>
-  shippingAddress: {
-    name: string
-    phone: string
-    address: string
-    city: string
-    province: string
-    postalCode?: string
-  }
+  shippingAddressId: number
+  shippingServiceId?: number
   voucherCode?: string
-  shippingFee?: number
   paymentMethod?: PaymentMethod
 }
 

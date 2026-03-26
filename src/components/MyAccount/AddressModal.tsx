@@ -13,6 +13,8 @@ import type {
   CreateShippingAddressPayload,
   UpdateShippingAddressPayload
 } from '@/types/shippingAddress.type'
+import { shippingService } from '@/services/shipping.service'
+import type { ShippingProvince, ShippingDistrict, ShippingWard } from '@/types/shipping.type'
 
 interface AddressModalProps {
   isOpen: boolean
@@ -33,14 +35,39 @@ const AddressModal = ({
   const [form, setForm] = useState({
     fullName: '',
     phone: '',
-    address: '',
-    city: '',
+    addressLine: '',
+    provinceId: 0,
     province: '',
+    districtId: 0,
+    district: '',
+    wardCode: '',
+    ward: '',
+    fullAddress: '',
     postalCode: '',
     isDefault: false
   })
 
   const [submitting, setSubmitting] = useState(false)
+  const [provinces, setProvinces] = useState<ShippingProvince[]>([])
+  const [districts, setDistricts] = useState<ShippingDistrict[]>([])
+  const [wards, setWards] = useState<ShippingWard[]>([])
+  const [locationLoading, setLocationLoading] = useState(false)
+
+  useEffect(() => {
+    if (!isOpen) return
+
+    const fetchProvinces = async () => {
+      try {
+        const res = await shippingService.getProvinces()
+
+        setProvinces(res.data.data || [])
+      } catch {
+        toast.error('Không tải được danh sách tỉnh/thành')
+      }
+    }
+
+    fetchProvinces()
+  }, [isOpen])
 
   // Populate form when editing
   useEffect(() => {
@@ -48,9 +75,14 @@ const AddressModal = ({
       setForm({
         fullName: editAddress.fullName,
         phone: editAddress.phone,
-        address: editAddress.address,
-        city: editAddress.city,
+        addressLine: editAddress.addressLine,
+        provinceId: editAddress.provinceId,
         province: editAddress.province,
+        districtId: editAddress.districtId,
+        district: editAddress.district,
+        wardCode: editAddress.wardCode,
+        ward: editAddress.ward,
+        fullAddress: editAddress.fullAddress,
         postalCode: editAddress.postalCode || '',
         isDefault: editAddress.isDefault
       })
@@ -58,16 +90,78 @@ const AddressModal = ({
       setForm({
         fullName: '',
         phone: '',
-        address: '',
-        city: '',
+        addressLine: '',
+        provinceId: 0,
         province: '',
+        districtId: 0,
+        district: '',
+        wardCode: '',
+        ward: '',
+        fullAddress: '',
         postalCode: '',
         isDefault: false
       })
     }
   }, [editAddress, isOpen])
 
-  const handleChange = (field: string, value: string | boolean) => {
+  useEffect(() => {
+    if (!form.provinceId) {
+      setDistricts([])
+      setWards([])
+
+      return
+    }
+
+    const fetchDistricts = async () => {
+      setLocationLoading(true)
+
+      try {
+        const res = await shippingService.getDistricts(form.provinceId)
+
+        setDistricts(res.data.data || [])
+      } catch {
+        toast.error('Không tải được danh sách quận/huyện')
+      } finally {
+        setLocationLoading(false)
+      }
+    }
+
+    fetchDistricts()
+  }, [form.provinceId])
+
+  useEffect(() => {
+    if (!form.districtId) {
+      setWards([])
+
+      return
+    }
+
+    const fetchWards = async () => {
+      setLocationLoading(true)
+      
+      try {
+        const res = await shippingService.getWards(form.districtId)
+
+        setWards(res.data.data || [])
+      } catch {
+        toast.error('Không tải được danh sách phường/xã')
+      } finally {
+        setLocationLoading(false)
+      }
+    }
+
+    fetchWards()
+  }, [form.districtId])
+
+  useEffect(() => {
+    const fullAddress = [form.addressLine, form.ward, form.district, form.province]
+      .filter(Boolean)
+      .join(', ')
+
+    setForm((prev) => ({ ...prev, fullAddress }))
+  }, [form.addressLine, form.ward, form.district, form.province])
+
+  const handleChange = (field: string, value: string | boolean | number) => {
     setForm((prev) => ({ ...prev, [field]: value }))
   }
 
@@ -77,9 +171,10 @@ const AddressModal = ({
     // Validate
     if (!form.fullName.trim()) return toast.error('Vui lòng nhập họ tên')
     if (!form.phone.trim()) return toast.error('Vui lòng nhập số điện thoại')
-    if (!form.address.trim()) return toast.error('Vui lòng nhập địa chỉ')
-    if (!form.city.trim()) return toast.error('Vui lòng nhập thành phố')
-    if (!form.province.trim()) return toast.error('Vui lòng nhập tỉnh/thành')
+    if (!form.addressLine.trim()) return toast.error('Vui lòng nhập số nhà, tên đường')
+    if (!form.provinceId || !form.province.trim()) return toast.error('Vui lòng chọn tỉnh/thành')
+    if (!form.districtId || !form.district.trim()) return toast.error('Vui lòng chọn quận/huyện')
+    if (!form.wardCode || !form.ward.trim()) return toast.error('Vui lòng chọn phường/xã')
 
     setSubmitting(true)
 
@@ -88,9 +183,14 @@ const AddressModal = ({
         const payload: UpdateShippingAddressPayload = {
           fullName: form.fullName.trim(),
           phone: form.phone.trim(),
-          address: form.address.trim(),
-          city: form.city.trim(),
+          addressLine: form.addressLine.trim(),
+          fullAddress: form.fullAddress,
+          provinceId: form.provinceId,
+          districtId: form.districtId,
+          district: form.district.trim(),
           province: form.province.trim(),
+          wardCode: form.wardCode,
+          ward: form.ward,
           postalCode: form.postalCode.trim() || undefined,
           isDefault: form.isDefault
         }
@@ -103,9 +203,14 @@ const AddressModal = ({
         const payload: CreateShippingAddressPayload = {
           fullName: form.fullName.trim(),
           phone: form.phone.trim(),
-          address: form.address.trim(),
-          city: form.city.trim(),
+          addressLine: form.addressLine.trim(),
+          fullAddress: form.fullAddress,
+          provinceId: form.provinceId,
+          districtId: form.districtId,
+          district: form.district.trim(),
           province: form.province.trim(),
+          wardCode: form.wardCode,
+          ward: form.ward,
           postalCode: form.postalCode.trim() || undefined,
           isDefault: form.isDefault
         }
@@ -195,9 +300,9 @@ const AddressModal = ({
               <input
                 type='text'
                 id='addressDetail'
-                placeholder='Số nhà, tên đường, phường/xã'
-                value={form.address}
-                onChange={(e) => handleChange('address', e.target.value)}
+                placeholder='Số nhà, tên đường'
+                value={form.addressLine}
+                onChange={(e) => handleChange('addressLine', e.target.value)}
                 className={inputClass}
               />
             </div>
@@ -205,31 +310,83 @@ const AddressModal = ({
             <div className='flex flex-col lg:flex-row gap-5 mb-5'>
               <div className='w-full'>
                 <label htmlFor='addressCity' className='block mb-2'>
-                  Thành phố <span className='text-red'>*</span>
+                  Tỉnh/Thành <span className='text-red'>*</span>
                 </label>
-                <input
-                  type='text'
+                <select
                   id='addressCity'
-                  placeholder='Nhập thành phố'
-                  value={form.city}
-                  onChange={(e) => handleChange('city', e.target.value)}
+                  value={form.provinceId || ''}
+                  onChange={(e) => {
+                    const selected = provinces.find((item) => item.provinceId === Number(e.target.value))
+
+                    handleChange('provinceId', Number(e.target.value) || 0)
+                    handleChange('province', selected?.provinceName || '')
+                    handleChange('districtId', 0)
+                    handleChange('district', '')
+                    handleChange('wardCode', '')
+                    handleChange('ward', '')
+                  }}
                   className={inputClass}
-                />
+                >
+                  <option value=''>Chọn tỉnh/thành</option>
+                  {provinces.map((item) => (
+                    <option key={item.provinceId} value={item.provinceId}>
+                      {item.provinceName}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div className='w-full'>
-                <label htmlFor='addressProvince' className='block mb-2'>
-                  Tỉnh/Thành <span className='text-red'>*</span>
+                <label htmlFor='addressDistrict' className='block mb-2'>
+                  Quận/Huyện <span className='text-red'>*</span>
                 </label>
-                <input
-                  type='text'
-                  id='addressProvince'
-                  placeholder='Nhập tỉnh/thành'
-                  value={form.province}
-                  onChange={(e) => handleChange('province', e.target.value)}
+                <select
+                  id='addressDistrict'
+                  value={form.districtId || ''}
+                  onChange={(e) => {
+                    const selected = districts.find((item) => item.districtId === Number(e.target.value))
+
+                    handleChange('districtId', Number(e.target.value) || 0)
+                    handleChange('district', selected?.districtName || '')
+                    handleChange('wardCode', '')
+                    handleChange('ward', '')
+                  }}
                   className={inputClass}
-                />
+                  disabled={!form.provinceId || locationLoading}
+                >
+                  <option value=''>Chọn quận/huyện</option>
+                  {districts.map((item) => (
+                    <option key={item.districtId} value={item.districtId}>
+                      {item.districtName}
+                    </option>
+                  ))}
+                </select>
               </div>
+            </div>
+
+            <div className='mb-5'>
+              <label htmlFor='addressWard' className='block mb-2'>
+                Phường/Xã <span className='text-red'>*</span>
+              </label>
+              <select
+                id='addressWard'
+                value={form.wardCode}
+                onChange={(e) => {
+                  const selected = wards.find((item) => item.wardCode === e.target.value)
+
+                  handleChange('wardCode', e.target.value)
+                  handleChange('ward', selected?.wardName || '')
+                }}
+                className={inputClass}
+                disabled={!form.districtId || locationLoading}
+              >
+                <option value=''>Chọn phường/xã</option>
+                {wards.map((item) => (
+                  <option key={item.wardCode} value={item.wardCode}>
+                    {item.wardName}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div className='mb-5'>
