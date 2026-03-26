@@ -11,7 +11,10 @@ import { formatCurrency } from '@/utils/formatCurrency'
 
 const OrderSummary = () => {
   const cartItems = useAppSelector((state) => state.cartReducer.cartItems)
+  const appliedVoucher = useAppSelector((state) => state.voucherReducer.appliedVoucher)
   const totalPrice = useSelector(selectTotalPrice)
+  const discount = Number(appliedVoucher?.discount ?? 0)
+  const finalTotal = Math.max(0, totalPrice - discount)
 
   return (
     <div className='lg:max-w-[455px] w-full'>
@@ -50,13 +53,24 @@ const OrderSummary = () => {
           ))}
 
           {/* <!-- total --> */}
+          {discount > 0 && (
+            <div className='flex items-center justify-between pt-5 border-t border-gray-3 mt-5'>
+              <div>
+                <p className='font-medium text-green'>Discount</p>
+              </div>
+              <div>
+                <p className='font-medium text-green text-right'>- {formatCurrency(discount)}</p>
+              </div>
+            </div>
+          )}
+
           <div className='flex items-center justify-between pt-5'>
             <div>
               <p className='font-medium text-lg text-dark'>Total</p>
             </div>
             <div>
               <p className='font-medium text-lg text-dark text-right'>
-                {formatCurrency(totalPrice)}
+                {formatCurrency(finalTotal)}
               </p>
             </div>
           </div>
