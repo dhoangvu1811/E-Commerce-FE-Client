@@ -5,12 +5,12 @@ interface BillingProps {
   name: string
   phone: string
   address: string
-  city: string
   province: string
+  district: string
   onChange: (field: string, value: string) => void
 }
 
-const Billing = ({ name, phone, address, city, province, onChange }: BillingProps) => {
+const Billing = ({ name, phone, address, province, district, onChange }: BillingProps) => {
   const inputClass =
     'rounded-md border border-gray-3 bg-gray-1 placeholder:text-dark-5 w-full py-2.5 px-5 outline-none duration-200 focus:border-transparent focus:shadow-input focus:ring-2 focus:ring-blue/20'
 
@@ -65,29 +65,29 @@ const Billing = ({ name, phone, address, city, province, onChange }: BillingProp
 
         <div className='flex flex-col lg:flex-row gap-5 sm:gap-8 mb-5'>
           <div className='w-full'>
-            <label htmlFor='shippingCity' className='block mb-2.5'>
-              Thành phố <span className='text-red'>*</span>
+            <label htmlFor='shippingProvince' className='block mb-2.5'>
+              Tỉnh/Thành phố <span className='text-red'>*</span>
             </label>
             <input
               type='text'
-              id='shippingCity'
-              placeholder='Nhập thành phố'
-              value={city}
-              onChange={(e) => onChange('city', e.target.value)}
+              id='shippingProvince'
+              placeholder='Nhập tỉnh/thành phố'
+              value={province}
+              onChange={(e) => onChange('province', e.target.value)}
               className={inputClass}
             />
           </div>
 
           <div className='w-full'>
-            <label htmlFor='shippingProvince' className='block mb-2.5'>
-              Tỉnh/Thành <span className='text-red'>*</span>
+            <label htmlFor='shippingDistrict' className='block mb-2.5'>
+              Quận/Huyện <span className='text-red'>*</span>
             </label>
             <input
               type='text'
-              id='shippingProvince'
-              placeholder='Nhập tỉnh/thành'
-              value={province}
-              onChange={(e) => onChange('province', e.target.value)}
+              id='shippingDistrict'
+              placeholder='Nhập quận/huyện'
+              value={district}
+              onChange={(e) => onChange('district', e.target.value)}
               className={inputClass}
             />
           </div>

@@ -5,9 +5,15 @@ export interface ShippingAddressItem {
   userId: number
   fullName: string
   phone: string
-  address: string
-  city: string
+  addressLine: string
+  address?: string
+  fullAddress: string
+  provinceId: number
+  districtId: number
+  district: string
   province: string
+  wardCode: string
+  ward: string
   postalCode: string | null
   isDefault: boolean
   isActive?: boolean
@@ -17,9 +23,15 @@ export interface ShippingAddressItem {
 export interface CreateShippingAddressPayload {
   fullName: string
   phone: string
-  address: string
-  city: string
+  addressLine: string
+  address?: string
+  fullAddress: string
+  provinceId: number
+  districtId: number
+  district: string
   province: string
+  wardCode: string
+  ward: string
   postalCode?: string
   isDefault?: boolean
 }
@@ -27,9 +39,15 @@ export interface CreateShippingAddressPayload {
 export interface UpdateShippingAddressPayload {
   fullName?: string
   phone?: string
+  addressLine?: string
   address?: string
-  city?: string
+  fullAddress?: string
+  provinceId?: number
+  districtId?: number
+  district?: string
   province?: string
+  wardCode?: string
+  ward?: string
   postalCode?: string
   isDefault?: boolean
 }
