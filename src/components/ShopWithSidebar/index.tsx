@@ -1,25 +1,38 @@
 'use client'
-import React, { useState, useEffect } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 
 import { useSearchParams } from 'next/navigation'
 
 import { useForm } from 'react-hook-form'
 
 import Breadcrumb from '../Common/Breadcrumb'
-import CustomSelect from './CustomSelect'
-import CategoryDropdown from './CategoryDropdown'
-
-// Removed unused imports: GenderDropdown, SizeDropdown, ColorsDropdwon
 import PriceDropdown from './PriceDropdown'
 import SingleGridItem from '../Shop/SingleGridItem'
 import SingleListItem from '../Shop/SingleListItem'
 import { useAppDispatch, useAppSelector } from '@/redux/store'
 import { fetchProducts } from '@/redux/slices/productsSlice'
 import { fetchCategories } from '@/redux/slices/categorySlice'
-
+import type { Category, ProductFilters } from '@/types/product.type'
 
 import PreLoader from '../Common/PreLoader'
 import Pagination from '../Common/Pagination'
+
+type ShopFilterForm = {
+  search: string
+  categoryId: string
+  sort: NonNullable<ProductFilters['sort']>
+}
+
+const sortOptions: Array<{ label: string; value: ShopFilterForm['sort'] }> = [
+  { label: 'Latest Products', value: 'newest' },
+  { label: 'Price: Low to High', value: 'price_asc' },
+  { label: 'Price: High to Low', value: 'price_desc' },
+  { label: 'Name: A-Z', value: 'name_asc' },
+  { label: 'Name: Z-A', value: 'name_desc' },
+  { label: 'Highest Rating', value: 'rating' }
+]
+
+const PAGE_SIZE = 9
 
 const ShopWithSidebar = () => {
   const searchParams = useSearchParams()
@@ -28,120 +41,104 @@ const ShopWithSidebar = () => {
 
   const dispatch = useAppDispatch()
 
-  const { products, loading, pagination } = useAppSelector(
-    (state) => state.productsReducer
-  )
+  const { products, loading, pagination } = useAppSelector(state => state.productsReducer)
+  const { categories } = useAppSelector(state => state.categoriesReducer)
 
-  const { categories } = useAppSelector((state) => state.categoriesReducer)
-
-  const [productStyle, setProductStyle] = useState('grid')
+  const [productStyle, setProductStyle] = useState<'grid' | 'list'>('grid')
   const [productSidebar, setProductSidebar] = useState(false)
-  const [stickyMenu, setStickyMenu] = useState(false)
-
-  // Local page state
   const [page, setPage] = useState(1)
+  const [priceRange, setPriceRange] = useState<{ min: number; max: number } | undefined>(undefined)
+  const [resetKey, setResetKey] = useState(0)
+  const [debouncedPriceRange, setDebouncedPriceRange] = useState(priceRange)
+  const [debouncedSearch, setDebouncedSearch] = useState((searchParam || '').trim())
 
-  const { register, watch, handleSubmit, setValue } = useForm({
+  const { register, watch, setValue } = useForm<ShopFilterForm>({
     defaultValues: {
       search: searchParam || '',
-      categoryId: categoryIdParam || undefined,
+      categoryId: categoryIdParam || '',
       sort: 'newest'
     }
   })
 
-  const [priceRange, setPriceRange] = useState<{ min: number; max: number } | undefined>(undefined)
-
-  // Key to force re-render PriceDropdown on reset
-  const [resetKey, setResetKey] = useState(0)
-
-  // Debounce price update to avoid too many API calls
-  const [debouncedPriceRange, setDebouncedPriceRange] = useState(priceRange)
+  const watchedSearch = watch('search')
+  const watchedCategoryId = watch('categoryId')
+  const watchedSort = watch('sort')
 
   useEffect(() => {
-    const timer = setTimeout(() => {
+    const timer = window.setTimeout(() => {
       setDebouncedPriceRange(priceRange)
     }, 500)
 
-    
-return () => clearTimeout(timer)
+    return () => window.clearTimeout(timer)
   }, [priceRange])
 
-  // Sync URL params if they change
   useEffect(() => {
-    if (categoryIdParam) {
-      setValue('categoryId', categoryIdParam)
-    } else {
-      setValue('categoryId', undefined)
-    }
-    
-    if (searchParam) {
-      setValue('search', searchParam)
-    } else {
-      setValue('search', '')
-    }
+    const timer = window.setTimeout(() => {
+      setDebouncedSearch((watchedSearch || '').trim())
+    }, 350)
+
+    return () => window.clearTimeout(timer)
+  }, [watchedSearch])
+
+  useEffect(() => {
+    setValue('categoryId', categoryIdParam || '')
+    setValue('search', searchParam || '')
   }, [categoryIdParam, searchParam, setValue])
 
-  const filterValues = watch()
+  const selectedCategory = useMemo(() => {
+    if (!watchedCategoryId) return null
 
-  // Reset page when filters change
+    return categories.find((cat: Category) => String(cat.id) === watchedCategoryId) || null
+  }, [categories, watchedCategoryId])
+
+  const hasSearchFilter = Boolean((watchedSearch || '').trim())
+  const hasCategoryFilter = Boolean(watchedCategoryId)
+  const hasPriceFilter = Boolean(debouncedPriceRange)
+  const activeFilterCount = Number(hasSearchFilter) + Number(hasCategoryFilter) + Number(hasPriceFilter)
+
   useEffect(() => {
     setPage(1)
-  }, [filterValues.categoryId, filterValues.sort, filterValues.search, debouncedPriceRange])
+  }, [watchedCategoryId, watchedSort, debouncedSearch, debouncedPriceRange])
 
   useEffect(() => {
     dispatch(fetchCategories(undefined))
   }, [dispatch])
 
   useEffect(() => {
-    const searchValue = filterValues.search?.trim() || undefined
-    
     dispatch(
       fetchProducts({
-        page: page,
-        itemsPerPage: 9,
-
-        /* @ts-ignore */
-        categoryId: filterValues.categoryId,
-
-        /* @ts-ignore */
-        sort: filterValues.sort,
-        search: searchValue,
+        page,
+        itemsPerPage: PAGE_SIZE,
+        categoryId: watchedCategoryId || undefined,
+        sort: watchedSort || 'newest',
+        search: debouncedSearch || undefined,
         minPrice: debouncedPriceRange?.min,
         maxPrice: debouncedPriceRange?.max
       })
     )
-  }, [dispatch, page, filterValues.categoryId, filterValues.sort, filterValues.search, debouncedPriceRange])
+  }, [dispatch, page, watchedCategoryId, watchedSort, debouncedSearch, debouncedPriceRange])
 
-  const handleStickyMenu = () => {
-    if (window.scrollY >= 80) {
-      setStickyMenu(true)
-    } else {
-      setStickyMenu(false)
-    }
+  const openSidebar = () => setProductSidebar(true)
+  const closeSidebar = () => setProductSidebar(false)
+
+  const clearPriceFilter = () => {
+    setPriceRange(undefined)
+    setResetKey(prev => prev + 1)
   }
 
-  const options = [
-    { label: 'Latest Products', value: 'newest' },
-    { label: 'Price: Low to High', value: 'price_asc' },
-    { label: 'Price: High to Low', value: 'price_desc' },
-    { label: 'Name: A-Z', value: 'name_asc' },
-    { label: 'Name: Z-A', value: 'name_desc' },
-    { label: 'Highest Rating', value: 'rating' }
-  ]
-
-  /* Mock data for untyped dropdowns for now to prevent breaking UI */
-  const genders = [
-    { name: 'Men', products: 10 },
-    { name: 'Women', products: 23 },
-    { name: 'Unisex', products: 8 }
-  ]
+  const clearAllFilters = () => {
+    setValue('search', '')
+    setValue('categoryId', '')
+    setValue('sort', 'newest')
+    clearPriceFilter()
+  }
 
   useEffect(() => {
-    window.addEventListener('scroll', handleStickyMenu)
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null
 
-    function handleClickOutside(event: any) {
-      if (!event.target.closest('.sidebar-content')) {
-        setProductSidebar(false)
+      if (target && !target.closest('.sidebar-content')) {
+        closeSidebar()
       }
     }
 
@@ -149,147 +146,291 @@ return () => clearTimeout(timer)
       document.addEventListener('mousedown', handleClickOutside)
     }
 
-    
-return () => {
+    return () => {
       document.removeEventListener('mousedown', handleClickOutside)
     }
-  })
+  }, [productSidebar])
+
+  useEffect(() => {
+    if (!productSidebar) return
+    if (window.innerWidth >= 1280) return
+
+    const originalOverflow = document.body.style.overflow
+
+    document.body.style.overflow = 'hidden'
+
+    return () => {
+      document.body.style.overflow = originalOverflow
+    }
+  }, [productSidebar])
+
+  useEffect(() => {
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        closeSidebar()
+      }
+    }
+
+    if (productSidebar) {
+      window.addEventListener('keydown', handleEscape)
+    }
+
+    return () => {
+      window.removeEventListener('keydown', handleEscape)
+    }
+  }, [productSidebar])
+
+  const formatPrice = (value: number) => value.toLocaleString('vi-VN')
 
   return (
     <>
-      <Breadcrumb
-        title={'Explore All Products'}
-        pages={['shop', '/', 'shop with sidebar']}
-      />
+      <Breadcrumb title={'Explore All Products'} pages={['shop', '/', 'shop with sidebar']} />
+
+      {!productSidebar && (
+        <button
+          type='button'
+          onClick={openSidebar}
+          aria-label='Open filters'
+          className='xl:hidden fixed bottom-5 left-4 sm:left-8 z-[998] inline-flex items-center gap-2 justify-center h-10 px-4 rounded-full bg-blue text-white shadow-1 hover:bg-blue-dark ease-out duration-200'
+        >
+          <span>Filters</span>
+          {activeFilterCount > 0 && (
+            <span className='inline-flex h-5 min-w-5 px-1 items-center justify-center rounded-full bg-white text-blue text-xs font-medium'>
+              {activeFilterCount}
+            </span>
+          )}
+        </button>
+      )}
+
       <section className='overflow-hidden relative pb-20 pt-5 lg:pt-20 xl:pt-28 bg-[#f3f4f6]'>
         <div className='max-w-[1170px] w-full mx-auto px-4 sm:px-8 xl:px-0'>
-          <div className='flex gap-7.5'>
-            {/* <!-- Sidebar Start --> */}
-            <div
-              className={`sidebar-content fixed xl:z-1 z-9999 left-0 top-0 xl:translate-x-0 xl:static max-w-[310px] xl:max-w-[270px] w-full ease-out duration-200 ${
-                productSidebar
-                  ? 'translate-x-0 bg-white p-5 h-screen overflow-y-auto'
-                  : '-translate-x-full'
+          <div className='flex flex-col xl:flex-row gap-7.5'>
+            {productSidebar && (
+              <div className='fixed inset-0 bg-dark/50 z-[9998] xl:hidden' onClick={closeSidebar} aria-hidden='true' />
+            )}
+
+            <aside
+              className={`sidebar-content fixed inset-y-0 left-0 z-[9999] w-full max-w-[340px] bg-white p-5 overflow-y-auto ease-out duration-300 xl:static xl:z-10 xl:max-w-[290px] xl:rounded-2xl xl:border xl:border-gray-3 xl:shadow-1 xl:self-start xl:translate-x-0 ${
+                productSidebar ? 'translate-x-0' : '-translate-x-full xl:translate-x-0'
               }`}
             >
-              <button
-                onClick={() => setProductSidebar(!productSidebar)}
-                aria-label='button for product sidebar toggle'
-                className={`xl:hidden absolute -right-12.5 sm:-right-8 flex items-center justify-center w-8 h-8 rounded-md bg-white shadow-1 ${
-                  stickyMenu
-                    ? 'lg:top-20 sm:top-34.5 top-35'
-                    : 'lg:top-24 sm:top-39 top-37'
-                }`}
-              >
-                Close
-              </button>
-
-              <form onSubmit={handleSubmit(() => {})}>
-                <div className='flex flex-col gap-6'>
-                  {/* <!-- filter box --> */}
-                  <div className='bg-white shadow-1 rounded-lg py-4 px-5'>
-                    <div className='flex items-center justify-between'>
-                      <p>Filters:</p>
-                      <button 
-                        className='text-blue' 
-                        type='button'
-                        onClick={() => {
-                          setValue('search', '')
-                          setValue('categoryId', undefined)
-                          setValue('sort', 'newest')
-                          setPriceRange(undefined)
-                          setResetKey(prev => prev + 1)
-                        }}
-                      >
-                        Clean All
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* <!-- category box --> */}
-                  <div className='bg-white shadow-1 rounded-lg p-5'>
-                    <h3 className='mb-4 font-medium text-dark'>Categories</h3>
-                    <div className='flex flex-col gap-3'>
-                      {categories.map((cat: any) => (
-                        <label key={cat.id} className='cursor-pointer'>
-                          <input
-                            type='radio'
-                            value={cat.id}
-                            {...register('categoryId')}
-                            className='mr-2'
-                          />
-                          {cat.name}
-                        </label>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* <!-- gender box: REMOVED as unsupported --> */}
-                  {/* <!-- size box: REMOVED as unsupported --> */}
-                  {/* <!-- color box: REMOVED as unsupported --> */}
-
-                  {/* // <!-- price range box --> */}
-                  <PriceDropdown 
-                    key={resetKey} // Force reset when key changes
-                    onChange={(val) => setPriceRange(val)} 
-                  />
+              <div className='flex items-start justify-between border-b border-gray-3 pb-4'>
+                <div>
+                  <p className='text-[11px] uppercase tracking-[0.18em] text-dark-4'>Smart Filters</p>
+                  <h3 className='font-medium text-dark text-lg'>Refine your results</h3>
                 </div>
-              </form>
-            </div>
-            {/* // <!-- Sidebar End --> */}
 
-            {/* // <!-- Content Start --> */}
-            <div className='xl:max-w-[870px] w-full'>
-              <div className='rounded-lg bg-white shadow-1 pl-3 pr-2.5 py-2.5 mb-6'>
+                <button
+                  onClick={closeSidebar}
+                  type='button'
+                  aria-label='Close filters'
+                  className='xl:hidden inline-flex items-center justify-center h-8 px-3 rounded-md bg-gray-1 text-dark hover:bg-gray-2 ease-out duration-200'
+                >
+                  Close
+                </button>
+              </div>
+
+              <div className='mt-5 rounded-xl border border-gray-3 p-4'>
                 <div className='flex items-center justify-between'>
-                  {/* <!-- top bar left --> */}
-                  <div className='flex flex-wrap items-center gap-4'>
-                    {/* Simplified select for demo */}
-                    <select
-                      {...register('sort')}
-                      className='p-2 border rounded'
-                    >
-                      {options.map((opt) => (
-                        <option key={opt.value} value={opt.value}>
-                          {opt.label}
-                        </option>
-                      ))}
-                    </select>
+                  <p className='font-medium text-dark'>Active filters</p>
+                  <span className='inline-flex h-6 min-w-6 px-2 items-center justify-center rounded-full bg-blue/10 text-blue text-xs font-medium'>
+                    {activeFilterCount}
+                  </span>
+                </div>
 
-                    <p>
-                      {loading && 'Loading...'}
-                      {!loading && `Showing ${products.length} Products`}
-                    </p>
-                  </div>
+                <button
+                  type='button'
+                  onClick={clearAllFilters}
+                  className='mt-3 text-sm text-blue hover:text-blue-dark ease-out duration-200'
+                >
+                  Clear all filters
+                </button>
+              </div>
 
-                  {/* <!-- top bar right --> */}
-                  <div className='flex items-center gap-2.5'>
-                    <button
-                      onClick={() => setProductStyle('grid')}
-                      className={`${
-                        productStyle === 'grid'
-                          ? 'bg-blue border-blue text-white'
-                          : 'text-dark bg-gray-1 border-gray-3'
-                      } flex items-center justify-center w-10.5 h-9 rounded-[5px] border ease-out duration-200 hover:bg-blue hover:border-blue hover:text-white`}
-                    >
-                      Grid
-                    </button>
+              <div className='mt-5 rounded-xl border border-gray-3 p-4'>
+                <h3 className='mb-3 font-medium text-dark'>Categories</h3>
 
-                    <button
-                      onClick={() => setProductStyle('list')}
-                      className={`${
-                        productStyle === 'list'
-                          ? 'bg-blue border-blue text-white'
-                          : 'text-dark bg-gray-1 border-gray-3'
-                      } flex items-center justify-center w-10.5 h-9 rounded-[5px] border ease-out duration-200 hover:bg-blue hover:border-blue hover:text-white`}
+                <div className='flex flex-col gap-2.5'>
+                  <label className='cursor-pointer'>
+                    <input type='radio' value='' {...register('categoryId')} className='sr-only' />
+                    <div
+                      className={`rounded-lg border px-3 py-2.5 flex items-center justify-between ease-out duration-200 ${
+                        watchedCategoryId === ''
+                          ? 'border-blue bg-blue/5 text-blue'
+                          : 'border-gray-3 text-dark hover:border-blue/50'
+                      }`}
                     >
-                      List
-                    </button>
-                  </div>
+                      <span>All categories</span>
+                    </div>
+                  </label>
+
+                  {categories.map((cat: Category) => {
+                    const isActive = watchedCategoryId === String(cat.id)
+
+                    return (
+                      <label key={cat.id} className='cursor-pointer'>
+                        <input type='radio' value={String(cat.id)} {...register('categoryId')} className='sr-only' />
+                        <div
+                          className={`rounded-lg border px-3 py-2.5 flex items-center justify-between ease-out duration-200 ${
+                            isActive
+                              ? 'border-blue bg-blue/5 text-blue'
+                              : 'border-gray-3 text-dark hover:border-blue/50'
+                          }`}
+                        >
+                          <span>{cat.name}</span>
+                          {typeof cat._count?.products === 'number' && (
+                            <span className='text-xs rounded-full bg-gray-1 px-2 py-0.5'>{cat._count.products}</span>
+                          )}
+                        </div>
+                      </label>
+                    )
+                  })}
                 </div>
               </div>
 
-              {/* <!-- Products Grid Tab Content Start --> */}
+              <div className='mt-5'>
+                <PriceDropdown key={resetKey} onChange={val => setPriceRange(val)} />
+              </div>
+
+              <div className='xl:hidden sticky bottom-0 -mx-5 mt-6 border-t border-gray-3 bg-white px-5 pt-4 pb-2'>
+                <button
+                  type='button'
+                  onClick={closeSidebar}
+                  className='w-full inline-flex items-center justify-center h-10 rounded-md bg-blue text-white hover:bg-blue-dark ease-out duration-200'
+                >
+                  Show {pagination.totalItems || products.length} products
+                </button>
+              </div>
+            </aside>
+
+            <div className='xl:max-w-[870px] w-full'>
+              <div className='rounded-2xl border border-gray-3 bg-white shadow-1 p-4 sm:p-5 mb-6'>
+                <div className='flex flex-col gap-4'>
+                  <div className='flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3'>
+                    <div className='flex flex-wrap items-center gap-2.5'>
+                      <span className='inline-flex items-center rounded-full bg-gray-1 px-3 py-1.5 text-sm text-dark'>
+                        {loading
+                          ? 'Updating products...'
+                          : `Showing ${products.length} of ${pagination.totalItems || products.length} products`}
+                      </span>
+                    </div>
+
+                    <div className='flex items-center gap-2.5'>
+                      <label htmlFor='sort-products' className='text-sm text-dark-4'>
+                        Sort by
+                      </label>
+                      <select
+                        id='sort-products'
+                        {...register('sort')}
+                        className='h-9 px-3 rounded-md border border-gray-3 bg-gray-1 text-dark outline-none focus:ring-2 focus:ring-blue/20'
+                      >
+                        {sortOptions.map(opt => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
+
+                      <div className='flex items-center gap-2'>
+                        <button
+                          type='button'
+                          onClick={() => setProductStyle('grid')}
+                          className={`${
+                            productStyle === 'grid'
+                              ? 'bg-blue border-blue text-white'
+                              : 'text-dark bg-gray-1 border-gray-3'
+                          } flex items-center justify-center w-10.5 h-9 rounded-[5px] border ease-out duration-200 hover:bg-blue hover:border-blue hover:text-white`}
+                        >
+                          Grid
+                        </button>
+
+                        <button
+                          type='button'
+                          onClick={() => setProductStyle('list')}
+                          className={`${
+                            productStyle === 'list'
+                              ? 'bg-blue border-blue text-white'
+                              : 'text-dark bg-gray-1 border-gray-3'
+                          } flex items-center justify-center w-10.5 h-9 rounded-[5px] border ease-out duration-200 hover:bg-blue hover:border-blue hover:text-white`}
+                        >
+                          List
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className='relative'>
+                    <svg
+                      className='absolute left-3.5 top-1/2 -translate-y-1/2 text-dark-4'
+                      width='18'
+                      height='18'
+                      viewBox='0 0 24 24'
+                      fill='none'
+                      xmlns='http://www.w3.org/2000/svg'
+                    >
+                      <path
+                        d='M21 21L16.65 16.65M19 11C19 15.4183 15.4183 19 11 19C6.58172 19 3 15.4183 3 11C3 6.58172 6.58172 3 11 3C15.4183 3 19 6.58172 19 11Z'
+                        stroke='currentColor'
+                        strokeWidth='1.8'
+                        strokeLinecap='round'
+                        strokeLinejoin='round'
+                      />
+                    </svg>
+                    <input
+                      type='text'
+                      {...register('search')}
+                      placeholder='Search products by name...'
+                      className='w-full h-11 rounded-md border border-gray-3 bg-gray-1 pl-10 pr-4 outline-none duration-200 focus:border-transparent focus:shadow-input focus:ring-2 focus:ring-blue/20'
+                    />
+                  </div>
+
+                  {activeFilterCount > 0 && (
+                    <div className='flex flex-wrap items-center gap-2'>
+                      {hasSearchFilter && (
+                        <button
+                          type='button'
+                          onClick={() => setValue('search', '')}
+                          className='inline-flex items-center gap-1 rounded-full border border-gray-3 bg-white px-3 py-1.5 text-sm text-dark hover:border-blue hover:text-blue ease-out duration-200'
+                        >
+                          Search: {watchedSearch.trim()}
+                          <span aria-hidden='true'>x</span>
+                        </button>
+                      )}
+
+                      {hasCategoryFilter && selectedCategory && (
+                        <button
+                          type='button'
+                          onClick={() => setValue('categoryId', '')}
+                          className='inline-flex items-center gap-1 rounded-full border border-gray-3 bg-white px-3 py-1.5 text-sm text-dark hover:border-blue hover:text-blue ease-out duration-200'
+                        >
+                          Category: {selectedCategory.name}
+                          <span aria-hidden='true'>x</span>
+                        </button>
+                      )}
+
+                      {hasPriceFilter && debouncedPriceRange && (
+                        <button
+                          type='button'
+                          onClick={clearPriceFilter}
+                          className='inline-flex items-center gap-1 rounded-full border border-gray-3 bg-white px-3 py-1.5 text-sm text-dark hover:border-blue hover:text-blue ease-out duration-200'
+                        >
+                          Price: {formatPrice(debouncedPriceRange.min)} - {formatPrice(debouncedPriceRange.max)}
+                          <span aria-hidden='true'>x</span>
+                        </button>
+                      )}
+
+                      <button
+                        type='button'
+                        onClick={clearAllFilters}
+                        className='inline-flex items-center rounded-full px-3 py-1.5 text-sm text-blue hover:text-blue-dark ease-out duration-200'
+                      >
+                        Reset all
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+
               <div
                 className={`${
                   productStyle === 'grid'
@@ -309,19 +450,15 @@ return () => {
                   )
                 )}
               </div>
-              {/* <!-- Products Grid Tab Content End --> */}
 
-              {/* <!-- Products Pagination Start --> */}
               <div className='flex justify-center mt-15'>
                 <Pagination
                   currentPage={page}
                   totalPages={pagination.totalPages}
-                  onPageChange={(page) => setPage(page)}
+                  onPageChange={nextPage => setPage(nextPage)}
                 />
               </div>
-              {/* <!-- Products Pagination End --> */}
             </div>
-            {/* // <!-- Content End --> */}
           </div>
         </div>
       </section>

@@ -258,6 +258,13 @@ const authSlice = createSlice({
       .addCase(updateProfile.fulfilled, (state, action) => {
         state.user = action.payload
       })
+
+      // Upload Avatar
+      .addCase(uploadAvatar.fulfilled, (state, action) => {
+        if (state.user) {
+          state.user.avatar = action.payload.avatarUrl
+        }
+      })
   }
 })
 

@@ -16,8 +16,6 @@ import Notifications from './Notifications'
 import { useAppDispatch, useAppSelector } from '@/redux/store'
 import { logout, fetchProfile } from '@/redux/slices/authSlice'
 
-
-
 import AccountDetails from './AccountDetails' // Separating form logic
 
 const MyAccount = () => {
@@ -27,7 +25,7 @@ const MyAccount = () => {
   const dispatch = useAppDispatch()
   const router = useRouter()
   const searchParams = useSearchParams()
-  const { user } = useAppSelector((state) => state.authReducer)
+  const { user } = useAppSelector(state => state.authReducer)
 
   useEffect(() => {
     dispatch(fetchProfile())
@@ -47,8 +45,7 @@ const MyAccount = () => {
     if (!user?.createdAt) return 'Recently joined'
     const date = new Date(user.createdAt)
 
-    
-return `Member Since ${date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}`
+    return `Member Since ${date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}`
   }
 
   const handleLogoutClick = () => {
@@ -65,8 +62,6 @@ return `Member Since ${date.toLocaleDateString('en-US', { month: 'short', year: 
     }
   }
 
-
-
   return (
     <>
       <Breadcrumb title={'My Account'} pages={['my account']} />
@@ -78,19 +73,19 @@ return `Member Since ${date.toLocaleDateString('en-US', { month: 'short', year: 
             <div className='xl:max-w-[370px] w-full bg-white rounded-xl shadow-1'>
               <div className='flex xl:flex-col'>
                 <div className='hidden lg:flex flex-wrap items-center gap-5 py-6 px-4 sm:px-7.5 xl:px-9 border-r xl:border-r-0 xl:border-b border-gray-3'>
-                  <div className='max-w-[64px] w-full h-16 rounded-full overflow-hidden'>
+                  <div className='w-16 h-16 rounded-full overflow-hidden shrink-0'>
                     <Image
                       src={user?.avatar || '/images/users/user-04.jpg'}
                       alt={user?.name || 'user'}
                       width={64}
                       height={64}
+                      className='w-full h-full object-cover'
+                      sizes='64px'
                     />
                   </div>
 
                   <div>
-                    <p className='font-medium text-dark mb-0.5'>
-                      {user?.name || 'Guest User'}
-                    </p>
+                    <p className='font-medium text-dark mb-0.5'>{user?.name || 'Guest User'}</p>
                     <p className='text-custom-xs'>{getMemberSince()}</p>
                   </div>
                 </div>
@@ -100,9 +95,7 @@ return `Member Since ${date.toLocaleDateString('en-US', { month: 'short', year: 
                     <button
                       onClick={() => setActiveTab('dashboard')}
                       className={`flex items-center rounded-md gap-2.5 py-3 px-4.5 ease-out duration-200 hover:bg-blue hover:text-white ${
-                        activeTab === 'dashboard'
-                          ? 'text-white bg-blue'
-                          : 'text-dark-2 bg-gray-1'
+                        activeTab === 'dashboard' ? 'text-white bg-blue' : 'text-dark-2 bg-gray-1'
                       }`}
                     >
                       <svg
@@ -143,9 +136,7 @@ return `Member Since ${date.toLocaleDateString('en-US', { month: 'short', year: 
                     <button
                       onClick={() => setActiveTab('orders')}
                       className={`flex items-center rounded-md gap-2.5 py-3 px-4.5 ease-out duration-200 hover:bg-blue hover:text-white ${
-                        activeTab === 'orders'
-                          ? 'text-white bg-blue'
-                          : 'text-dark-2 bg-gray-1'
+                        activeTab === 'orders' ? 'text-white bg-blue' : 'text-dark-2 bg-gray-1'
                       }`}
                     >
                       <svg
@@ -181,9 +172,7 @@ return `Member Since ${date.toLocaleDateString('en-US', { month: 'short', year: 
                     <button
                       onClick={() => setActiveTab('downloads')}
                       className={`flex items-center rounded-md gap-2.5 py-3 px-4.5 ease-out duration-200 hover:bg-blue hover:text-white ${
-                        activeTab === 'downloads'
-                          ? 'text-white bg-blue'
-                          : 'text-dark-2 bg-gray-1'
+                        activeTab === 'downloads' ? 'text-white bg-blue' : 'text-dark-2 bg-gray-1'
                       }`}
                     >
                       <svg
@@ -209,9 +198,7 @@ return `Member Since ${date.toLocaleDateString('en-US', { month: 'short', year: 
                     <button
                       onClick={() => setActiveTab('addresses')}
                       className={`flex items-center rounded-md gap-2.5 py-3 px-4.5 ease-out duration-200 hover:bg-blue hover:text-white ${
-                        activeTab === 'addresses'
-                          ? 'text-white bg-blue'
-                          : 'text-dark-2 bg-gray-1'
+                        activeTab === 'addresses' ? 'text-white bg-blue' : 'text-dark-2 bg-gray-1'
                       }`}
                     >
                       <svg
@@ -239,9 +226,7 @@ return `Member Since ${date.toLocaleDateString('en-US', { month: 'short', year: 
                     <button
                       onClick={() => setActiveTab('account-details')}
                       className={`flex items-center rounded-md gap-2.5 py-3 px-4.5 ease-out duration-200 hover:bg-blue hover:text-white ${
-                        activeTab === 'account-details'
-                          ? 'text-white bg-blue'
-                          : 'text-dark-2 bg-gray-1'
+                        activeTab === 'account-details' ? 'text-white bg-blue' : 'text-dark-2 bg-gray-1'
                       }`}
                     >
                       <svg
@@ -271,9 +256,7 @@ return `Member Since ${date.toLocaleDateString('en-US', { month: 'short', year: 
                     <button
                       onClick={() => setActiveTab('notifications')}
                       className={`flex items-center rounded-md gap-2.5 py-3 px-4.5 ease-out duration-200 hover:bg-blue hover:text-white ${
-                        activeTab === 'notifications'
-                          ? 'text-white bg-blue'
-                          : 'text-dark-2 bg-gray-1'
+                        activeTab === 'notifications' ? 'text-white bg-blue' : 'text-dark-2 bg-gray-1'
                       }`}
                     >
                       <svg
@@ -301,9 +284,7 @@ return `Member Since ${date.toLocaleDateString('en-US', { month: 'short', year: 
                     <button
                       onClick={() => setActiveTab('sessions')}
                       className={`flex items-center rounded-md gap-2.5 py-3 px-4.5 ease-out duration-200 hover:bg-blue hover:text-white ${
-                        activeTab === 'sessions'
-                          ? 'text-white bg-blue'
-                          : 'text-dark-2 bg-gray-1'
+                        activeTab === 'sessions' ? 'text-white bg-blue' : 'text-dark-2 bg-gray-1'
                       }`}
                     >
                       <svg
@@ -382,19 +363,15 @@ return `Member Since ${date.toLocaleDateString('en-US', { month: 'short', year: 
             >
               <p className='text-dark'>
                 Hello {user?.name || 'Guest'} (not {user?.name || 'you'}?{' '}
-                <button
-                  onClick={handleLogoutClick}
-                  className='text-red ease-out duration-200 hover:underline'
-                >
+                <button onClick={handleLogoutClick} className='text-red ease-out duration-200 hover:underline'>
                   Log Out
                 </button>
                 )
               </p>
 
               <p className='text-custom-sm mt-4'>
-                From your account dashboard you can view your recent orders,
-                manage your shipping and billing addresses, and edit your
-                password and account details.
+                From your account dashboard you can view your recent orders, manage your shipping and billing addresses,
+                and edit your password and account details.
               </p>
             </div>
             {/* <!-- dashboard tab content end -->
@@ -430,11 +407,7 @@ return `Member Since ${date.toLocaleDateString('en-US', { month: 'short', year: 
             {/* <!-- addresses tab content end -->
 
           <!-- details tab content start --> */}
-            <div
-              className={`xl:max-w-[770px] w-full ${
-                activeTab === 'account-details' ? 'block' : 'hidden'
-              }`}
-            >
+            <div className={`xl:max-w-[770px] w-full ${activeTab === 'account-details' ? 'block' : 'hidden'}`}>
               <AccountDetails />
             </div>
             {/* <!-- details tab content end -->
@@ -448,11 +421,7 @@ return `Member Since ${date.toLocaleDateString('en-US', { month: 'short', year: 
             </div>
             {/* <!-- notifications tab content end -->
           <!-- sessions tab content start --> */}
-            <div
-              className={`xl:max-w-[770px] w-full ${
-                activeTab === 'sessions' ? 'block' : 'hidden'
-              }`}
-            >
+            <div className={`xl:max-w-[770px] w-full ${activeTab === 'sessions' ? 'block' : 'hidden'}`}>
               <Sessions />
             </div>
             {/* <!-- sessions tab content end -->          <!--== user dashboard content end ==--> */}
