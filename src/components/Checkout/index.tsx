@@ -1,7 +1,9 @@
 'use client'
-import React, { useState, useMemo, useEffect } from 'react'
+import React, { useState, useMemo, useEffect, useRef } from 'react'
 
 import { useRouter } from 'next/navigation'
+
+import { PayPalButtons, PayPalScriptProvider } from '@paypal/react-paypal-js'
 
 import toast from 'react-hot-toast'
 
@@ -16,6 +18,7 @@ import { resetVoucher } from '@/redux/slices/voucherSlice'
 import { fetchMyAddresses, selectAddresses } from '@/redux/slices/shippingAddressSlice'
 import type { PaymentMethod as PaymentMethodType, CreateOrderPayload } from '@/types/order.type'
 import { shippingService } from '@/services/shipping.service'
+import { paymentService } from '@/services/payment.service'
 
 const parseEnvInt = (value: string | undefined, fallback: number): number => {
   const parsed = Number(value)
@@ -25,8 +28,26 @@ const parseEnvInt = (value: string | undefined, fallback: number): number => {
   return parsed
 }
 
+const getErrorMessage = (error: unknown, fallback: string): string => {
+  if (typeof error === 'string') return error
+
+  if (error && typeof error === 'object') {
+    const errObj = error as {
+      response?: { data?: { message?: string } }
+      message?: string
+    }
+
+    if (errObj.response?.data?.message) return errObj.response.data.message
+    if (errObj.message) return errObj.message
+  }
+
+  return fallback
+}
+
 const FIXED_SHIPPING_SERVICE_ID = parseEnvInt(process.env.NEXT_PUBLIC_GHN_FIXED_SERVICE_ID, 53320)
 const FIXED_SHIPPING_SERVICE_TYPE_ID = parseEnvInt(process.env.NEXT_PUBLIC_GHN_FIXED_SERVICE_TYPE_ID, 2)
+const PAYPAL_CLIENT_ID = process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID || ''
+const PAYPAL_CURRENCY = process.env.NEXT_PUBLIC_PAYPAL_CURRENCY || 'USD'
 
 const Checkout = () => {
   const dispatch = useAppDispatch()
@@ -58,6 +79,24 @@ const Checkout = () => {
   }, [addresses, selectedAddressId])
 
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethodType>('COD')
+  const [pendingPaypalOrderCode, setPendingPaypalOrderCode] = useState<string | null>(null)
+  const [paypalError, setPaypalError] = useState<string | null>(null)
+  const paypalSessionLockRef = useRef(false)
+  const paypalCaptureLockRef = useRef(false)
+  const pendingPaypalPayloadKeyRef = useRef<string | null>(null)
+
+  const isPaypalMethod = paymentMethod === 'PAYPAL'
+  const paypalEnabled = PAYPAL_CLIENT_ID.trim().length > 0
+
+  const paypalScriptOptions = useMemo(
+    () => ({
+      clientId: PAYPAL_CLIENT_ID,
+      currency: PAYPAL_CURRENCY,
+      intent: 'capture',
+      components: 'buttons'
+    }),
+    []
+  )
   
   const selectedAddress = useMemo(
     () => addresses.find((item) => item.id === selectedAddressId) || null,
@@ -141,9 +180,17 @@ const Checkout = () => {
       errors.push('Đang xử lý thông tin vận chuyển, vui lòng thử lại trong giây lát')
     }
 
+    if (paymentMethod === 'PAYPAL' && !paypalEnabled) {
+      errors.push('Hệ thống chưa cấu hình PayPal, vui lòng chọn phương thức thanh toán khác')
+    }
+
+    if (paymentMethod === 'PAYPAL' && total <= 0) {
+      errors.push('Đơn hàng PayPal cần có tổng thanh toán lớn hơn 0')
+    }
+
     setFormErrors(errors)
-    
-return errors.length === 0
+
+    return errors.length === 0
   }
 
   // Clear errors on unmount
@@ -154,16 +201,21 @@ return errors.length === 0
   }, [dispatch])
 
   useEffect(() => {
+    if (paymentMethod !== 'PAYPAL') {
+      setPendingPaypalOrderCode(null)
+      setPaypalError(null)
+      paypalSessionLockRef.current = false
+      paypalCaptureLockRef.current = false
+      pendingPaypalPayloadKeyRef.current = null
+    }
+  }, [paymentMethod])
+
+  useEffect(() => {
     if (formErrors.length > 0) setFormErrors([])
-  }, [selectedAddressId, quoteLoading])
+  }, [selectedAddressId, quoteLoading, formErrors.length])
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    dispatch(clearOrderError())
-
-    if (!validateForm()) return
-
-    const payload: CreateOrderPayload = {
+  const buildCreateOrderPayload = (): CreateOrderPayload => {
+    return {
       items: cartItems.map((item) => ({
         productId: String(item.id),
         quantity: item.quantity
@@ -173,18 +225,131 @@ return errors.length === 0
       paymentMethod,
       ...(voucherCode.trim() && { voucherCode: voucherCode.trim() })
     }
+  }
+
+  const createPaypalSessionOrder = async (): Promise<string> => {
+    dispatch(clearOrderError())
+    setPaypalError(null)
+
+    if (!validateForm()) {
+      throw new Error('Vui lòng kiểm tra lại thông tin thanh toán trước khi dùng PayPal')
+    }
+
+    if (paypalSessionLockRef.current) {
+      throw new Error('Hệ thống đang khởi tạo phiên PayPal, vui lòng đợi trong giây lát')
+    }
+
+    paypalSessionLockRef.current = true
 
     try {
-      const result = await dispatch(createOrder(payload)).unwrap()
+      const payload = buildCreateOrderPayload()
+      const currentPayloadKey = JSON.stringify(payload)
+      let orderCode = pendingPaypalOrderCode
+
+      if (orderCode && pendingPaypalPayloadKeyRef.current !== currentPayloadKey) {
+        orderCode = null
+        setPendingPaypalOrderCode(null)
+      }
+
+      // Tự tạo order nội bộ ở lần bấm PayPal đầu tiên.
+      if (!orderCode) {
+        const createdOrder = await dispatch(createOrder(payload)).unwrap()
+        
+        orderCode = createdOrder?.orderCode
+
+        if (!orderCode) {
+          throw new Error('Không thể tạo đơn hàng để thanh toán PayPal')
+        }
+
+        setPendingPaypalOrderCode(orderCode)
+        pendingPaypalPayloadKeyRef.current = currentPayloadKey
+      }
+
+      const response = await paymentService.createPaypalOrder({ orderCode })
+      const paypalOrderId = response.data.data.paypalOrderId
+
+      if (!paypalOrderId) {
+        throw new Error('Không tạo được PayPal Order ID từ hệ thống')
+      }
+
+      return paypalOrderId
+    } catch (err: unknown) {
+      const errorMsg = getErrorMessage(err, 'Không thể khởi tạo phiên thanh toán PayPal')
+
+      setPaypalError(errorMsg)
+      toast.error(errorMsg)
+
+      throw new Error(errorMsg)
+    } finally {
+      paypalSessionLockRef.current = false
+    }
+  }
+
+  const capturePaypalSessionOrder = async (paypalOrderId: string): Promise<void> => {
+    if (!pendingPaypalOrderCode) {
+      throw new Error('Không tìm thấy đơn hàng PayPal để xác nhận thanh toán')
+    }
+
+    if (paypalCaptureLockRef.current) {
+      throw new Error('Hệ thống đang xác nhận thanh toán PayPal, vui lòng đợi trong giây lát')
+    }
+
+    paypalCaptureLockRef.current = true
+    setPaypalError(null)
+
+    try {
+      const response = await paymentService.capturePaypalOrder({
+        orderCode: pendingPaypalOrderCode,
+        paypalOrderId
+      })
+
+      const captureId = response.data.data.paypalCaptureId || 'N/A'
+
+      dispatch(removeAllItemsFromCart())
+      dispatch(resetVoucher())
+      setPendingPaypalOrderCode(null)
+      pendingPaypalPayloadKeyRef.current = null
+      toast.success(`Thanh toán PayPal thành công! Mã giao dịch: ${captureId}`)
+      router.push('/my-account')
+    } catch (err: unknown) {
+      const errorMsg = getErrorMessage(err, 'Không thể xác nhận thanh toán PayPal')
+
+      setPaypalError(errorMsg)
+      toast.error(errorMsg)
+    } finally {
+      paypalCaptureLockRef.current = false
+    }
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    dispatch(clearOrderError())
+
+    if (paymentMethod === 'PAYPAL') {
+      if (!validateForm()) {
+        return
+      }
+
+      toast('Vui lòng bấm nút PayPal để hoàn tất thanh toán')
+
+      return
+    }
+
+    if (!validateForm()) {
+      return
+    }
+
+    try {
+      const result = await dispatch(createOrder(buildCreateOrderPayload())).unwrap()
 
       // Clear cart và voucher sau khi đặt hàng thành công
       dispatch(removeAllItemsFromCart())
       dispatch(resetVoucher())
       toast.success(`Đặt hàng thành công! Mã đơn: ${result?.orderCode || 'N/A'}`)
       router.push('/my-account')
-    } catch (err: any) {
+    } catch (err: unknown) {
       // Error already set in Redux, toast for user feedback
-      const errorMsg = typeof err === 'string' ? err : 'Có lỗi xảy ra khi đặt hàng'
+      const errorMsg = getErrorMessage(err, 'Có lỗi xảy ra khi đặt hàng')
 
       toast.error(errorMsg)
       console.error('Order creation error:', err)
@@ -358,8 +523,76 @@ return errors.length === 0
                   onChange={setPaymentMethod}
                 />
 
+                {/* PayPal actions */}
+                {isPaypalMethod && (
+                  <div className='bg-white shadow-1 rounded-[10px] mt-7.5'>
+                    <div className='border-b border-gray-3 py-5 px-4 sm:px-8.5'>
+                      <h3 className='font-medium text-xl text-dark'>Thanh toán PayPal</h3>
+                    </div>
+
+                    <div className='p-4 sm:p-8.5'>
+                      {!paypalEnabled && (
+                        <p className='text-red text-sm'>
+                          Chưa cấu hình NEXT_PUBLIC_PAYPAL_CLIENT_ID nên không thể thanh toán PayPal.
+                        </p>
+                      )}
+
+                      {paypalEnabled && (
+                        <>
+                          <p className='text-dark text-sm mb-4'>
+                            Bấm nút PayPal bên dưới để thanh toán. Hệ thống sẽ tự tạo đơn hàng khi bạn bắt đầu giao dịch.
+                          </p>
+
+                          {pendingPaypalOrderCode && (
+                            <p className='text-dark-5 text-sm mb-3'>
+                              Đơn đang chờ thanh toán: <span className='font-semibold'>#{pendingPaypalOrderCode}</span>
+                            </p>
+                          )}
+
+                          <PayPalScriptProvider options={paypalScriptOptions}>
+                            <PayPalButtons
+                              style={{
+                                layout: 'vertical',
+                                label: 'paypal',
+                                shape: 'rect'
+                              }}
+                              disabled={creating || quoteLoading || !selectedAddressId}
+                              createOrder={async () => await createPaypalSessionOrder()}
+                              onApprove={async (data) => {
+                                if (!data.orderID) {
+                                  throw new Error('Không nhận được PayPal Order ID từ PayPal')
+                                }
+
+                                await capturePaypalSessionOrder(data.orderID)
+                              }}
+                              onCancel={() => {
+                                toast.error('Bạn đã hủy thanh toán PayPal')
+                              }}
+                              onError={(err) => {
+                                const errorMsg =
+                                  err instanceof Error
+                                    ? err.message
+                                    : 'Đã xảy ra lỗi khi thanh toán PayPal'
+
+                                setPaypalError(errorMsg)
+                                toast.error(errorMsg)
+                              }}
+                            />
+                          </PayPalScriptProvider>
+                        </>
+                      )}
+
+                      {paypalError && (
+                        <p className='text-red text-sm mt-3'>
+                          {paypalError}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                )}
+
                 {/* Errors */}
-                {(formErrors.length > 0 || error) && (
+                {(formErrors.length > 0 || error || paypalError) && (
                   <div className='mt-4 p-4 bg-red-light-6 rounded-md'>
                     {formErrors.map((err, idx) => (
                       <p key={idx} className='text-red text-sm'>
@@ -369,42 +602,47 @@ return errors.length === 0
                     {error && (
                       <p className='text-red text-sm'>• {error}</p>
                     )}
+                    {paypalError && (
+                      <p className='text-red text-sm'>• {paypalError}</p>
+                    )}
                   </div>
                 )}
 
                 {/* Submit button */}
-                <button
-                  type='submit'
-                  disabled={creating || quoteLoading || !selectedAddressId}
-                  className='w-full flex justify-center font-medium text-white bg-blue py-3 px-6 rounded-md ease-out duration-200 hover:bg-blue-dark mt-7.5 disabled:opacity-50 disabled:cursor-not-allowed'
-                >
-                  {creating ? (
-                    <span className='flex items-center gap-2'>
-                      <svg
-                        className='animate-spin h-5 w-5'
-                        viewBox='0 0 24 24'
-                      >
-                        <circle
-                          className='opacity-25'
-                          cx='12'
-                          cy='12'
-                          r='10'
-                          stroke='currentColor'
-                          strokeWidth='4'
-                          fill='none'
-                        />
-                        <path
-                          className='opacity-75'
-                          fill='currentColor'
-                          d='M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z'
-                        />
-                      </svg>
-                      Đang xử lý...
-                    </span>
-                  ) : (
-                    'Đặt hàng'
-                  )}
-                </button>
+                {!isPaypalMethod && (
+                  <button
+                    type='submit'
+                    disabled={creating || quoteLoading || !selectedAddressId}
+                    className='w-full flex justify-center font-medium text-white bg-blue py-3 px-6 rounded-md ease-out duration-200 hover:bg-blue-dark mt-7.5 disabled:opacity-50 disabled:cursor-not-allowed'
+                  >
+                    {creating ? (
+                      <span className='flex items-center gap-2'>
+                        <svg
+                          className='animate-spin h-5 w-5'
+                          viewBox='0 0 24 24'
+                        >
+                          <circle
+                            className='opacity-25'
+                            cx='12'
+                            cy='12'
+                            r='10'
+                            stroke='currentColor'
+                            strokeWidth='4'
+                            fill='none'
+                          />
+                          <path
+                            className='opacity-75'
+                            fill='currentColor'
+                            d='M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z'
+                          />
+                        </svg>
+                        Đang xử lý...
+                      </span>
+                    ) : (
+                      'Đặt hàng'
+                    )}
+                  </button>
+                )}
               </div>
             </div>
           </form>
