@@ -45,6 +45,12 @@ export const API_ENDPOINTS = {
     CANCEL: (id: number | string) => `/orders/cancel/${id}`
   },
 
+  // Payment Management
+  PAYMENTS: {
+    PAYPAL_CREATE_ORDER: '/payments/paypal/create-order',
+    PAYPAL_CAPTURE_ORDER: '/payments/paypal/capture-order'
+  },
+
   // Voucher Management (Public endpoints)
   VOUCHERS: {
     VERIFY: '/vouchers/verify',
