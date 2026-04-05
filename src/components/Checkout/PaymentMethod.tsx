@@ -11,10 +11,12 @@ interface PaymentMethodProps {
 
 const paymentOptions: { value: PaymentMethodType; icon: string }[] = [
   { value: 'COD', icon: '💵' },
-  { value: 'BANK_TRANSFER', icon: '🏦' },
-  { value: 'MOMO', icon: '📱' },
-  { value: 'VNPAY', icon: '💳' },
-  { value: 'ZALOPAY', icon: '📲' }
+  
+  // { value: 'BANK_TRANSFER', icon: '🏦' },
+  // { value: 'MOMO', icon: '📱' },
+  // { value: 'VNPAY', icon: '💳' },
+  // { value: 'ZALOPAY', icon: '📲' },
+  { value: 'PAYPAL', icon: '🅿️' }
 ]
 
 const PaymentMethod = ({ selected, onChange }: PaymentMethodProps) => {

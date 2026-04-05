@@ -20,6 +20,7 @@ export type PaymentMethod =
   | 'MOMO'
   | 'VNPAY'
   | 'ZALOPAY'
+  | 'PAYPAL'
 
 export type VoucherType = 'PERCENTAGE' | 'FIXED'
 
@@ -77,7 +78,7 @@ export interface LogEntry {
   toStatus?: OrderStatus | null
   fromPaymentStatus?: PaymentStatus | null
   toPaymentStatus?: PaymentStatus | null
-  meta?: any
+  meta?: unknown
 }
 
 export interface Payment {
@@ -164,5 +165,6 @@ export const PAYMENT_METHOD_NAMES: Record<PaymentMethod, string> = {
   BANK_TRANSFER: 'Chuyển khoản ngân hàng',
   MOMO: 'Ví MoMo',
   VNPAY: 'VNPay',
-  ZALOPAY: 'ZaloPay'
+  ZALOPAY: 'ZaloPay',
+  PAYPAL: 'PayPal'
 }
