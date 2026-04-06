@@ -12,6 +12,13 @@ import PreLoader from '@/components/Common/PreLoader'
 import 'swiper/css/navigation'
 import 'swiper/css'
 
+type SliderRef = {
+  swiper: {
+    slidePrev: () => void
+    slideNext: () => void
+  }
+}
+
 const Categories = () => {
   const dispatch = useAppDispatch()
 
@@ -19,7 +26,7 @@ const Categories = () => {
     (state) => state.categoriesReducer
   )
 
-  const sliderRef = useRef<any>(null)
+  const sliderRef = useRef<SliderRef | null>(null)
 
   useEffect(() => {
     dispatch(fetchCategories(undefined))
@@ -125,7 +132,7 @@ const Categories = () => {
           </div>
 
           {loading ? (
-            <PreLoader />
+            <PreLoader fullScreen={false} className='rounded-lg border border-gray-3 bg-white' />
           ) : (
             <Swiper
               ref={sliderRef}

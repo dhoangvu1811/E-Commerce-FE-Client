@@ -35,9 +35,19 @@ export const Wishlist = () => {
   }, [dispatch, isAuthenticated, initialized, router])
 
   // Chờ fetchProfile xong trước khi quyết định render hay redirect
-  if (!initialized) return <PreLoader />
+  if (!initialized || loading)
+    return (
+      <>
+        <Breadcrumb title={'Wishlist'} pages={['Wishlist']} />
+        <section className='overflow-hidden py-20 bg-gray-2'>
+          <div className='max-w-[1170px] w-full mx-auto px-4 sm:px-8 xl:px-0'>
+            <PreLoader fullScreen={false} className='rounded-[10px] bg-white shadow-1' />
+          </div>
+        </section>
+      </>
+    )
+
   if (!isAuthenticated) return null
-  if (loading) return <PreLoader />
   
   if (error) {
     return (

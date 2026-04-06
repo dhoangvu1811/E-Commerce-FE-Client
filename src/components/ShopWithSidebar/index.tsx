@@ -51,6 +51,7 @@ const ShopWithSidebar = () => {
   const [resetKey, setResetKey] = useState(0)
   const [debouncedPriceRange, setDebouncedPriceRange] = useState(priceRange)
   const [debouncedSearch, setDebouncedSearch] = useState((searchParam || '').trim())
+  const [hasRequestedProducts, setHasRequestedProducts] = useState(false)
 
   const { register, watch, setValue } = useForm<ShopFilterForm>({
     defaultValues: {
@@ -105,6 +106,7 @@ const ShopWithSidebar = () => {
   }, [dispatch])
 
   useEffect(() => {
+    setHasRequestedProducts(true)
     dispatch(
       fetchProducts({
         page,
@@ -431,25 +433,37 @@ const ShopWithSidebar = () => {
                 </div>
               </div>
 
-              <div
-                className={`${
-                  productStyle === 'grid'
-                    ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-7.5 gap-y-9'
-                    : 'flex flex-col gap-7.5'
-                }`}
-              >
-                {loading ? (
-                  <PreLoader />
-                ) : (
-                  products.map((item, key) =>
-                    productStyle === 'grid' ? (
-                      <SingleGridItem item={item} key={key} />
-                    ) : (
-                      <SingleListItem item={item} key={key} />
-                    )
-                  )
-                )}
-              </div>
+              {!hasRequestedProducts || (products.length === 0 && loading) ? (
+                <PreLoader fullScreen={false} className='rounded-xl border border-gray-3 bg-white' />
+              ) : products.length === 0 ? (
+                <div className='rounded-xl border border-dashed border-gray-3 bg-white p-10 text-center text-dark-4'>
+                  No products found for current filters.
+                </div>
+              ) : (
+                <div className='relative'>
+                  <div
+                    className={`${
+                      productStyle === 'grid'
+                        ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-7.5 gap-y-9'
+                        : 'flex flex-col gap-7.5'
+                    }`}
+                  >
+                    {products.map(item =>
+                      productStyle === 'grid' ? (
+                        <SingleGridItem item={item} key={item.id} />
+                      ) : (
+                        <SingleListItem item={item} key={item.id} />
+                      )
+                    )}
+                  </div>
+
+                  {loading && (
+                    <div className='pointer-events-none absolute inset-0 flex items-center justify-center rounded-xl bg-white/60 backdrop-blur-[1px]'>
+                      <div className='h-10 w-10 animate-spin rounded-full border-4 border-solid border-blue border-t-transparent'></div>
+                    </div>
+                  )}
+                </div>
+              )}
 
               <div className='flex justify-center mt-15'>
                 <Pagination

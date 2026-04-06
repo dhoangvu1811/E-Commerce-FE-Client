@@ -102,7 +102,17 @@ const ShopDetails = () => {
     openPreviewModal()
   }
 
-  if (loading) return <PreLoader />
+  if (loading)
+    return (
+      <>
+        <Breadcrumb title={'Shop Details'} pages={['shop details']} />
+        <section className='overflow-hidden py-20'>
+          <div className='max-w-[1170px] w-full mx-auto px-4 sm:px-8 xl:px-0'>
+            <PreLoader fullScreen={false} className='rounded-xl border border-gray-3 bg-white' />
+          </div>
+        </section>
+      </>
+    )
   if (!id && !product)
     return <div className='text-center py-20'>Không tìm thấy sản phẩm để hiển thị.</div>
   if (error)

@@ -1,7 +1,6 @@
 'use client'
 import React, { useEffect, useState } from 'react'
 
-import Image from 'next/image'
 import Link from 'next/link'
 
 import toast from 'react-hot-toast'
@@ -77,7 +76,7 @@ const NewArrival = () => {
         </div>
 
         {loading ? (
-          <PreLoader />
+          <PreLoader fullScreen={false} className='rounded-lg border border-gray-3 bg-white' />
         ) : (
           <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-7.5 gap-y-9'>
             {/* <!-- New Arrivals item --> */}

@@ -146,8 +146,8 @@ const Orders = () => {
             </div>
           )}
           {orders.length > 0 ? (
-            orders.map((orderItem, key) => (
-              <SingleOrder key={key} orderItem={orderItem} smallView={false} />
+            orders.map((orderItem) => (
+              <SingleOrder key={orderItem.id} orderItem={orderItem} smallView={false} />
             ))
           ) : (
             <p className='py-9.5 px-4 sm:px-7.5 xl:px-10'>
@@ -157,8 +157,8 @@ const Orders = () => {
         </div>
 
         {orders.length > 0 &&
-          orders.map((orderItem, key) => (
-            <SingleOrder key={key} orderItem={orderItem} smallView={true} />
+          orders.map((orderItem) => (
+            <SingleOrder key={orderItem.id} orderItem={orderItem} smallView={true} />
           ))}
       </div>
 

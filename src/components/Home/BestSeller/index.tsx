@@ -62,7 +62,7 @@ const BestSeller = () => {
         </div>
 
         {loading ? (
-          <PreLoader />
+          <PreLoader fullScreen={false} className='rounded-lg border border-gray-3 bg-white' />
         ) : (
           <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7.5 items-stretch'>
             {/* <!-- Best Sellers item --> */}
