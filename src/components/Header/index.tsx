@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react'
 
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 
 import Image from 'next/image'
 
@@ -28,6 +28,7 @@ import { fetchProfile, logout } from '@/redux/slices/authSlice'
 
 const Header = () => {
   const router = useRouter()
+  const pathname = usePathname()
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('')
   const [navigationOpen, setNavigationOpen] = useState(false)
@@ -44,7 +45,7 @@ const Header = () => {
 
   useEffect(() => {
     dispatch(fetchCategories(undefined))
-    dispatch(fetchProfile())
+    dispatch(fetchProfile(undefined))
   }, [dispatch])
 
   // Fetch notification count khi đã đăng nhập
@@ -68,15 +69,29 @@ const Header = () => {
   }
 
   useEffect(() => {
-    window.addEventListener('scroll', handleStickyMenu)
-  })
+    window.addEventListener('scroll', handleStickyMenu, { passive: true })
+
+    return () => {
+      window.removeEventListener('scroll', handleStickyMenu)
+    }
+  }, [])
+
+  const navigateToShop = (url: string) => {
+    if (pathname === '/shop-with-sidebar') {
+      router.replace(url, { scroll: false })
+
+      return
+    }
+
+    router.push(url)
+  }
 
   const handleLogout = async () => {
     try {
       await dispatch(logout()).unwrap()
       toast.success('Đăng xuất thành công')
       router.push('/')
-    } catch (error: any) {
+    } catch (_error: unknown) {
       // Error handled by axios interceptor
     }
   }
@@ -94,10 +109,10 @@ const Header = () => {
     
     if (categoryId) {
       // Navigate to shop page with category filter
-      router.push(`/shop-with-sidebar?categoryId=${categoryId}`)
+      navigateToShop(`/shop-with-sidebar?categoryId=${categoryId}`)
     } else {
       // Navigate to shop page without filter (All Categories)
-      router.push('/shop-with-sidebar')
+      navigateToShop('/shop-with-sidebar')
     }
   }
 
@@ -113,11 +128,11 @@ const Header = () => {
         params.set('categoryId', selectedCategory)
       }
 
-      router.push(`/shop-with-sidebar?${params.toString()}`)
+      navigateToShop(`/shop-with-sidebar?${params.toString()}`)
     } else if (selectedCategory) {
-      router.push(`/shop-with-sidebar?categoryId=${selectedCategory}`)
+      navigateToShop(`/shop-with-sidebar?categoryId=${selectedCategory}`)
     } else {
-      router.push('/shop-with-sidebar')
+      navigateToShop('/shop-with-sidebar')
     }
   }
 
@@ -503,16 +518,16 @@ const Header = () => {
               {/* <!-- Main Nav Start --> */}
               <nav>
                 <ul className='flex xl:items-center flex-col xl:flex-row gap-5 xl:gap-6'>
-                  {menuData.map((menuItem, i) =>
+                  {menuData.map((menuItem) =>
                     menuItem.submenu ? (
                       <Dropdown
-                        key={i}
+                        key={`${menuItem.title}-${menuItem.path || 'group'}`}
                         menuItem={menuItem}
                         stickyMenu={stickyMenu}
                       />
                     ) : (
                       <li
-                        key={i}
+                        key={`${menuItem.title}-${menuItem.path}`}
                         className='group relative before:w-0 before:h-[3px] before:bg-blue before:absolute before:left-0 before:top-0 before:rounded-b-[3px] before:ease-out before:duration-200 hover:before:w-full '
                       >
                         <Link
@@ -536,8 +551,8 @@ const Header = () => {
             <div className='hidden xl:block'>
               <ul className='flex items-center gap-5.5'>
                 <li className='py-4'>
-                  <a
-                    href='#'
+                  <Link
+                    href='/shop-with-sidebar'
                     className='flex items-center gap-1.5 font-medium text-custom-sm text-dark hover:text-blue'
                   >
                     <svg
@@ -558,7 +573,7 @@ const Header = () => {
                       />
                     </svg>
                     Recently Viewed
-                  </a>
+                  </Link>
                 </li>
 
                 <li className='py-4'>

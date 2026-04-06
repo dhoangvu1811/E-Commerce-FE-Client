@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { Suspense } from 'react'
 
 import type { Metadata } from 'next'
 
@@ -12,7 +12,9 @@ export const metadata: Metadata = {
 const ResetPasswordPage = () => {
   return (
     <main>
-      <ResetPassword />
+      <Suspense fallback={<div className='py-20 text-center'>Loading...</div>}>
+        <ResetPassword />
+      </Suspense>
     </main>
   )
 }

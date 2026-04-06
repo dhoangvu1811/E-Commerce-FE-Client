@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Suspense } from "react";
 
 import type { Metadata } from "next";
 
@@ -14,7 +14,9 @@ export const metadata: Metadata = {
 const ShopWithSidebarPage = () => {
   return (
     <main>
-      <ShopWithSidebar />
+      <Suspense fallback={<div className='py-20 text-center'>Loading...</div>}>
+        <ShopWithSidebar />
+      </Suspense>
     </main>
   );
 };

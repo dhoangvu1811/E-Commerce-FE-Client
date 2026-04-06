@@ -1,6 +1,5 @@
 "use client";
 import { Analytics } from "@vercel/analytics/next"
-import { useState, useEffect } from "react";
 
 import "../css/euclid-circular-a-font.css";
 import "../css/style.css";
@@ -16,7 +15,6 @@ import { PreviewSliderProvider } from "../context/PreviewSliderContext";
 import PreviewSliderModal from "@/components/Common/PreviewSlider";
 
 import ScrollToTop from "@/components/Common/ScrollToTop";
-import PreLoader from "@/components/Common/PreLoader";
 import { ToastProvider } from "@/components/providers/ToastProvider";
 import CartHydration from "@/components/providers/CartHydration";
 import { SocketProvider } from "@/components/providers/SocketProvider";
@@ -26,42 +24,32 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [loading, setLoading] = useState<boolean>(true);
-
-  useEffect(() => {
-    setTimeout(() => setLoading(false), 1000);
-  }, []);
-
   return (
     <html lang="en" suppressHydrationWarning={true}>
       <body>
-        {loading ? (
-          <PreLoader />
-        ) : (
-          <>
-            <ReduxProvider>
-              <CartHydration />
-              <SocketProvider>
-                <CartModalProvider>
-                  <ModalProvider>
-                    <PreviewSliderProvider>
-                      <Header />
-                      {children}
+        <>
+          <ReduxProvider>
+            <CartHydration />
+            <SocketProvider>
+              <CartModalProvider>
+                <ModalProvider>
+                  <PreviewSliderProvider>
+                    <Header />
+                    {children}
 
-                      <QuickViewModal />
-                      <CartSidebarModal />
-                      <PreviewSliderModal />
-                    </PreviewSliderProvider>
-                  </ModalProvider>
-                </CartModalProvider>
-              </SocketProvider>
-            </ReduxProvider>
-            <ScrollToTop />
-            <Footer />
-            <ToastProvider />
-            <Analytics />
-          </>
-        )}
+                    <QuickViewModal />
+                    <CartSidebarModal />
+                    <PreviewSliderModal />
+                  </PreviewSliderProvider>
+                </ModalProvider>
+              </CartModalProvider>
+            </SocketProvider>
+          </ReduxProvider>
+          <ScrollToTop />
+          <Footer />
+          <ToastProvider />
+          <Analytics />
+        </>
       </body>
     </html>
   );

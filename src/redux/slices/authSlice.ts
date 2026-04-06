@@ -20,14 +20,24 @@ interface AuthState {
   user: User | null
   isAuthenticated: boolean
   loading: boolean
+  profileLoading: boolean
+  profileCheckedAt: number | null
   error: string | null
   initialized: boolean // true sau khi fetchProfile đã resolve hoặc reject lần đầu
 }
+
+interface FetchProfileOptions {
+  force?: boolean
+}
+
+const PROFILE_CACHE_TTL_MS = 60 * 1000
 
 const initialState: AuthState = {
   user: null,
   isAuthenticated: false,
   loading: false,
+  profileLoading: false,
+  profileCheckedAt: null,
   error: null,
   initialized: false
 }
@@ -61,15 +71,45 @@ export const logout = createAsyncThunk('auth/logout', async (_, { rejectWithValu
   }
 })
 
-export const fetchProfile = createAsyncThunk('auth/fetchProfile', async (_, { rejectWithValue }) => {
-  try {
-    const response = await userService.getProfile()
+export const fetchProfile = createAsyncThunk(
+  'auth/fetchProfile',
+  async (_options: FetchProfileOptions = {}, { rejectWithValue }) => {
+    try {
+      const response = await userService.getProfile()
 
-    return response.data.data
-  } catch (error: any) {
-    return rejectWithValue(error.response?.data?.message || 'Lấy thông tin người dùng thất bại')
+      return response.data.data
+    } catch (error: any) {
+      return rejectWithValue(error.response?.data?.message || 'Lấy thông tin người dùng thất bại')
+    }
+  },
+  {
+    condition: (options: FetchProfileOptions = {}, { getState }) => {
+      const state = getState() as {
+        authReducer?: AuthState
+      }
+
+      const authState = state.authReducer
+
+      if (!authState) return true
+
+      const forceRefresh = Boolean(options.force)
+
+      if (!forceRefresh && authState.profileLoading) {
+        return false
+      }
+
+      if (!forceRefresh && authState.profileCheckedAt) {
+        const isFresh = Date.now() - authState.profileCheckedAt < PROFILE_CACHE_TTL_MS
+
+        if (isFresh) {
+          return false
+        }
+      }
+
+      return true
+    }
   }
-})
+)
 
 export const updateProfile = createAsyncThunk(
   'auth/updateProfile',
@@ -199,6 +239,8 @@ const authSlice = createSlice({
     clearAuth: state => {
       state.user = null
       state.isAuthenticated = false
+      state.profileLoading = false
+      state.profileCheckedAt = null
       state.error = null
     }
   },
@@ -214,6 +256,7 @@ const authSlice = createSlice({
         state.loading = false
         state.isAuthenticated = true
         state.user = action.payload.user // Response structure { user, sessionId }
+        state.profileCheckedAt = Date.now()
       })
       .addCase(login.rejected, (state, action) => {
         state.loading = false
@@ -237,20 +280,26 @@ const authSlice = createSlice({
       .addCase(logout.fulfilled, state => {
         state.user = null
         state.isAuthenticated = false
+        state.profileLoading = false
+        state.profileCheckedAt = null
       })
 
       // Fetch Profile
-      .addCase(fetchProfile.pending, _state => {
-        // Silent loading mostly? Or global loading
+      .addCase(fetchProfile.pending, state => {
+        state.profileLoading = true
       })
       .addCase(fetchProfile.fulfilled, (state, action) => {
+        state.profileLoading = false
         state.isAuthenticated = true
         state.user = action.payload
+        state.profileCheckedAt = Date.now()
         state.initialized = true
       })
       .addCase(fetchProfile.rejected, state => {
+        state.profileLoading = false
         state.user = null
         state.isAuthenticated = false
+        state.profileCheckedAt = null
         state.initialized = true
       })
 

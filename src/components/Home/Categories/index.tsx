@@ -2,6 +2,7 @@
 import { useCallback, useRef, useEffect } from 'react'
 
 import { Swiper, SwiperSlide } from 'swiper/react'
+import type { Swiper as SwiperType } from 'swiper'
 
 import SingleItem from './SingleItem'
 import { useAppDispatch, useAppSelector } from '@/redux/store'
@@ -19,7 +20,7 @@ const Categories = () => {
     (state) => state.categoriesReducer
   )
 
-  const sliderRef = useRef<any>(null)
+  const sliderRef = useRef<SwiperType | null>(null)
 
   useEffect(() => {
     dispatch(fetchCategories(undefined))
@@ -27,12 +28,12 @@ const Categories = () => {
 
   const handlePrev = useCallback(() => {
     if (!sliderRef.current) return
-    sliderRef.current.swiper.slidePrev()
+    sliderRef.current.slidePrev()
   }, [])
 
   const handleNext = useCallback(() => {
     if (!sliderRef.current) return
-    sliderRef.current.swiper.slideNext()
+    sliderRef.current.slideNext()
   }, [])
 
   return (
@@ -125,10 +126,12 @@ const Categories = () => {
           </div>
 
           {loading ? (
-            <PreLoader />
+            <PreLoader fullScreen={false} className='rounded-lg border border-gray-3 bg-white' />
           ) : (
             <Swiper
-              ref={sliderRef}
+              onSwiper={(swiper) => {
+                sliderRef.current = swiper
+              }}
               slidesPerView={6}
               breakpoints={{
                 0: {

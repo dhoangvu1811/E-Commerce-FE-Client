@@ -59,7 +59,7 @@ export default function AuthSuccessPage() {
         const syncPromise = dispatch(syncGuestCartToServer(guestItems))
 
         // 3. Fetch profile song song (không cần đợi sync xong)
-        await dispatch(fetchProfile()).unwrap()
+        await dispatch(fetchProfile({ force: true })).unwrap()
 
         // 4. Đợi sync hoàn tất (nếu chưa xong)
         await syncPromise
@@ -71,7 +71,7 @@ export default function AuthSuccessPage() {
         setTimeout(() => {
           router.push('/my-account')
         }, 2000)
-      } catch (error: any) {
+      } catch (_error: unknown) {
         // If profile fetch fails, redirect to login
         toast.error('Xác thực thất bại. Vui lòng thử lại.')
         setTimeout(() => {

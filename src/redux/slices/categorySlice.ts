@@ -10,8 +10,13 @@ interface CategoryState {
   pagination: PaginationInfo
   loading: boolean
   loadingDetail: boolean
+  lastFetchedAt: number | null
   error: string | null
 }
+
+type FetchCategoriesParams = (CategoryFilters & { force?: boolean }) | undefined
+
+const CATEGORY_CACHE_TTL_MS = 5 * 60 * 1000
 
 const initialState: CategoryState = {
   categories: [],
@@ -26,21 +31,58 @@ const initialState: CategoryState = {
   },
   loading: false,
   loadingDetail: false,
+  lastFetchedAt: null,
   error: null
 }
 
 export const fetchCategories = createAsyncThunk(
   'categories/fetchCategories',
-  async (params: CategoryFilters | undefined, { rejectWithValue }) => {
+  async (params: FetchCategoriesParams, { rejectWithValue }) => {
     try {
-      const response = await productService.getAllCategories(params)
+      const { force: _force, ...restParams } = (params || {}) as CategoryFilters & {
+        force?: boolean
+      }
+
+      const requestParams = Object.keys(restParams).length > 0 ? restParams : undefined
+      const response = await productService.getAllCategories(requestParams)
 
       
 return response.data
-    } catch (error: any) {
+    } catch (error: unknown) {
+      const err = error as { response?: { data?: { message?: string } } }
+
       return rejectWithValue(
-        error.response?.data?.message || 'Failed to fetch categories'
+        err.response?.data?.message || 'Failed to fetch categories'
       )
+    }
+  },
+  {
+    condition: (params, { getState }) => {
+      const state = getState() as {
+        categoriesReducer?: CategoryState
+      }
+
+      const categoriesState = state.categoriesReducer
+
+      if (!categoriesState) return true
+      const forceRefresh = Boolean((params as { force?: boolean } | undefined)?.force)
+
+      // Avoid firing duplicated requests when multiple components mount together.
+      if (!forceRefresh && categoriesState.loading) {
+        return false
+      }
+
+      const hasServerQuery = Boolean(params?.search || params?.page || params?.limit || params?.itemsPerPage)
+
+      if (!forceRefresh && !hasServerQuery && categoriesState.categories.length > 0 && categoriesState.lastFetchedAt) {
+        const isFresh = Date.now() - categoriesState.lastFetchedAt < CATEGORY_CACHE_TTL_MS
+
+        if (isFresh) {
+          return false
+        }
+      }
+
+      return true
     }
   }
 )
@@ -53,9 +95,11 @@ export const fetchCategoryById = createAsyncThunk(
 
       
 return response.data
-    } catch (error: any) {
+    } catch (error: unknown) {
+      const err = error as { response?: { data?: { message?: string } } }
+
       return rejectWithValue(
-        error.response?.data?.message || 'Failed to fetch category'
+        err.response?.data?.message || 'Failed to fetch category'
       )
     }
   }
@@ -81,6 +125,7 @@ export const categorySlice = createSlice({
         state.loading = false
         state.categories = action.payload.categories
         state.pagination = action.payload.pagination
+        state.lastFetchedAt = Date.now()
       })
       .addCase(fetchCategories.rejected, (state, action) => {
         state.loading = false
