@@ -28,7 +28,7 @@ const MyAccount = () => {
   const { user } = useAppSelector(state => state.authReducer)
 
   useEffect(() => {
-    dispatch(fetchProfile())
+    dispatch(fetchProfile(undefined))
   }, [dispatch])
 
   // Đọc tab từ query param (ví dụ: ?tab=notifications)
@@ -57,7 +57,7 @@ const MyAccount = () => {
       await dispatch(logout()).unwrap()
       toast.success('Đăng xuất thành công')
       router.push('/')
-    } catch (error: any) {
+    } catch (_error: unknown) {
       // Error toast handled by axios interceptor
     }
   }

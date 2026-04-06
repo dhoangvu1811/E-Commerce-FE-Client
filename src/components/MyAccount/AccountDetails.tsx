@@ -77,7 +77,7 @@ const AccountDetails = () => {
     try {
       await dispatch(updateProfile(data)).unwrap()
       toast.success('Profile updated successfully')
-    } catch (error: any) {
+    } catch (_error: unknown) {
       // Error toast handled by axios interceptor
     }
   }
@@ -95,7 +95,7 @@ const AccountDetails = () => {
       setTimeout(() => {
         router.push('/signin')
       }, 1000)
-    } catch (error: any) {
+    } catch (_error: unknown) {
       // Error toast handled by axios interceptor
       resetPassword()
     }
@@ -135,7 +135,7 @@ return
     try {
       await dispatch(uploadAvatar(file)).unwrap()
       toast.success('Avatar uploaded successfully')
-    } catch (error: any) {
+    } catch (_error: unknown) {
       // Error toast handled by axios interceptor
       setAvatarPreview(user?.avatar || null)
     } finally {
@@ -151,8 +151,8 @@ return
     setRefreshing(true)
 
     try {
-      await dispatch(fetchProfile()).unwrap()
-    } catch (error: any) {
+      await dispatch(fetchProfile({ force: true })).unwrap()
+    } catch (_error: unknown) {
       // Error toast handled by axios interceptor
     } finally {
       setRefreshing(false)
