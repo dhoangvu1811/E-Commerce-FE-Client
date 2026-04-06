@@ -1,11 +1,11 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 
-export default function AuthFailurePage() {
+function AuthFailureContent() {
   const searchParams = useSearchParams()
   const [errorMessage, setErrorMessage] = useState('Authentication failed')
 
@@ -110,5 +110,25 @@ export default function AuthFailurePage() {
         </div>
       </div>
     </section>
+  )
+}
+
+function AuthFailureFallback() {
+  return (
+    <section className='py-20 lg:py-25 xl:py-30'>
+      <div className='mx-auto max-w-[570px] px-4 sm:px-8 xl:px-0'>
+        <div className='rounded-xl bg-white shadow-1 py-12 px-7.5 sm:px-12.5 text-center'>
+          <p className='text-custom-sm text-dark-4'>Loading...</p>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export default function AuthFailurePage() {
+  return (
+    <Suspense fallback={<AuthFailureFallback />}>
+      <AuthFailureContent />
+    </Suspense>
   )
 }
