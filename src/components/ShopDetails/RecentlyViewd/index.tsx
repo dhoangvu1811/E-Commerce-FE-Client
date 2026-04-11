@@ -2,16 +2,20 @@
 import React, { useCallback, useRef } from "react";
 
 import Image from "next/image";
-import Link from "next/link";
 
 import { Swiper, SwiperSlide } from "swiper/react";
 
 import ProductItem from "@/components/Common/ProductItem";
-import shopData from "@/components/Shop/shopData";
+import type { SimilarProduct } from "@/types/product.type";
 import "swiper/css/navigation";
 import "swiper/css";
 
-const RecentlyViewdItems = () => {
+interface RecentlyViewdItemsProps {
+  products: SimilarProduct[];
+  loading?: boolean;
+}
+
+const RecentlyViewdItems = ({ products, loading = false }: RecentlyViewdItemsProps) => {
   const sliderRef = useRef(null);
 
   const handlePrev = useCallback(() => {
@@ -23,6 +27,22 @@ const RecentlyViewdItems = () => {
     if (!sliderRef.current) return;
     sliderRef.current.swiper.slideNext();
   }, []);
+
+  if (loading) {
+    return (
+      <section className="overflow-hidden pt-17.5">
+        <div className="max-w-[1170px] w-full mx-auto px-4 sm:px-8 xl:px-0 pb-15 border-b border-gray-3">
+          <div className="rounded-xl border border-gray-3 bg-white p-8 text-center text-dark-4">
+            Đang tải sản phẩm tương tự...
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (!products || products.length === 0) {
+    return null;
+  }
 
   return (
     <section className="overflow-hidden pt-17.5">
@@ -38,10 +58,10 @@ const RecentlyViewdItems = () => {
                   height={17}
                   alt="icon"
                 />
-                Categories
+                Recommendation
               </span>
               <h2 className="font-semibold text-xl xl:text-heading-5 text-dark">
-                Browse by Category
+                Sản phẩm tương tự
               </h2>
             </div>
 
@@ -90,8 +110,8 @@ const RecentlyViewdItems = () => {
             spaceBetween={20}
             className="justify-between"
           >
-            {shopData.map((item, key) => (
-              <SwiperSlide key={key}>
+            {products.map((item) => (
+              <SwiperSlide key={item.id}>
                 <ProductItem item={item} />
               </SwiperSlide>
             ))}

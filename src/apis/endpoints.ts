@@ -5,7 +5,8 @@ export const API_ENDPOINTS = {
   // Product Management
   PRODUCTS: {
     ALL: '/products/getAll',
-    DETAILS: (id: number | string) => `/products/details/${id}`
+    DETAILS: (id: number | string) => `/products/details/${id}`,
+    SIMILAR: (id: number | string) => `/products/similar/${id}`
   },
 
   // Category Management

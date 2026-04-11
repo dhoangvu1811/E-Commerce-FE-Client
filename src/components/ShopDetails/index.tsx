@@ -21,6 +21,8 @@ import {
 import { fetchProductDetails } from '@/redux/slices/productDetailsSlice'
 import PreLoader from '../Common/PreLoader'
 import { formatCurrency } from '@/utils/formatCurrency'
+import { productService } from '@/services'
+import type { SimilarProduct } from '@/types/product.type'
 
 const ShopDetails = () => {
   const dispatch = useAppDispatch()
@@ -60,6 +62,8 @@ const ShopDetails = () => {
   const [activeTab, setActiveTab] = useState('tabOne')
   const [quantity, setQuantity] = useState(1)
   const [displayRating, setDisplayRating] = useState<number | null>(null)
+  const [similarProducts, setSimilarProducts] = useState<SimilarProduct[]>([])
+  const [isLoadingSimilarProducts, setIsLoadingSimilarProducts] = useState(false)
 
   const { isAuthenticated } = useAppSelector((state) => state.authReducer)
 
@@ -82,6 +86,45 @@ const ShopDetails = () => {
       setDisplayRating(Number(product.rating || 0))
     }
   }, [product])
+
+  useEffect(() => {
+    if (!product?.id) {
+      setSimilarProducts([])
+
+      return
+    }
+
+    let isMounted = true
+
+    const fetchSimilarProducts = async () => {
+      try {
+        setIsLoadingSimilarProducts(true)
+
+        const response = await productService.getSimilar(product.id, {
+          topK: 8,
+          minScore: 0.05
+        })
+
+        if (isMounted) {
+          setSimilarProducts(response.data.products || [])
+        }
+      } catch {
+        if (isMounted) {
+          setSimilarProducts([])
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoadingSimilarProducts(false)
+        }
+      }
+    }
+
+    fetchSimilarProducts()
+
+    return () => {
+      isMounted = false
+    }
+  }, [product?.id])
 
   const tabs = [
     {
@@ -613,7 +656,10 @@ const ShopDetails = () => {
             </div>
           </section>
 
-          <RecentlyViewdItems />
+          <RecentlyViewdItems
+            products={similarProducts}
+            loading={isLoadingSimilarProducts}
+          />
 
           <Newsletter />
         </>

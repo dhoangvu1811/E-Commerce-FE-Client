@@ -90,6 +90,20 @@ export interface ProductDetailResponse {
   data: Product
 }
 
+export interface SimilarProduct extends Product {
+  similarityScore: number
+}
+
+export interface SimilarProductResponse {
+  code: number
+  message: string
+  data: {
+    sourceProductId: number
+    strategy: 'guest' | 'personalized' | 'fallback'
+    products: SimilarProduct[]
+  }
+}
+
 export interface ProductCategoryResponse {
   code: number
   message: string
