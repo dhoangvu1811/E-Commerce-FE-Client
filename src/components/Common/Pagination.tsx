@@ -6,60 +6,71 @@ interface PaginationProps {
   onPageChange: (page: number) => void
 }
 
+type PaginationItem = number | 'ellipsis-left' | 'ellipsis-right'
+
 const Pagination: React.FC<PaginationProps> = ({
   currentPage,
   totalPages,
   onPageChange
 }) => {
-  if (totalPages <= 1) return null
-
-  // Simple logic to show pages. optimize later if needed.
-  // For now show all if small, or just simple prev/next logic.
-  // Given the existing UI showed 1, 2, 3, 4, 5 ... 10, I'll implement a basic range.
-
-  const getPageNumbers = () => {
-    const pages = []
-
-    // Ensure we don't show too many pages.
-    // If totalPages <= 7, show all.
-    // If > 7, show start, end, and around current.
-    // Simplifying for now: Just show all if <= 7, else show 1..5...last?
-    // Let's stick to a simple sliding window or max 5 pages.
-
-    // Simplest robust logic:
-    for (let i = 1; i <= totalPages; i++) {
-      // Show if:
-      // - First or Last
-      // - Within 2 of current page
-      // - Or simplistically just show all for now if total pages is small (< 10) likely in this demo.
-      // Let's assume < 10 for safety or just implement full list if small.
-      // Let's stick to showing simple list for now as data set is small.
-      pages.push(i)
-    }
-
-    // Improvement: Truncate if too many (e.g. > 10)
-    if (pages.length > 7) {
-      // This is a placeholder for complex logic.
-      // For this task, user just wants "Implement", so basic functional pagination is key.
-      // I will return all for now, assuming totalPages isn't huge yet.
-      // But if it is, this breaks.
-      // Let's implement a smarter slice: [1, ..., current-1, current, current+1, ..., last]
-      // I'll stick to full list for < 10, else slice.
-    }
-
-    
-return pages
+  if (totalPages <= 1) {
+    return null
   }
 
-  const pages = getPageNumbers()
+  const safeCurrentPage = Math.min(Math.max(currentPage, 1), totalPages)
+
+  const goToPage = (targetPage: number) => {
+    const nextPage = Math.min(Math.max(targetPage, 1), totalPages)
+    
+    if (nextPage === safeCurrentPage) {
+      return
+    }
+
+    onPageChange(nextPage)
+  }
+
+  const getPageItems = (): PaginationItem[] => {
+    // Hien thi toi da 7 item: first, last, current +- 1 va 2 dau "..." neu can.
+    if (totalPages <= 7) {
+      return Array.from({ length: totalPages }, (_value, index) => index + 1)
+    }
+
+    if (safeCurrentPage <= 4) {
+      return [1, 2, 3, 4, 5, 'ellipsis-right', totalPages]
+    }
+
+    if (safeCurrentPage >= totalPages - 3) {
+      return [
+        1,
+        'ellipsis-left',
+        totalPages - 4,
+        totalPages - 3,
+        totalPages - 2,
+        totalPages - 1,
+        totalPages
+      ]
+    }
+
+    return [
+      1,
+      'ellipsis-left',
+      safeCurrentPage - 1,
+      safeCurrentPage,
+      safeCurrentPage + 1,
+      'ellipsis-right',
+      totalPages
+    ]
+  }
+
+  const pageItems = getPageItems()
 
   return (
     <div className='bg-white shadow-1 rounded-md p-2'>
       <ul className='flex flex-wrap items-center gap-2'>
         <li>
           <button
-            onClick={() => onPageChange(currentPage - 1)}
-            disabled={currentPage === 1}
+            onClick={() => goToPage(safeCurrentPage - 1)}
+            disabled={safeCurrentPage === 1}
             aria-label='Previous page'
             className='flex items-center justify-center w-8 h-9 ease-out duration-200 rounded-[3px] hover:text-white hover:bg-blue disabled:text-gray-4 disabled:hover:bg-transparent disabled:hover:text-gray-4 disabled:cursor-not-allowed'
           >
@@ -79,25 +90,40 @@ return pages
           </button>
         </li>
 
-        {pages.map((page) => (
-          <li key={page}>
-            <button
-              onClick={() => onPageChange(page)}
-              className={`flex items-center justify-center py-1.5 px-3.5 duration-200 rounded-[3px] ${
-                currentPage === page
-                  ? 'bg-blue text-white'
-                  : 'hover:text-white hover:bg-blue text-dark'
-              }`}
-            >
-              {page}
-            </button>
-          </li>
-        ))}
+        {pageItems.map((item, index) => {
+          if (item === 'ellipsis-left' || item === 'ellipsis-right') {
+            return (
+              <li
+                key={`${item}-${index}`}
+                className='flex items-center justify-center py-1.5 px-2 text-dark-4'
+                aria-hidden='true'
+              >
+                ...
+              </li>
+            )
+          }
+
+          const isActive = safeCurrentPage === item
+
+          return (
+            <li key={item}>
+              <button
+                onClick={() => goToPage(item)}
+                aria-current={isActive ? 'page' : undefined}
+                className={`flex items-center justify-center py-1.5 px-3.5 duration-200 rounded-[3px] ${
+                  isActive ? 'bg-blue text-white' : 'hover:text-white hover:bg-blue text-dark'
+                }`}
+              >
+                {item}
+              </button>
+            </li>
+          )
+        })}
 
         <li>
           <button
-            onClick={() => onPageChange(currentPage + 1)}
-            disabled={currentPage === totalPages}
+            onClick={() => goToPage(safeCurrentPage + 1)}
+            disabled={safeCurrentPage === totalPages}
             aria-label='Next page'
             className='flex items-center justify-center w-8 h-9 ease-out duration-200 rounded-[3px] hover:text-white hover:bg-blue disabled:text-gray-4 disabled:hover:bg-transparent disabled:hover:text-gray-4 disabled:cursor-not-allowed'
           >
