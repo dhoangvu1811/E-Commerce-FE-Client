@@ -5,7 +5,8 @@ import type {
   ProductFilters,
   ProductCategoryResponse,
   CategoryDetailResponse,
-  CategoryFilters
+  CategoryFilters,
+  SimilarProductResponse
 } from '@/types/product.type'
 
 export const productService = {
@@ -54,6 +55,23 @@ export const productService = {
   getById: async (id: number | string) => {
     const response = await axiosClient.get<ProductDetailResponse>(
       API_ENDPOINTS.PRODUCTS.DETAILS(id)
+    )
+
+    return response.data
+  },
+
+  /**
+   * Get similar products by product ID
+   */
+  getSimilar: async (
+    id: number | string,
+    params?: { topK?: number; minScore?: number; mode?: 'auto' | 'guest' | 'personalized' }
+  ) => {
+    const response = await axiosClient.get<SimilarProductResponse>(
+      API_ENDPOINTS.PRODUCTS.SIMILAR(id),
+      {
+        params
+      }
     )
 
     return response.data
