@@ -42,28 +42,31 @@ export const authService = {
   sendVerificationEmail: async (data: SendVerificationEmailRequest) => {
     return await axiosInstance.post<ApiResponse<{ email: string; expiresIn: string }>>(
       API_ENDPOINTS.AUTH.SEND_VERIFICATION_EMAIL,
-      data
+      data,
+      { _skipRedirect: true } as any
     )
   },
 
   verifyAccount: async (params: VerifyAccountRequest) => {
     return await axiosInstance.get<ApiResponse<User>>(
       API_ENDPOINTS.AUTH.VERIFY_ACCOUNT,
-      { params }
+      { params, _skipRedirect: true } as any
     )
   },
 
   forgotPassword: async (data: ForgotPasswordRequest) => {
     return await axiosInstance.post<ApiResponse<{ expiresIn: string }>>(
       API_ENDPOINTS.AUTH.FORGOT_PASSWORD,
-      data
+      data,
+      { _skipRedirect: true } as any
     )
   },
 
   resetPassword: async (data: ResetPasswordRequest) => {
     return await axiosInstance.post<ApiResponse<null>>(
       API_ENDPOINTS.AUTH.RESET_PASSWORD,
-      data
+      data,
+      { _skipRedirect: true } as any
     )
   }
 }
