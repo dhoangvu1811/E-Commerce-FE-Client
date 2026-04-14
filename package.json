@@ -9,7 +9,12 @@
     "start": "next start",
     "lint": "eslint \"src/**/*.{js,jsx,ts,tsx}\" --max-warnings 50",
     "lint:fix": "eslint \"src/**/*.{js,jsx,ts,tsx}\" --fix",
-    "format": "prettier --write \"src/**/*.{js,jsx,ts,tsx}\""
+    "format": "prettier --write \"src/**/*.{js,jsx,ts,tsx}\"",
+    "e2e": "playwright test",
+    "e2e:fr01": "playwright test tests/e2e/fr-01-authentication.spec.ts",
+    "e2e:fr02": "playwright test tests/e2e/fr-02-account-verification-and-password-recovery.spec.ts",
+    "e2e:fr03": "playwright test tests/e2e/fr-03-session-management.spec.ts",
+    "e2e:headed": "playwright test --headed"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
@@ -42,6 +47,7 @@
     "zod": "^4.3.6"
   },
   "devDependencies": {
+    "@playwright/test": "^1.59.1",
     "@types/node": "20.6.2",
     "@types/react": "19.0.12",
     "@types/react-dom": "19.0.4",

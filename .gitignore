@@ -41,3 +41,9 @@ docs/commit-message-instruction.md
 docs/client_catalog_api_doc.md
 docs/client_user_api_doc.md
 docs/client_api_full_doc.md
+
+# Playwright
+playwright-report/
+test-results/
+playwright/.cache/
+
