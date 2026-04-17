@@ -13,9 +13,14 @@ import "swiper/css";
 interface RecentlyViewdItemsProps {
   products: SimilarProduct[];
   loading?: boolean;
+  onSimilarProductNavigate?: (item: SimilarProduct, index: number) => void;
 }
 
-const RecentlyViewdItems = ({ products, loading = false }: RecentlyViewdItemsProps) => {
+const RecentlyViewdItems = ({
+  products,
+  loading = false,
+  onSimilarProductNavigate,
+}: RecentlyViewdItemsProps) => {
   const sliderRef = useRef(null);
 
   const handlePrev = useCallback(() => {
@@ -110,9 +115,16 @@ const RecentlyViewdItems = ({ products, loading = false }: RecentlyViewdItemsPro
             spaceBetween={20}
             className="justify-between"
           >
-            {products.map((item) => (
+            {products.map((item, index) => (
               <SwiperSlide key={item.id}>
-                <ProductItem item={item} />
+                <ProductItem
+                  item={item}
+                  onProductLinkClick={
+                    onSimilarProductNavigate
+                      ? () => onSimilarProductNavigate(item, index)
+                      : undefined
+                  }
+                />
               </SwiperSlide>
             ))}
           </Swiper>

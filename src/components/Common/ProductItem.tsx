@@ -22,7 +22,13 @@ import { useAppDispatch, useAppSelector } from '@/redux/store'
 
 import { formatCurrency } from '@/utils/formatCurrency'
 
-const ProductItem = ({ item }: { item: Product }) => {
+const ProductItem = ({
+  item,
+  onProductLinkClick
+}: {
+  item: Product
+  onProductLinkClick?: () => void
+}) => {
   const { openModal } = useModalContext()
   const dispatch = useAppDispatch()
   const router = useRouter()
@@ -186,7 +192,12 @@ const ProductItem = ({ item }: { item: Product }) => {
           className='font-medium text-dark ease-out duration-200 hover:text-blue mb-1.5 line-clamp-2 min-h-[3rem]'
           onClick={() => handleProductDetails()}
         >
-          <Link href={`/shop-details?id=${item.id}`}>{item.name}</Link>
+          <Link
+            href={`/shop-details?id=${item.id}`}
+            onClick={() => onProductLinkClick?.()}
+          >
+            {item.name}
+          </Link>
         </h3>
 
         <span className='mt-auto flex items-center gap-2 font-medium text-lg'>
