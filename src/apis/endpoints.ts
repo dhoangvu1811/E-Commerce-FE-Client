@@ -9,6 +9,8 @@ export const API_ENDPOINTS = {
     SIMILAR: (id: number | string) => `/products/similar/${id}`
   },
 
+  RECOMMENDATION_EVENTS: '/recommendation-events',
+
   // Category Management
   CATEGORIES: {
     ALL: '/categories',

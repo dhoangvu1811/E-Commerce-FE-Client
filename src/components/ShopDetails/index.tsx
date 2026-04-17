@@ -21,7 +21,7 @@ import {
 import { fetchProductDetails } from '@/redux/slices/productDetailsSlice'
 import PreLoader from '../Common/PreLoader'
 import { formatCurrency } from '@/utils/formatCurrency'
-import { productService } from '@/services'
+import { productService, recommendationTelemetry } from '@/services'
 import type { SimilarProduct } from '@/types/product.type'
 
 const ShopDetails = () => {
@@ -64,6 +64,10 @@ const ShopDetails = () => {
   const [displayRating, setDisplayRating] = useState<number | null>(null)
   const [similarProducts, setSimilarProducts] = useState<SimilarProduct[]>([])
   const [isLoadingSimilarProducts, setIsLoadingSimilarProducts] = useState(false)
+  const [similarMeta, setSimilarMeta] = useState<{
+    sourceProductId: number
+    strategy: 'guest' | 'personalized' | 'fallback'
+  } | null>(null)
 
   const { isAuthenticated } = useAppSelector((state) => state.authReducer)
 
@@ -90,6 +94,7 @@ const ShopDetails = () => {
   useEffect(() => {
     if (!product?.id) {
       setSimilarProducts([])
+      setSimilarMeta(null)
 
       return
     }
@@ -106,11 +111,27 @@ const ShopDetails = () => {
         })
 
         if (isMounted) {
-          setSimilarProducts(response.data.products || [])
+          const products = response.data.products || []
+          setSimilarProducts(products)
+          setSimilarMeta({
+            sourceProductId: response.data.sourceProductId,
+            strategy: response.data.strategy
+          })
+
+          if (products.length > 0) {
+            recommendationTelemetry.send([
+              {
+                type: 'similar_impression',
+                sourceProductId: response.data.sourceProductId,
+                strategy: response.data.strategy
+              }
+            ])
+          }
         }
       } catch {
         if (isMounted) {
           setSimilarProducts([])
+          setSimilarMeta(null)
         }
       } finally {
         if (isMounted) {
@@ -659,6 +680,22 @@ const ShopDetails = () => {
           <RecentlyViewdItems
             products={similarProducts}
             loading={isLoadingSimilarProducts}
+            onSimilarProductNavigate={(item, index) => {
+              if (!similarMeta) return
+              recommendationTelemetry.send(
+                [
+                  {
+                    type: 'similar_click',
+                    sourceProductId: similarMeta.sourceProductId,
+                    recommendedProductId: item.id,
+                    position: index,
+                    strategy: similarMeta.strategy,
+                    similarityScore: item.similarityScore
+                  }
+                ],
+                { keepalive: true }
+              )
+            }}
           />
 
           <Newsletter />

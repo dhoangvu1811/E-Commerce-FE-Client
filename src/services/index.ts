@@ -1,4 +1,5 @@
 export { productService } from './product.service'
+export { recommendationTelemetry } from './recommendationTelemetry.service'
 export { voucherService } from './voucher.service'
 export { cartService } from './cart.service'
 export { wishlistService } from './wishlist.service'
