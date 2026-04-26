@@ -95,7 +95,7 @@ const SingleItem = ({ item }: { item: Product }) => {
           </div>
 
           <h3 className='font-medium text-dark ease-out duration-200 hover:text-blue mb-1.5 line-clamp-2 min-h-[3rem]'>
-            <Link href={`/shop-details?id=${item.id}`}> {item.name} </Link>
+            <Link href={`/shop-details/${item.slug}`}> {item.name} </Link>
           </h3>
 
           <span className='flex items-center justify-center gap-2 font-medium text-lg'>

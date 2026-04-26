@@ -117,6 +117,11 @@ export const API_ENDPOINTS = {
   // Contact Management
   CONTACTS: {
     CREATE: '/contacts'
+  },
+
+  /** AI chat RAG — Commerce-Api proxy → n8n */
+  AI_CHAT: {
+    ROOT: '/ai-chat'
   }
 } as const
 
