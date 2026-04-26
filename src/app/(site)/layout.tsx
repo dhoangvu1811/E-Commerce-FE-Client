@@ -15,6 +15,7 @@ import { PreviewSliderProvider } from "../context/PreviewSliderContext";
 import PreviewSliderModal from "@/components/Common/PreviewSlider";
 
 import ScrollToTop from "@/components/Common/ScrollToTop";
+import ProductChatWidget from "@/components/Common/ProductChatWidget";
 import { ToastProvider } from "@/components/providers/ToastProvider";
 import CartHydration from "@/components/providers/CartHydration";
 import { SocketProvider } from "@/components/providers/SocketProvider";
@@ -48,6 +49,7 @@ export default function RootLayout({
           <ScrollToTop />
           <Footer />
           <ToastProvider />
+          <ProductChatWidget />
           <Analytics />
         </>
       </body>
