@@ -24,15 +24,16 @@ import { formatCurrency } from '@/utils/formatCurrency'
 import { productService, recommendationTelemetry } from '@/services'
 import type { SimilarProduct } from '@/types/product.type'
 
-const ShopDetails = () => {
+const ShopDetails = ({ slug }: { slug?: string }) => {
   const dispatch = useAppDispatch()
   const searchParams = useSearchParams()
   const router = useRouter()
   const pathname = usePathname()
+  
+  // Support both slug prop (new) and legacy query params/path
   const queryId = searchParams.get('id')
-  const pathIdMatch = pathname?.match(/\/shop-details\/(\d+)/)
-  const pathId = pathIdMatch?.[1] || null
-  const id = queryId || pathId
+  const pathIdMatch = pathname?.match(/\/shop-details\/(.+)/)
+  const identifier = slug || queryId || pathIdMatch?.[1] || null
 
   const {
     item: product,
@@ -41,21 +42,20 @@ const ShopDetails = () => {
   } = useAppSelector((state) => state.productDetailsReducer)
 
   useEffect(() => {
-    if (id && !Number.isNaN(Number(id))) {
-      const parsedId = Number(id)
-
-      sessionStorage.setItem('lastViewedProductId', String(parsedId))
-      dispatch(fetchProductDetails(parsedId))
+    if (identifier) {
+      // Store identifier in session for fallback
+      sessionStorage.setItem('lastViewedProductIdentifier', String(identifier))
+      dispatch(fetchProductDetails(identifier))
 
       return
     }
 
-    const lastViewedProductId = sessionStorage.getItem('lastViewedProductId')
+    const lastViewedIdentifier = sessionStorage.getItem('lastViewedProductIdentifier')
 
-    if (lastViewedProductId && !Number.isNaN(Number(lastViewedProductId))) {
-      router.replace(`/shop-details?id=${lastViewedProductId}`)
+    if (lastViewedIdentifier) {
+      router.replace(`/shop-details/${lastViewedIdentifier}`)
     }
-  }, [dispatch, id, router])
+  }, [dispatch, identifier, router])
 
   const { openPreviewModal } = usePreviewSlider()
   const [previewImg, setPreviewImg] = useState(0)
@@ -64,6 +64,7 @@ const ShopDetails = () => {
   const [displayRating, setDisplayRating] = useState<number | null>(null)
   const [similarProducts, setSimilarProducts] = useState<SimilarProduct[]>([])
   const [isLoadingSimilarProducts, setIsLoadingSimilarProducts] = useState(false)
+
   const [similarMeta, setSimilarMeta] = useState<{
     sourceProductId: number
     strategy: 'guest' | 'personalized' | 'fallback'
@@ -112,6 +113,7 @@ const ShopDetails = () => {
 
         if (isMounted) {
           const products = response.data.products || []
+
           setSimilarProducts(products)
           setSimilarMeta({
             sourceProductId: response.data.sourceProductId,
@@ -177,7 +179,7 @@ const ShopDetails = () => {
         </section>
       </>
     )
-  if (!id && !product)
+  if (!identifier && !product)
     return <div className='text-center py-20'>Không tìm thấy sản phẩm để hiển thị.</div>
   if (error)
     return <div className='text-center py-20 text-red-500'>{error}</div>

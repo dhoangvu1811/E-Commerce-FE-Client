@@ -193,7 +193,7 @@ const ProductItem = ({
           onClick={() => handleProductDetails()}
         >
           <Link
-            href={`/shop-details?id=${item.id}`}
+            href={`/shop-details/${item.slug}`}
             onClick={() => onProductLinkClick?.()}
           >
             {item.name}

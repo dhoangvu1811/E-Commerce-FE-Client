@@ -17,16 +17,15 @@ const initialState: ProductDetailsState = {
 
 export const fetchProductDetails = createAsyncThunk(
   'productDetails/fetchProductDetails',
-  async (id: number, { rejectWithValue }) => {
+  async (identifier: number | string, { rejectWithValue }) => {
     try {
-      const data = await productService.getById(id)
+      const data = await productService.getById(identifier)
 
-      
-return data.data
-    } catch (error: any) {
-      return rejectWithValue(
-        error.response?.data?.message || 'Failed to fetch product details'
-      )
+      return data.data
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Failed to fetch product details'
+
+      return rejectWithValue(message)
     }
   }
 )
@@ -39,9 +38,9 @@ export const productDetailsSlice = createSlice({
       state.item = action.payload
     }
   },
-  extraReducers: (builder) => {
+  extraReducers: builder => {
     builder
-      .addCase(fetchProductDetails.pending, (state) => {
+      .addCase(fetchProductDetails.pending, state => {
         state.loading = true
         state.error = null
       })

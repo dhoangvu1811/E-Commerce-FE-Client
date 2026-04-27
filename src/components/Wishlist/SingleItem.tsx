@@ -102,7 +102,7 @@ const SingleItem = ({ item }: SingleItemProps) => {
           </div>
           <div>
             <Link
-              href={`/shop-details?id=${item.product.id}`}
+              href={`/shop-details/${item.product.slug}`}
               className='text-dark font-medium ease-out duration-200 hover:text-blue line-clamp-2'
             >
               {item.product.name}
