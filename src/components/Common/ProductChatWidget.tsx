@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useMemo, useState } from 'react'
+import { useCallback, useId, useMemo, useRef, useState } from 'react'
 
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
@@ -13,17 +13,16 @@ import {
   ThreadPrimitive,
   type ChatModelAdapter,
   type ThreadMessage,
-  useLocalRuntime
+  useLocalRuntime,
+  useComposerRuntime,
+  useComposer
 } from '@assistant-ui/react'
 
 import { aiChatService } from '@/services/aiChat.service'
-import type { AiChatSource } from '@/types/aiChat.type'
 
 type ProductChatWidgetProps = {
   productId?: number
 }
-
-type ThreadContentPart = ThreadMessage['content'][number]
 
 const isTextPart = (part: any): part is { type: 'text'; text: string } => {
   return part?.type === 'text' && typeof part?.text === 'string'
@@ -48,72 +47,140 @@ const extractLastUserText = (messages: readonly ThreadMessage[]): string => {
   return ''
 }
 
+/* ─── Custom Send Button ─── */
+function CustomSendButton({ hasImage }: { hasImage: boolean }) {
+  const composerRuntime = useComposerRuntime()
+  const isEmpty = useComposer(s => !s.text.trim())
+
+  const disabled = isEmpty && !hasImage
+
+  const handleClick = () => {
+    if (isEmpty && hasImage) {
+      // Inject placeholder text so the library creates a valid user message
+      composerRuntime.setText('📷 Tìm sản phẩm tương tự bằng ảnh')
+    }
+    composerRuntime.send()
+  }
+
+  return (
+    <button
+      type='button'
+      disabled={disabled}
+      onClick={handleClick}
+      className='inline-flex h-10 w-10 items-center justify-center rounded-lg bg-blue text-white transition hover:bg-blue-dark disabled:cursor-not-allowed disabled:opacity-50'
+    >
+      <svg
+        xmlns='http://www.w3.org/2000/svg'
+        viewBox='0 0 24 24'
+        className='h-4 w-4'
+        fill='none'
+        stroke='currentColor'
+        strokeWidth='2'
+        strokeLinecap='round'
+        strokeLinejoin='round'
+        aria-hidden='true'
+      >
+        <path d='M22 2 11 13' />
+        <path d='m22 2-7 20-4-9-9-4z' />
+      </svg>
+      <span className='sr-only'>Gửi</span>
+    </button>
+  )
+}
+
 export default function ProductChatWidget({ productId }: ProductChatWidgetProps) {
   const panelId = useId()
   const [open, setOpen] = useState(false)
   const [isAiResponding, setIsAiResponding] = useState(false)
 
+  // Image attachment state
+  const [imagePreview, setImagePreview] = useState<string | null>(null)
+  const [selectedImageFile, setSelectedImageFile] = useState<File | null>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
+
+  // Track sent image previews keyed by user message text
+  const sentImagesMapRef = useRef<Map<string, string>>(new Map())
+
+  const handleImageUpload = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    if (!file.type.startsWith('image/')) {
+      alert('Vui lòng chọn file ảnh (JPEG, PNG, GIF, WebP)')
+      return
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      alert('File ảnh không được vượt quá 5MB')
+      return
+    }
+
+    const previewUrl = URL.createObjectURL(file)
+    setImagePreview(previewUrl)
+    setSelectedImageFile(file)
+
+    if (fileInputRef.current) fileInputRef.current.value = ''
+  }, [])
+
+  const clearImage = useCallback(() => {
+    // Don't revoke — kept for display in sent messages
+    setImagePreview(null)
+    setSelectedImageFile(null)
+  }, [])
+
   const modelAdapter = useMemo<ChatModelAdapter>(
     () => ({
       async run({ messages, unstable_threadId }) {
         const message = extractLastUserText(messages)
+        const file = selectedImageFile
+        const currentPreview = imagePreview
 
-        if (!message) {
+        if (!message && !file) {
           return {
-            content: [
-              {
-                type: 'text',
-                text: 'Mình chưa nhận được nội dung câu hỏi. Bạn gửi lại giúp mình nhé.'
-              }
-            ]
+            content: [{ type: 'text', text: 'Bạn chưa nhập nội dung hoặc chọn ảnh.' }]
           }
         }
 
         setIsAiResponding(true)
 
+        // Save the preview URL keyed by user message text
+        if (currentPreview && message) {
+          sentImagesMapRef.current.set(message, currentPreview)
+        }
+
+        // Clear the attachment (file & preview state) after capturing references
+        if (file) clearImage()
+
         try {
-          const response = await aiChatService.send({
-            message,
-            productId,
-            locale: 'vi',
-            conversationId: unstable_threadId
-          })
+          const response = await aiChatService.send(
+            {
+              message: message || '',
+              productId,
+              locale: 'vi',
+              conversationId: unstable_threadId
+            },
+            file || undefined
+          )
 
           const replyText = response.data?.reply?.trim() || 'Mình chưa có câu trả lời phù hợp lúc này.'
 
           return {
-            content: [
-              {
-                type: 'text',
-                text: replyText
-              }
-            ]
+            content: [{ type: 'text', text: replyText }]
           }
         } catch (error) {
           const messageText =
-            error &&
-            typeof error === 'object' &&
-            'response' in error &&
-            error.response &&
-            typeof error.response === 'object' &&
-            'data' in error.response
-              ? String((error.response as { data?: { message?: string } }).data?.message || '')
+            error && typeof error === 'object' && 'response' in error
+              ? String((error as any).response?.data?.message || '')
               : ''
 
           return {
-            content: [
-              {
-                type: 'text',
-                text: messageText || 'Xin lỗi, hệ thống tư vấn đang bận. Bạn thử lại sau vài giây nhé.'
-              }
-            ]
+            content: [{ type: 'text', text: messageText || 'Xin lỗi, hệ thống tư vấn đang bận. Bạn thử lại sau vài giây nhé.' }]
           }
         } finally {
           setIsAiResponding(false)
         }
       }
     }),
-    [productId]
+    [productId, selectedImageFile, imagePreview, clearImage]
   )
 
   const runtime = useLocalRuntime(modelAdapter)
@@ -125,6 +192,8 @@ export default function ProductChatWidget({ productId }: ProductChatWidgetProps)
     : 'invisible translate-y-3 scale-95 opacity-0'
 
   const panelInteractionClass = open ? 'pointer-events-auto' : 'pointer-events-none'
+
+
 
   return (
     <div className='fixed right-4 z-[1000] pointer-events-none bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] sm:bottom-6 sm:right-6'>
@@ -193,11 +262,17 @@ export default function ProductChatWidget({ productId }: ProductChatWidgetProps)
                 {({ message }) => {
                   const isUser = message.role === 'user'
 
+                  // Look up sent image by user message text
+                  const userText = isUser
+                    ? message.content.filter(isTextPart).map(p => p.text.trim()).filter(Boolean).join('\n')
+                    : ''
+                  const sentImageUrl = isUser ? sentImagesMapRef.current.get(userText) : undefined
+
                   const assistantText = message.content
                     .filter(isTextPart)
                     .map(part => part.text.trim())
                     .join(' ')
-                    .replace(/\n(\[.*?\]\(.*?\))/g, '\n\n$1') // Force double newline before links that start on a new line
+                    .replace(/\n(\[.*?\]\(.*?\))/g, '\n\n$1')
                     .trim()
 
                   const showTypingAnimation = isAiResponding && !isUser && message.isLast && !assistantText
@@ -231,7 +306,19 @@ export default function ProductChatWidget({ productId }: ProductChatWidgetProps)
                         ) : (
                           <div className='prose prose-sm max-w-none prose-headings:font-semibold prose-p:my-1 prose-ul:my-2 prose-ol:my-2 prose-li:my-0 prose-a:text-blue prose-a:underline dark:prose-invert'>
                             {isUser ? (
-                              <span className='whitespace-pre-wrap'>{assistantText}</span>
+                              <div>
+                                {/* Show attached image in user bubble */}
+                                {sentImageUrl && (
+                                  <div className='mb-2'>
+                                    <img
+                                      src={sentImageUrl}
+                                      alt='Ảnh đính kèm'
+                                      className='h-28 w-28 rounded-lg object-cover border border-white/30 shadow-sm'
+                                    />
+                                  </div>
+                                )}
+                                <span className='whitespace-pre-wrap'>{assistantText}</span>
+                              </div>
                             ) : (
                               <ReactMarkdown
                                 remarkPlugins={[remarkGfm]}
@@ -257,6 +344,15 @@ export default function ProductChatWidget({ productId }: ProductChatWidgetProps)
                                   p: ({ node, ...props }) => <p {...props} className='my-2 leading-relaxed' />,
                                   hr: ({ node, ...props }) => (
                                     <hr {...props} className='my-4 border-t border-blue/15 dark:border-strokedark' />
+                                  ),
+                                  img: ({ node, ...props }) => (
+                                    <a href={props.src} target='_blank' rel='noopener noreferrer' className='block my-2 w-max rounded-lg overflow-hidden border border-stroke dark:border-strokedark shadow-sm transition-transform hover:scale-[1.02]'>
+                                      <img
+                                        {...props}
+                                        className='h-32 w-32 object-cover bg-white/50'
+                                        loading='lazy'
+                                      />
+                                    </a>
                                   )
                                 }}
                               >
@@ -272,6 +368,34 @@ export default function ProductChatWidget({ productId }: ProductChatWidgetProps)
               </ThreadPrimitive.Messages>
             </ThreadPrimitive.Viewport>
 
+            {/* Image attachment preview */}
+            {imagePreview && (
+              <div className='border-t border-blue/10 px-3 pt-2 pb-1'>
+                <div className='flex items-center gap-2 rounded-lg bg-gray/50 px-2 py-1.5 dark:bg-meta-4/50 w-max border border-stroke dark:border-strokedark'>
+                  <div className='relative'>
+                    <img
+                      src={imagePreview}
+                      alt='Preview'
+                      className='h-12 w-12 rounded bg-white object-cover shadow-sm'
+                    />
+                  </div>
+                  <div className='pl-1 text-xs text-body dark:text-bodydark'>
+                    <span className='font-medium'>Đã đính kèm ảnh</span>
+                  </div>
+                  <button
+                    type='button'
+                    onClick={clearImage}
+                    className='ml-1 rounded-full p-1 text-body/80 hover:bg-black/10 hover:text-danger dark:text-bodydark/80 dark:hover:bg-white/10'
+                    aria-label='Xóa ảnh đính kèm'
+                  >
+                    <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='currentColor' className='h-4 w-4'>
+                      <path d='M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z' />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            )}
+
             <div className='border-t border-blue/10 bg-white/95 p-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] backdrop-blur sm:pb-3 dark:border-strokedark dark:bg-boxdark/95'>
               <div className='mb-2 flex justify-end'>
                 <ThreadPrimitive.ScrollToBottom className='rounded-full border border-blue/20 bg-white/95 px-3 py-1 text-xs font-semibold text-body shadow-sm transition hover:border-blue hover:text-blue dark:border-strokedark dark:bg-boxdark dark:text-bodydark'>
@@ -279,31 +403,53 @@ export default function ProductChatWidget({ productId }: ProductChatWidgetProps)
                 </ThreadPrimitive.ScrollToBottom>
               </div>
 
-              <ComposerPrimitive.Root className='flex items-end gap-2 rounded-xl border border-blue/15 bg-white px-2 py-2 shadow-[0_8px_24px_rgba(38,57,169,0.12)] dark:border-strokedark dark:bg-boxdark'>
+              <ComposerPrimitive.Root className='flex items-center gap-2 rounded-xl border border-blue/15 bg-white px-2 py-2 shadow-[0_8px_24px_rgba(38,57,169,0.12)] dark:border-strokedark dark:bg-boxdark'>
+                {/* Image upload button */}
+                <input
+                  ref={fileInputRef}
+                  type='file'
+                  accept='image/*'
+                  className='hidden'
+                  onChange={handleImageUpload}
+                />
+                <button
+                  type='button'
+                  onClick={() => fileInputRef.current?.click()}
+                  className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition ${
+                    selectedImageFile
+                      ? 'bg-blue/15 text-blue'
+                      : 'text-body hover:bg-blue/10 hover:text-blue dark:text-bodydark dark:hover:bg-white/10'
+                  }`}
+                  title='Tìm bằng ảnh'
+                  aria-label='Upload ảnh để tìm sản phẩm'
+                >
+                  <svg
+                    xmlns='http://www.w3.org/2000/svg'
+                    viewBox='0 0 24 24'
+                    className='h-5 w-5'
+                    fill='none'
+                    stroke='currentColor'
+                    strokeWidth='1.8'
+                    strokeLinecap='round'
+                    strokeLinejoin='round'
+                    aria-hidden='true'
+                  >
+                    <rect x='3' y='3' width='18' height='18' rx='2' ry='2' />
+                    <circle cx='8.5' cy='8.5' r='1.5' />
+                    <path d='m21 15-5-5L5 21' />
+                  </svg>
+                </button>
+
                 <ComposerPrimitive.Input
-                  placeholder='Nhập câu hỏi về sản phẩm...'
+                  placeholder={selectedImageFile ? 'Nhập mô tả thêm hoặc nhấn Gửi...' : 'Nhập câu hỏi về sản phẩm...'}
                   rows={1}
                   maxRows={5}
                   submitMode='enter'
                   className='min-h-[2.5rem] flex-1 resize-none bg-transparent px-2 py-1.5 text-sm text-dark outline-none placeholder:text-body/70 dark:text-white dark:placeholder:text-bodydark'
                 />
-                <ComposerPrimitive.Send className='inline-flex h-10 w-10 items-center justify-center rounded-lg bg-blue text-white transition hover:bg-blue-dark disabled:cursor-not-allowed disabled:opacity-50'>
-                  <svg
-                    xmlns='http://www.w3.org/2000/svg'
-                    viewBox='0 0 24 24'
-                    className='h-4 w-4'
-                    fill='none'
-                    stroke='currentColor'
-                    strokeWidth='2'
-                    strokeLinecap='round'
-                    strokeLinejoin='round'
-                    aria-hidden='true'
-                  >
-                    <path d='M22 2 11 13' />
-                    <path d='m22 2-7 20-4-9-9-4z' />
-                  </svg>
-                  <span className='sr-only'>Gửi</span>
-                </ComposerPrimitive.Send>
+
+                {/* Custom send button: enabled when has text OR image */}
+                <CustomSendButton hasImage={!!selectedImageFile} />
               </ComposerPrimitive.Root>
 
               <p className='mt-2 px-1 text-center text-[11px] text-body/75 dark:text-bodydark/75'>
