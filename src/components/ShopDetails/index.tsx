@@ -3,7 +3,11 @@ import React, { useEffect, useState } from 'react'
 
 import Image from 'next/image'
 
-import { useSearchParams, useRouter, usePathname } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
+
+import { useTranslations } from 'next-intl'
+
+import { useRouter, usePathname } from '@/intl/navigation'
 
 import Breadcrumb from '../Common/Breadcrumb'
 import Newsletter from '../Common/Newsletter'
@@ -34,6 +38,9 @@ const ShopDetails = ({ slug }: { slug?: string }) => {
   const queryId = searchParams.get('id')
   const pathIdMatch = pathname?.match(/\/shop-details\/(.+)/)
   const identifier = slug || queryId || pathIdMatch?.[1] || null
+
+  const t = useTranslations('ProductDetailsPage')
+  const tCommon = useTranslations('Common')
 
   const {
     item: product,
@@ -152,15 +159,15 @@ const ShopDetails = ({ slug }: { slug?: string }) => {
   const tabs = [
     {
       id: 'tabOne',
-      title: 'Mô tả sản phẩm'
+      title: t('tabDescription')
     },
     {
       id: 'tabTwo',
-      title: 'Thông tin bổ sung'
+      title: t('tabAdditionalInfo')
     },
     {
       id: 'tabThree',
-      title: 'Đánh giá'
+      title: t('tabReviews')
     }
   ]
 
@@ -171,7 +178,7 @@ const ShopDetails = ({ slug }: { slug?: string }) => {
   if (loading)
     return (
       <>
-        <Breadcrumb title={'Chi tiết sản phẩm'} pages={['Chi tiết sản phẩm']} />
+        <Breadcrumb title={t('title')} pages={[t('title')]} />
         <section className='overflow-hidden py-20'>
           <div className='max-w-[1170px] w-full mx-auto px-4 sm:px-8 xl:px-0'>
             <PreLoader fullScreen={false} className='rounded-xl border border-gray-3 bg-white' />
@@ -180,18 +187,18 @@ const ShopDetails = ({ slug }: { slug?: string }) => {
       </>
     )
   if (!identifier && !product)
-    return <div className='text-center py-20'>Không tìm thấy sản phẩm để hiển thị.</div>
+    return <div className='text-center py-20'>{t('productNotFound')}</div>
   if (error)
     return <div className='text-center py-20 text-red-500'>{error}</div>
   if (!product)
-    return <div className='text-center py-20'>Không tìm thấy sản phẩm</div>
+    return <div className='text-center py-20'>{t('productNotFound')}</div>
 
   return (
     <>
-      <Breadcrumb title={'Chi tiết sản phẩm'} pages={['Chi tiết sản phẩm']} />
+      <Breadcrumb title={t('title')} pages={[t('title')]} />
 
       {!product ? (
-        'Vui lòng chọn sản phẩm'
+        t('pleaseSelectProduct')
       ) : (
         <>
           <section className='overflow-hidden relative pb-20 pt-5 lg:pt-20 xl:pt-28'>
@@ -271,7 +278,7 @@ const ShopDetails = ({ slug }: { slug?: string }) => {
 
                     {discount > 0 && (
                       <div className='inline-flex font-medium text-custom-sm text-white bg-blue rounded py-0.5 px-2.5'>
-                        {discount}% OFF
+                        {discount}% {tCommon('off')}
                       </div>
                     )}
                   </div>
@@ -306,15 +313,15 @@ const ShopDetails = ({ slug }: { slug?: string }) => {
                       <span className='text-green'>
                         {' '}
                         {product.status === 'active'
-                          ? 'Còn hàng'
-                          : 'Hết hàng'}{' '}
+                          ? t('inStock')
+                          : t('outOfStock')}{' '}
                       </span>
                     </div>
                   </div>
 
                   <h3 className='font-medium text-custom-1 mb-4.5'>
                     <span className='text-sm sm:text-base text-dark'>
-                      Giá: {formatCurrency(discountedPrice)}
+                      {t('price')} {formatCurrency(discountedPrice)}
                     </span>
                     {discount > 0 && (
                       <span className='line-through text-gray-500 ml-2'>
@@ -326,7 +333,7 @@ const ShopDetails = ({ slug }: { slug?: string }) => {
                   <div
                     className='mb-6 text-gray-600 space-y-2 product-description line-clamp-4'
                     dangerouslySetInnerHTML={{
-                      __html: product.description || 'Chưa có mô tả ngắn'
+                      __html: product.description || t('noShortDesc')
                     }}
                   />
 
@@ -354,7 +361,7 @@ const ShopDetails = ({ slug }: { slug?: string }) => {
                       </button>
                     </div>
                     <span className='text-custom-sm text-dark-4'>
-                      {product.stock > 0 ? `${product.stock} sản phẩm` : 'Hết hàng'}
+                      {product.stock > 0 ? t('stockCount', { stock: product.stock }) : t('outOfStock')}
                     </span>
                   </div>
 
@@ -382,7 +389,7 @@ const ShopDetails = ({ slug }: { slug?: string }) => {
                         <circle cx='7.5' cy='14.1667' r='1.25' fill='currentColor' />
                         <circle cx='13.3333' cy='14.1667' r='1.25' fill='currentColor' />
                       </svg>
-                      Thêm vào giỏ
+                      {t('addToCart')}
                     </button>
 
                     <button
@@ -404,7 +411,7 @@ const ShopDetails = ({ slug }: { slug?: string }) => {
                       disabled={product.stock === 0}
                       className='font-medium text-white bg-dark py-3 px-7 rounded-md ease-out duration-200 hover:bg-dark-2 disabled:opacity-50 disabled:cursor-not-allowed'
                     >
-                      Mua ngay
+                      {t('buyNow')}
                     </button>
 
                     <button
@@ -423,7 +430,7 @@ const ShopDetails = ({ slug }: { slug?: string }) => {
                           ? 'border-red text-red bg-red/5'
                           : 'border-gray-3 text-dark hover:text-red hover:border-red'
                       }`}
-                      aria-label={isInWishlist ? 'Xóa khỏi wishlist' : 'Thêm vào wishlist'}
+                      aria-label={isInWishlist ? t('removeFromWishlist') : t('addToWishlist')}
                     >
                       <svg width='20' height='20' viewBox='0 0 20 20' fill='none' xmlns='http://www.w3.org/2000/svg'>
                         <path
@@ -472,7 +479,7 @@ const ShopDetails = ({ slug }: { slug?: string }) => {
                 >
                   <div className='w-full'>
                     <h2 className='font-medium text-2xl text-dark mb-7'>
-                      Mô tả chi tiết:
+                      {t('detailedDescription')}
                     </h2>
 
                     {product.description ? (
@@ -483,7 +490,7 @@ const ShopDetails = ({ slug }: { slug?: string }) => {
                         }}
                       />
                     ) : (
-                      <p className='text-gray-500 italic'>Sản phẩm này chưa có mô tả chi tiết.</p>
+                      <p className='text-gray-500 italic'>{t('noDetailedDesc')}</p>
                     )}
                   </div>
                 </div>
@@ -500,11 +507,11 @@ const ShopDetails = ({ slug }: { slug?: string }) => {
                   {/* <!-- info item --> */}
                   <div className='rounded-md even:bg-gray-1 flex py-4 px-4 sm:px-5'>
                     <div className='max-w-[450px] min-w-[140px] w-full'>
-                      <p className='text-sm sm:text-base text-dark font-medium'>Danh mục</p>
+                      <p className='text-sm sm:text-base text-dark font-medium'>{t('category')}</p>
                     </div>
                     <div className='w-full'>
                       <p className='text-sm sm:text-base text-dark'>
-                        {product.category?.name || 'Không xác định'}
+                        {product.category?.name || t('unknown')}
                       </p>
                     </div>
                   </div>
@@ -512,11 +519,11 @@ const ShopDetails = ({ slug }: { slug?: string }) => {
                   {/* <!-- info item --> */}
                   <div className='rounded-md even:bg-gray-1 flex py-4 px-4 sm:px-5'>
                     <div className='max-w-[450px] min-w-[140px] w-full'>
-                      <p className='text-sm sm:text-base text-dark font-medium'>Đã bán</p>
+                      <p className='text-sm sm:text-base text-dark font-medium'>{t('sold')}</p>
                     </div>
                     <div className='w-full'>
                       <p className='text-sm sm:text-base text-dark'>
-                        {product.selled || 0} sản phẩm
+                        {t('stockCount', { stock: product.selled || 0 })}
                       </p>
                     </div>
                   </div>
@@ -524,11 +531,11 @@ const ShopDetails = ({ slug }: { slug?: string }) => {
                   {/* <!-- info item --> */}
                   <div className='rounded-md even:bg-gray-1 flex py-4 px-4 sm:px-5'>
                     <div className='max-w-[450px] min-w-[140px] w-full'>
-                      <p className='text-sm sm:text-base text-dark font-medium'>Tồn kho</p>
+                      <p className='text-sm sm:text-base text-dark font-medium'>{t('stock')}</p>
                     </div>
                     <div className='w-full'>
                       <p className='text-sm sm:text-base text-dark'>
-                        {product.stock > 0 ? `${product.stock} sản phẩm` : 'Hết hàng'}
+                        {product.stock > 0 ? t('stockCount', { stock: product.stock }) : t('outOfStock')}
                       </p>
                     </div>
                   </div>
@@ -536,11 +543,11 @@ const ShopDetails = ({ slug }: { slug?: string }) => {
                   {/* <!-- info item --> */}
                   <div className='rounded-md even:bg-gray-1 flex py-4 px-4 sm:px-5'>
                     <div className='max-w-[450px] min-w-[140px] w-full'>
-                      <p className='text-sm sm:text-base text-dark font-medium'>Ngày tạo</p>
+                      <p className='text-sm sm:text-base text-dark font-medium'>{t('createdAt')}</p>
                     </div>
                     <div className='w-full'>
                       <p className='text-sm sm:text-base text-dark'>
-                        {product.createdAt ? new Date(product.createdAt).toLocaleDateString('vi-VN') : 'Không xác định'}
+                        {product.createdAt ? new Date(product.createdAt).toLocaleDateString('vi-VN') : t('unknown')}
                       </p>
                     </div>
                   </div>

@@ -16,11 +16,12 @@ import {
   deleteNotification,
   deleteAllReadNotifications
 } from '@/redux/slices/notificationSlice'
+import { useTranslations } from 'next-intl'
 
 /**
  * Format thời gian tương đối (vd: "5 phút trước", "2 ngày trước")
  */
-const timeAgo = (dateStr: string): string => {
+const timeAgo = (dateStr: string, t: any): string => {
   const now = new Date()
   const date = new Date(dateStr)
   const diffMs = now.getTime() - date.getTime()
@@ -29,10 +30,10 @@ const timeAgo = (dateStr: string): string => {
   const diffHour = Math.floor(diffMin / 60)
   const diffDay = Math.floor(diffHour / 24)
 
-  if (diffSec < 60) return 'Vừa xong'
-  if (diffMin < 60) return `${diffMin} phút trước`
-  if (diffHour < 24) return `${diffHour} giờ trước`
-  if (diffDay < 30) return `${diffDay} ngày trước`
+  if (diffSec < 60) return t('justNow')
+  if (diffMin < 60) return t('minutesAgo', { count: diffMin })
+  if (diffHour < 24) return t('hoursAgo', { count: diffHour })
+  if (diffDay < 30) return t('daysAgo', { count: diffDay })
 
   return date.toLocaleDateString('vi-VN')
 }
@@ -57,6 +58,7 @@ const getNotificationIcon = (type: string): string => {
 
 const Notifications = () => {
   const dispatch = useAppDispatch()
+  const t = useTranslations('MyAccountPage')
 
   const { notifications, unreadCount, loading, pagination } = useAppSelector(
     (state) => state.notificationReducer
@@ -107,10 +109,10 @@ const Notifications = () => {
       {/* Header */}
       <div className='flex items-center justify-between mb-6'>
         <div>
-          <h4 className='font-medium text-lg text-dark'>Thông báo</h4>
+          <h4 className='font-medium text-lg text-dark'>{t('notificationsTitle')}</h4>
           {unreadCount > 0 && (
             <p className='text-custom-sm text-gray-5 mt-1'>
-              {unreadCount} thông báo chưa đọc
+              {t('unreadNotifications', { count: unreadCount })}
             </p>
           )}
         </div>
@@ -120,7 +122,7 @@ const Notifications = () => {
             onClick={handleMarkAllAsRead}
             className='text-custom-sm text-blue hover:underline ease-out duration-200'
           >
-            Đánh dấu tất cả đã đọc
+            {t('markAllAsRead')}
           </button>
         )}
 
@@ -129,7 +131,7 @@ const Notifications = () => {
             onClick={() => setShowDeleteAllReadDialog(true)}
             className='text-custom-sm text-red hover:underline ease-out duration-200'
           >
-            Xoá đã đọc
+            {t('deleteAllRead')}
           </button>
         )}
       </div>
@@ -145,7 +147,7 @@ const Notifications = () => {
       {!loading && notifications.length === 0 && (
         <div className='text-center py-10'>
           <span className='text-4xl mb-3 block'>🔔</span>
-          <p className='text-gray-5'>Bạn chưa có thông báo nào</p>
+          <p className='text-gray-5'>{t('noNotifications')}</p>
         </div>
       )}
 
@@ -181,7 +183,7 @@ const Notifications = () => {
                   {notification.message}
                 </p>
                 <p className='text-xs text-gray-4 mt-1'>
-                  {timeAgo(notification.createdAt)}
+                  {timeAgo(notification.createdAt, t)}
                 </p>
               </div>
 
@@ -196,7 +198,7 @@ const Notifications = () => {
                     setDeleteConfirmId(notification.id)
                   }}
                   className='p-1 rounded-full opacity-40 hover:opacity-100 hover:bg-red/10 hover:text-red ease-out duration-200'
-                  title='Xoá thông báo'
+                  title={t('deleteNotification')}
                 >
                   <svg
                     xmlns='http://www.w3.org/2000/svg'
@@ -227,7 +229,7 @@ const Notifications = () => {
             disabled={!pagination.hasPrevPage}
             className='px-3 py-1.5 text-custom-sm rounded border border-gray-3 ease-out duration-200 hover:bg-gray-1 disabled:opacity-40 disabled:cursor-not-allowed'
           >
-            Trước
+            {t('prev')}
           </button>
 
           {Array.from({ length: pagination.totalPages }, (_, i) => i + 1)
@@ -254,7 +256,7 @@ const Notifications = () => {
             disabled={!pagination.hasNextPage}
             className='px-3 py-1.5 text-custom-sm rounded border border-gray-3 ease-out duration-200 hover:bg-gray-1 disabled:opacity-40 disabled:cursor-not-allowed'
           >
-            Sau
+            {t('next')}
           </button>
         </div>
       )}
@@ -263,22 +265,22 @@ const Notifications = () => {
       {deleteConfirmId !== null && (
         <div className='fixed inset-0 z-50 flex items-center justify-center bg-black/40'>
           <div className='bg-white rounded-lg p-6 max-w-sm w-full mx-4 shadow-xl'>
-            <h5 className='font-medium text-dark mb-2'>Xác nhận xoá</h5>
+            <h5 className='font-medium text-dark mb-2'>{t('confirmDeleteTitle')}</h5>
             <p className='text-custom-sm text-gray-5 mb-5'>
-              Bạn có chắc muốn xoá thông báo này? Hành động không thể hoàn tác.
+              {t('confirmDeleteMsg')}
             </p>
             <div className='flex justify-end gap-3'>
               <button
                 onClick={() => setDeleteConfirmId(null)}
                 className='px-4 py-2 text-custom-sm rounded border border-gray-3 hover:bg-gray-1 ease-out duration-200'
               >
-                Huỷ
+                {t('cancelBtn')}
               </button>
               <button
                 onClick={() => handleDelete(deleteConfirmId)}
                 className='px-4 py-2 text-custom-sm rounded bg-red text-white hover:bg-red/90 ease-out duration-200'
               >
-                Xoá
+                {t('deleteBtn')}
               </button>
             </div>
           </div>
@@ -290,24 +292,23 @@ const Notifications = () => {
         <div className='fixed inset-0 z-50 flex items-center justify-center bg-black/40'>
           <div className='bg-white rounded-lg p-6 max-w-sm w-full mx-4 shadow-xl'>
             <h5 className='font-medium text-dark mb-2'>
-              Xoá thông báo đã đọc
+              {t('deleteAllReadTitle')}
             </h5>
             <p className='text-custom-sm text-gray-5 mb-5'>
-              Bạn có chắc muốn xoá tất cả thông báo đã đọc? Hành động không thể
-              hoàn tác.
+              {t('deleteAllReadMsg')}
             </p>
             <div className='flex justify-end gap-3'>
               <button
                 onClick={() => setShowDeleteAllReadDialog(false)}
                 className='px-4 py-2 text-custom-sm rounded border border-gray-3 hover:bg-gray-1 ease-out duration-200'
               >
-                Huỷ
+                {t('cancelBtn')}
               </button>
               <button
                 onClick={handleDeleteAllRead}
                 className='px-4 py-2 text-custom-sm rounded bg-red text-white hover:bg-red/90 ease-out duration-200'
               >
-                Xoá tất cả đã đọc
+                {t('deleteAllReadBtn')}
               </button>
             </div>
           </div>

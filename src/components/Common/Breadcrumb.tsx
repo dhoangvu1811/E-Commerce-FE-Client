@@ -1,9 +1,14 @@
 import React from "react";
 
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+
+import { Link } from "@/intl/navigation";
 
 const Breadcrumb = ({ title, pages }) => {
-  return (
+  const t = useTranslations("Breadcrumb");
+
+  
+return (
     <div className="overflow-hidden shadow-breadcrumb pt-[209px] sm:pt-[155px] lg:pt-[95px] xl:pt-[165px]">
       <div className="border-t border-gray-3">
         <div className="max-w-[1170px] w-full mx-auto px-4 sm:px-8 xl:px-0 py-5 xl:py-10">
@@ -14,7 +19,7 @@ const Breadcrumb = ({ title, pages }) => {
 
             <ul className="flex items-center gap-2">
               <li className="text-custom-sm hover:text-blue">
-                <Link href="/">Trang chủ /</Link>
+                <Link href="/">{t('home')} /</Link>
               </li>
 
               {pages.length > 0 &&

@@ -2,7 +2,10 @@ import React from "react";
 
 import Image from "next/image";
 
+import { useTranslations } from "next-intl";
+
 const Footer = () => {
+  const t = useTranslations("Footer");
   const year = new Date().getFullYear();
 
   return (
@@ -12,7 +15,7 @@ const Footer = () => {
         <div className="flex flex-wrap xl:flex-nowrap gap-10 xl:gap-19 xl:justify-between pt-17.5 xl:pt-22.5 pb-10 xl:pb-15">
           <div className="max-w-[330px] w-full">
             <h2 className="mb-7.5 text-custom-1 font-medium text-dark">
-              Hỗ trợ & Chăm sóc
+              {t("supportAndCare")}
             </h2>
 
             <ul className="flex flex-col gap-3">
@@ -33,7 +36,7 @@ const Footer = () => {
                     />
                   </svg>
                 </span>
-                685 Market Street,Las Vegas, LA 95820,United States.
+                {t("address")}
               </li>
 
               <li>
@@ -62,7 +65,7 @@ const Footer = () => {
                       fill="#3C50E0"
                     />
                   </svg>
-                  (+099) 532-786-9843
+                  {t("phone")}
                 </a>
               </li>
 
@@ -82,7 +85,7 @@ const Footer = () => {
                       fill="#3C50E0"
                     />
                   </svg>
-                  support@example.com
+                  {t("email")}
                 </a>
               </li>
             </ul>
@@ -91,7 +94,7 @@ const Footer = () => {
             <div className="flex items-center gap-4 mt-7.5">
               <a
                 href="#"
-                aria-label="Facebook Social Link"
+                aria-label={t("facebookLink")}
                 className="flex ease-out duration-200 hover:text-blue"
               >
                 <svg
@@ -116,7 +119,7 @@ const Footer = () => {
 
               <a
                 href="#"
-                aria-label="Twitter Social Link"
+                aria-label={t("twitterLink")}
                 className="flex ease-out duration-200 hover:text-blue"
               >
                 <svg
@@ -136,7 +139,7 @@ const Footer = () => {
 
               <a
                 href="#"
-                aria-label="Instagram Social Link"
+                aria-label={t("instagramLink")}
                 className="flex ease-out duration-200 hover:text-blue"
               >
                 <svg
@@ -171,7 +174,7 @@ const Footer = () => {
 
               <a
                 href="#"
-                aria-label="Linkedin Social Link"
+                aria-label={t("linkedinLink")}
                 className="flex ease-out duration-200 hover:text-blue"
               >
                 <svg
@@ -199,33 +202,33 @@ const Footer = () => {
 
           <div className="w-full sm:w-auto">
             <h2 className="mb-7.5 text-custom-1 font-medium text-dark">
-              Tài khoản
+              {t("account")}
             </h2>
 
             <ul className="flex flex-col gap-3.5">
               <li>
                 <a className="ease-out duration-200 hover:text-blue" href="#">
-                  Tài khoản của tôi
+                  {t("myAccount")}
                 </a>
               </li>
               <li>
                 <a className="ease-out duration-200 hover:text-blue" href="#">
-                  Đăng nhập / Đăng ký
+                  {t("signInRegister")}
                 </a>
               </li>
               <li>
                 <a className="ease-out duration-200 hover:text-blue" href="#">
-                  Giỏ hàng
+                  {t("cart")}
                 </a>
               </li>
               <li>
                 <a className="ease-out duration-200 hover:text-blue" href="#">
-                  Yêu thích
+                  {t("wishlist")}
                 </a>
               </li>
               <li>
                 <a className="ease-out duration-200 hover:text-blue" href="#">
-                  Cửa hàng
+                  {t("shop")}
                 </a>
               </li>
             </ul>
@@ -233,33 +236,33 @@ const Footer = () => {
 
           <div className="w-full sm:w-auto">
             <h2 className="mb-7.5 text-custom-1 font-medium text-dark">
-              Liên kết nhanh
+              {t("quickLinks")}
             </h2>
 
             <ul className="flex flex-col gap-3">
               <li>
                 <a className="ease-out duration-200 hover:text-blue" href="#">
-                  Chính sách bảo mật
+                  {t("privacyPolicy")}
                 </a>
               </li>
               <li>
                 <a className="ease-out duration-200 hover:text-blue" href="#">
-                  Chính sách hoàn tiền
+                  {t("refundPolicy")}
                 </a>
               </li>
               <li>
                 <a className="ease-out duration-200 hover:text-blue" href="#">
-                  Điều khoản sử dụng
+                  {t("termsOfUse")}
                 </a>
               </li>
               <li>
                 <a className="ease-out duration-200 hover:text-blue" href="#">
-                  Câu hỏi thường gặp
+                  {t("faq")}
                 </a>
               </li>
               <li>
                 <a className="ease-out duration-200 hover:text-blue" href="#">
-                  Liên hệ
+                  {t("contact")}
                 </a>
               </li>
             </ul>
@@ -267,11 +270,11 @@ const Footer = () => {
 
           <div className="w-full sm:w-auto">
             <h2 className="mb-7.5 text-custom-1 font-medium text-dark lg:text-right">
-              Tải Ứng dụng
+              {t("downloadApp")}
             </h2>
 
             <p className="lg:text-right text-custom-sm mb-4">
-              Giảm $3 cho khách hàng mới qua App
+              {t("appDiscount")}
             </p>
 
             <ul className="flex flex-col lg:items-end gap-3">
@@ -296,9 +299,9 @@ const Footer = () => {
 
                   <div>
                     <span className="block text-custom-xs">
-                      Tải xuống trên
+                      {t("downloadOn")}
                     </span>
-                    <p className="font-medium">App Store</p>
+                    <p className="font-medium">{t("appStore")}</p>
                   </div>
                 </a>
               </li>
@@ -323,8 +326,8 @@ const Footer = () => {
                   </svg>
 
                   <div>
-                    <span className="block text-custom-xs"> Tải từ </span>
-                    <p className="font-medium">Google Play</p>
+                    <span className="block text-custom-xs"> {t("getFrom")} </span>
+                    <p className="font-medium">{t("googlePlay")}</p>
                   </div>
                 </a>
               </li>
@@ -339,49 +342,49 @@ const Footer = () => {
         <div className="max-w-[1170px] mx-auto px-4 sm:px-8 xl:px-0">
           <div className="flex gap-5 flex-wrap items-center justify-between">
             <p className="text-dark font-medium">
-              &copy; {year}. Bản quyền thuộc về PimjoLabs.
+              &copy; {year}. {t("copyright")}
             </p>
 
             <div className="flex flex-wrap items-center gap-4">
-              <p className="font-medium">Chấp nhận thanh toán:</p>
+              <p className="font-medium">{t("acceptPayment")}</p>
 
               <div className="flex flex-wrap items-center gap-6">
-                <a href="#" aria-label="payment system with visa card">
+                <a href="#" aria-label={t("visaAria")}>
                   <Image
                     src="/images/payment/payment-01.svg"
-                    alt="visa card"
+                    alt={t("visaAlt")}
                     width={66}
                     height={22}
                   />
                 </a>
-                <a href="#" aria-label="payment system with paypal">
+                <a href="#" aria-label={t("paypalAria")}>
                   <Image
                     src="/images/payment/payment-02.svg"
-                    alt="paypal"
+                    alt={t("paypalAlt")}
                     width={18}
                     height={21}
                   />
                 </a>
-                <a href="#" aria-label="payment system with master card">
+                <a href="#" aria-label={t("mastercardAria")}>
                   <Image
                     src="/images/payment/payment-03.svg"
-                    alt="master card"
+                    alt={t("mastercardAlt")}
                     width={33}
                     height={24}
                   />
                 </a>
-                <a href="#" aria-label="payment system with apple pay">
+                <a href="#" aria-label={t("applepayAria")}>
                   <Image
                     src="/images/payment/payment-04.svg"
-                    alt="apple pay"
+                    alt={t("applepayAlt")}
                     width={52.94}
                     height={22}
                   />
                 </a>
-                <a href="#" aria-label="payment system with google pay">
+                <a href="#" aria-label={t("googlepayAria")}>
                   <Image
                     src="/images/payment/payment-05.svg"
-                    alt="google pay"
+                    alt={t("googlepayAlt")}
                     width={56}
                     height={22}
                   />

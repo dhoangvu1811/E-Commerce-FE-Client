@@ -16,6 +16,7 @@ import type { Category, ProductFilters } from '@/types/product.type'
 
 import PreLoader from '../Common/PreLoader'
 import Pagination from '../Common/Pagination'
+import { useTranslations } from 'next-intl'
 
 type ShopFilterForm = {
   search: string
@@ -23,22 +24,25 @@ type ShopFilterForm = {
   sort: NonNullable<ProductFilters['sort']>
 }
 
-const sortOptions: Array<{ label: string; value: ShopFilterForm['sort'] }> = [
-  { label: 'Latest Products', value: 'newest' },
-  { label: 'Price: Low to High', value: 'price_asc' },
-  { label: 'Price: High to Low', value: 'price_desc' },
-  { label: 'Name: A-Z', value: 'name_asc' },
-  { label: 'Name: Z-A', value: 'name_desc' },
-  { label: 'Highest Rating', value: 'rating' }
-]
+// Will translate inside component
+const sortOptionsKeys = [
+  { labelKey: 'sortNewest', value: 'newest' },
+  { labelKey: 'sortPriceAsc', value: 'price_asc' },
+  { labelKey: 'sortPriceDesc', value: 'price_desc' },
+  { labelKey: 'sortNameAsc', value: 'name_asc' },
+  { labelKey: 'sortNameDesc', value: 'name_desc' },
+  { labelKey: 'sortRating', value: 'rating' }
+] as const;
 
 const PAGE_SIZE = 9
 
 const ShopWithSidebar = () => {
   const searchParams = useSearchParams()
+  const focusParam = searchParams.get('focus')
   const categoryIdParam = searchParams.get('categoryId')
   const searchParam = searchParams.get('search')
 
+  const t = useTranslations('ShopPage')
   const dispatch = useAppDispatch()
 
   const { products, loading, pagination } = useAppSelector(state => state.productsReducer)
@@ -60,6 +64,15 @@ const ShopWithSidebar = () => {
       sort: 'newest'
     }
   })
+
+  const searchInputRef = React.useRef<HTMLInputElement | null>(null)
+  const { ref, ...searchRegister } = register('search')
+
+  useEffect(() => {
+    if (focusParam === 'true' && searchInputRef.current) {
+      searchInputRef.current.focus()
+    }
+  }, [focusParam])
 
   const watchedSearch = watch('search')
   const watchedCategoryId = watch('categoryId')
@@ -186,7 +199,7 @@ const ShopWithSidebar = () => {
 
   return (
     <>
-      <Breadcrumb title={'Khám phá tất cả sản phẩm'} pages={['cửa hàng', '/', 'cửa hàng (có sidebar)']} />
+      <Breadcrumb title={t('title')} pages={[t('title')]} />
 
       {!productSidebar && (
         <button
@@ -195,7 +208,7 @@ const ShopWithSidebar = () => {
           aria-label='Open filters'
           className='xl:hidden fixed bottom-5 left-4 sm:left-8 z-[998] inline-flex items-center gap-2 justify-center h-10 px-4 rounded-full bg-blue text-white shadow-1 hover:bg-blue-dark ease-out duration-200'
         >
-          <span>Filters</span>
+          <span>{t('filters')}</span>
           {activeFilterCount > 0 && (
             <span className='inline-flex h-5 min-w-5 px-1 items-center justify-center rounded-full bg-white text-blue text-xs font-medium'>
               {activeFilterCount}
@@ -218,8 +231,8 @@ const ShopWithSidebar = () => {
             >
               <div className='flex items-start justify-between border-b border-gray-3 pb-4'>
                 <div>
-                  <p className='text-[11px] uppercase tracking-[0.18em] text-dark-4'>Smart Filters</p>
-                  <h3 className='font-medium text-dark text-lg'>Refine your results</h3>
+                  <p className='text-[11px] uppercase tracking-[0.18em] text-dark-4'>{t('smartFilters')}</p>
+                  <h3 className='font-medium text-dark text-lg'>{t('refineResults')}</h3>
                 </div>
 
                 <button
@@ -228,13 +241,13 @@ const ShopWithSidebar = () => {
                   aria-label='Close filters'
                   className='xl:hidden inline-flex items-center justify-center h-8 px-3 rounded-md bg-gray-1 text-dark hover:bg-gray-2 ease-out duration-200'
                 >
-                  Close
+                  {t('close')}
                 </button>
               </div>
 
               <div className='mt-5 rounded-xl border border-gray-3 p-4'>
                 <div className='flex items-center justify-between'>
-                  <p className='font-medium text-dark'>Active filters</p>
+                  <p className='font-medium text-dark'>{t('activeFilters')}</p>
                   <span className='inline-flex h-6 min-w-6 px-2 items-center justify-center rounded-full bg-blue/10 text-blue text-xs font-medium'>
                     {activeFilterCount}
                   </span>
@@ -245,12 +258,12 @@ const ShopWithSidebar = () => {
                   onClick={clearAllFilters}
                   className='mt-3 text-sm text-blue hover:text-blue-dark ease-out duration-200'
                 >
-                  Clear all filters
+                  {t('clearAllFilters')}
                 </button>
               </div>
 
               <div className='mt-5 rounded-xl border border-gray-3 p-4'>
-                <h3 className='mb-3 font-medium text-dark'>Categories</h3>
+                <h3 className='mb-3 font-medium text-dark'>{t('categories')}</h3>
 
                 <div className='flex flex-col gap-2.5'>
                   <label className='cursor-pointer'>
@@ -262,7 +275,7 @@ const ShopWithSidebar = () => {
                           : 'border-gray-3 text-dark hover:border-blue/50'
                       }`}
                     >
-                      <span>All categories</span>
+                      <span>{t('allCategories')}</span>
                     </div>
                   </label>
 
@@ -300,7 +313,7 @@ const ShopWithSidebar = () => {
                   onClick={closeSidebar}
                   className='w-full inline-flex items-center justify-center h-10 rounded-md bg-blue text-white hover:bg-blue-dark ease-out duration-200'
                 >
-                  Show {pagination.totalItems || products.length} products
+                  {t('showProducts', { count: pagination.totalItems || products.length })}
                 </button>
               </div>
             </aside>
@@ -312,23 +325,23 @@ const ShopWithSidebar = () => {
                     <div className='flex flex-wrap items-center gap-2.5'>
                       <span className='inline-flex items-center rounded-full bg-gray-1 px-3 py-1.5 text-sm text-dark'>
                         {loading
-                          ? 'Updating products...'
-                          : `Showing ${products.length} of ${pagination.totalItems || products.length} products`}
+                          ? t('updatingProducts')
+                          : t('showingProducts', { count: products.length, total: pagination.totalItems || products.length })}
                       </span>
                     </div>
 
                     <div className='flex items-center gap-2.5'>
                       <label htmlFor='sort-products' className='text-sm text-dark-4'>
-                        Sort by
+                        {t('sortBy')}
                       </label>
                       <select
                         id='sort-products'
                         {...register('sort')}
                         className='h-9 px-3 rounded-md border border-gray-3 bg-gray-1 text-dark outline-none focus:ring-2 focus:ring-blue/20'
                       >
-                        {sortOptions.map(opt => (
+                        {sortOptionsKeys.map(opt => (
                           <option key={opt.value} value={opt.value}>
-                            {opt.label}
+                            {t(opt.labelKey as any)}
                           </option>
                         ))}
                       </select>
@@ -343,7 +356,7 @@ const ShopWithSidebar = () => {
                               : 'text-dark bg-gray-1 border-gray-3'
                           } flex items-center justify-center w-10.5 h-9 rounded-[5px] border ease-out duration-200 hover:bg-blue hover:border-blue hover:text-white`}
                         >
-                          Grid
+                          {t('grid')}
                         </button>
 
                         <button
@@ -355,7 +368,7 @@ const ShopWithSidebar = () => {
                               : 'text-dark bg-gray-1 border-gray-3'
                           } flex items-center justify-center w-10.5 h-9 rounded-[5px] border ease-out duration-200 hover:bg-blue hover:border-blue hover:text-white`}
                         >
-                          List
+                          {t('list')}
                         </button>
                       </div>
                     </div>
@@ -380,8 +393,12 @@ const ShopWithSidebar = () => {
                     </svg>
                     <input
                       type='text'
-                      {...register('search')}
-                      placeholder='Search products by name...'
+                      {...searchRegister}
+                      ref={(e) => {
+                        ref(e)
+                        searchInputRef.current = e
+                      }}
+                      placeholder={t('searchPlaceholder')}
                       className='w-full h-11 rounded-md border border-gray-3 bg-gray-1 pl-10 pr-4 outline-none duration-200 focus:border-transparent focus:shadow-input focus:ring-2 focus:ring-blue/20'
                     />
                   </div>
@@ -394,7 +411,7 @@ const ShopWithSidebar = () => {
                           onClick={() => setValue('search', '')}
                           className='inline-flex items-center gap-1 rounded-full border border-gray-3 bg-white px-3 py-1.5 text-sm text-dark hover:border-blue hover:text-blue ease-out duration-200'
                         >
-                          Search: {watchedSearch.trim()}
+                          {t('searchLabel', { value: watchedSearch.trim() })}
                           <span aria-hidden='true'>x</span>
                         </button>
                       )}
@@ -405,7 +422,7 @@ const ShopWithSidebar = () => {
                           onClick={() => setValue('categoryId', '')}
                           className='inline-flex items-center gap-1 rounded-full border border-gray-3 bg-white px-3 py-1.5 text-sm text-dark hover:border-blue hover:text-blue ease-out duration-200'
                         >
-                          Category: {selectedCategory.name}
+                          {t('categoryLabel', { value: selectedCategory.name })}
                           <span aria-hidden='true'>x</span>
                         </button>
                       )}
@@ -416,7 +433,7 @@ const ShopWithSidebar = () => {
                           onClick={clearPriceFilter}
                           className='inline-flex items-center gap-1 rounded-full border border-gray-3 bg-white px-3 py-1.5 text-sm text-dark hover:border-blue hover:text-blue ease-out duration-200'
                         >
-                          Price: {formatPrice(debouncedPriceRange.min)} - {formatPrice(debouncedPriceRange.max)}
+                          {t('priceLabel', { min: formatPrice(debouncedPriceRange.min), max: formatPrice(debouncedPriceRange.max) })}
                           <span aria-hidden='true'>x</span>
                         </button>
                       )}
@@ -426,7 +443,7 @@ const ShopWithSidebar = () => {
                         onClick={clearAllFilters}
                         className='inline-flex items-center rounded-full px-3 py-1.5 text-sm text-blue hover:text-blue-dark ease-out duration-200'
                       >
-                        Reset all
+                        {t('resetAll')}
                       </button>
                     </div>
                   )}
@@ -437,7 +454,7 @@ const ShopWithSidebar = () => {
                 <PreLoader fullScreen={false} className='rounded-xl border border-gray-3 bg-white' />
               ) : products.length === 0 ? (
                 <div className='rounded-xl border border-dashed border-gray-3 bg-white p-10 text-center text-dark-4'>
-                  No products found for current filters.
+                  {t('noProductsFound')}
                 </div>
               ) : (
                 <div className='relative'>

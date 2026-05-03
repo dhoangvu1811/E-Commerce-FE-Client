@@ -2,10 +2,12 @@
 import React, { useEffect, useState } from 'react'
 
 import Image from 'next/image'
-
-import Link from 'next/link'
+import { useTranslations } from 'next-intl'
 
 import toast from 'react-hot-toast'
+
+import { Link } from '@/intl/navigation'
+
 
 import SingleItem from './SingleItem'
 
@@ -15,6 +17,7 @@ import PreLoader from '@/components/Common/PreLoader'
 
 
 const BestSeller = () => {
+  const t = useTranslations('HomePage.sections')
   const [products, setProducts] = useState<Product[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -31,14 +34,14 @@ const BestSeller = () => {
         setProducts(data.data.products)
       } catch (error) {
         console.error('Failed to fetch best sellers', error)
-        toast.error('Không thể tải sản phẩm bán chạy. Vui lòng thử lại.')
+        toast.error(t('fetchError'))
       } finally {
         setLoading(false)
       }
     }
 
     fetchBestSellers()
-  }, [])
+  }, [t])
 
   return (
     <section className='overflow-hidden'>
@@ -53,10 +56,10 @@ const BestSeller = () => {
                 width={17}
                 height={17}
               />
-              This Month
+              {t('thisMonth')}
             </span>
             <h2 className='font-semibold text-xl xl:text-heading-5 text-dark'>
-              Best Sellers
+              {t('bestSeller')}
             </h2>
           </div>
         </div>
@@ -77,7 +80,7 @@ const BestSeller = () => {
             href='/shop-without-sidebar'
             className='inline-flex font-medium text-custom-sm py-3 px-7 sm:px-12.5 rounded-md border-gray-3 border bg-gray-1 text-dark ease-out duration-200 hover:bg-dark hover:text-white hover:border-transparent'
           >
-            View All
+            {t('viewAll')}
           </Link>
         </div>
       </div>

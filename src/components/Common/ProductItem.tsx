@@ -3,9 +3,7 @@ import React from 'react'
 
 import Image from 'next/image'
 
-import Link from 'next/link'
-
-import { useRouter } from 'next/navigation'
+import { Link, useRouter } from '@/intl/navigation'
 
 import type { Product } from '@/types/product.type'
 import { useModalContext } from '@/app/context/QuickViewModalContext'

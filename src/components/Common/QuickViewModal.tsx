@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react'
 
 import Image from 'next/image'
+import { useTranslations } from 'next-intl'
 
 import { formatCurrency } from '@/utils/formatCurrency'
 
@@ -19,6 +20,8 @@ const QuickViewModal = () => {
   const [quantity, setQuantity] = useState(1)
 
   const dispatch = useAppDispatch()
+  const t = useTranslations('Common')
+  const tProduct = useTranslations('ProductDetailsPage')
 
   // get the product data
   const product = useAppSelector((state) => state.quickViewReducer.value)
@@ -87,7 +90,7 @@ const QuickViewModal = () => {
         <div className='w-full max-w-[1100px] rounded-xl shadow-3 bg-white p-7.5 relative modal-content'>
           <button
             onClick={() => closeModal()}
-            aria-label='button for close modal'
+            aria-label={t('closeModal')}
             className='absolute top-0 right-0 sm:top-6 sm:right-6 flex items-center justify-center w-10 h-10 rounded-full ease-in duration-150 bg-meta text-body hover:text-dark'
           >
             <svg
@@ -121,7 +124,7 @@ const QuickViewModal = () => {
                     >
                       <Image
                         src={img.image || ''}
-                        alt='thumbnail'
+                        alt={t('thumbnail')}
                         width={61}
                         height={61}
                         className='aspect-square'
@@ -134,7 +137,7 @@ const QuickViewModal = () => {
                   <div>
                     <button
                       onClick={handlePreviewSlider}
-                      aria-label='button for zoom'
+                      aria-label={t('zoom')}
                       className='gallery__Image w-10 h-10 rounded-[5px] bg-white shadow-1 flex items-center justify-center ease-out duration-200 text-dark hover:text-blue absolute top-4 lg:top-8 right-4 lg:right-8 z-50'
                     >
                       <svg
@@ -157,14 +160,14 @@ const QuickViewModal = () => {
                     {product?.images?.[activePreview] ? (
                       <Image
                         src={product.images[activePreview].image}
-                        alt='products-details'
+                        alt={t('productDetails')}
                         width={400}
                         height={400}
                       />
                     ) : (
                       <Image
                         src={product.image || '/images/product/product-01.png'}
-                        alt='products-details'
+                        alt={t('productDetails')}
                         width={400}
                         height={400}
                       />
@@ -177,7 +180,7 @@ const QuickViewModal = () => {
             <div className='max-w-[445px] w-full'>
               {discount > 0 && (
                 <span className='inline-block text-custom-xs font-medium text-white py-1 px-3 bg-green mb-6.5'>
-                  SALE {discount}% OFF
+                  {t('off').toUpperCase()} {discount}% {t('off').toUpperCase()}
                 </span>
               )}
 
@@ -217,7 +220,7 @@ const QuickViewModal = () => {
                   <span>
                     <span className='font-medium text-dark'>
                       {' '}
-                      {product.rating || 0} Rating{' '}
+                      {product.rating || 0} {tProduct('tabReviews')}
                     </span>
                   </span>
                 </div>
@@ -249,7 +252,7 @@ const QuickViewModal = () => {
 
                   <span className='font-medium text-dark'>
                     {' '}
-                    {product.stock > 0 ? 'In Stock' : 'Out of Stock'}{' '}
+                    {product.stock > 0 ? t('inStock') : t('outOfStock')}{' '}
                   </span>
                 </div>
               </div>
@@ -257,7 +260,7 @@ const QuickViewModal = () => {
               <div className='flex flex-wrap justify-between gap-5 mt-6 mb-7.5'>
                 <div>
                   <h4 className='font-semibold text-lg text-dark mb-3.5'>
-                    Price
+                    {tProduct('price')}
                   </h4>
 
                   <span className='flex items-center gap-2'>
@@ -274,13 +277,13 @@ const QuickViewModal = () => {
 
                 <div>
                   <h4 className='font-semibold text-lg text-dark mb-3.5'>
-                    Quantity
+                    {tProduct('quantity')}
                   </h4>
 
                   <div className='flex items-center gap-3'>
                     <button
                       onClick={() => quantity > 1 && setQuantity(quantity - 1)}
-                      aria-label='button for remove product'
+                      aria-label={t('remove')}
                       className='flex items-center justify-center w-10 h-10 rounded-[5px] bg-gray-2 text-dark ease-out duration-200 hover:text-blue'
                       disabled={quantity <= 1}
                     >
@@ -307,7 +310,7 @@ const QuickViewModal = () => {
 
                     <button
                       onClick={() => setQuantity(Math.min(product.stock, quantity + 1))}
-                      aria-label='button for add product'
+                      aria-label={t('add')}
                       className='flex items-center justify-center w-10 h-10 rounded-[5px] bg-gray-2 text-dark ease-out duration-200 hover:text-blue'
                       disabled={quantity >= product.stock}
                     >
@@ -347,7 +350,7 @@ const QuickViewModal = () => {
                       : 'bg-blue hover:bg-blue-dark'
                   }`}
                 >
-                  {product.stock === 0 ? 'Hết hàng' : 'Add to Cart'}
+                  {product.stock === 0 ? t('outOfStock') : t('addToCart')}
                 </button>
 
                 <button
@@ -368,7 +371,7 @@ const QuickViewModal = () => {
                       fill=''
                     />
                   </svg>
-                  Add to Wishlist
+                  {t('addToWishlist')}
                 </button>
               </div>
             </div>

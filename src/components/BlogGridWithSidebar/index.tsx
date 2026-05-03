@@ -1,4 +1,4 @@
-import React from "react";
+import { useTranslations } from "next-intl";
 
 import Breadcrumb from "../Common/Breadcrumb";
 import BlogItem from "../Blog/BlogItem";
@@ -10,13 +10,18 @@ import Categories from "../Blog/Categories";
 import shopData from "../Shop/shopData"; 
  
 const BlogGridWithSidebar = () => {
+  const t = useTranslations('BlogPage');
+  const tNav = useTranslations('Nav');
+  const tSidebar = useTranslations('BlogSidebar');
+  const tDetails = useTranslations('BlogDetailsPage');
+
   const categories = [
     {
-      name: "Desktop",
+      name: tDetails('tagDesktop'),
       products: 10,
     },
     {
-      name: "Laptop",
+      name: tDetails('tagMacbook'),
       products: 12,
     },
     {
@@ -28,7 +33,7 @@ const BlogGridWithSidebar = () => {
       products: 23,
     },
     {
-      name: "Phone",
+      name: tSidebar('search'),
       products: 10,
     },
     {
@@ -39,7 +44,7 @@ const BlogGridWithSidebar = () => {
 
   return (
     <>
-      <Breadcrumb title={"Tin tức (Có sidebar)"} pages={["tin tức (có sidebar)"]} />
+      <Breadcrumb title={tNav('blogWithSidebar')} pages={[tNav('blogWithSidebar')]} />
 
       <section className="overflow-hidden py-20 bg-gray-2">
         <div className="max-w-[1170px] w-full mx-auto px-4 sm:px-8 xl:px-0">
@@ -188,7 +193,7 @@ const BlogGridWithSidebar = () => {
               {/* <!-- Tags box --> */}
               <div className="shadow-1 bg-white rounded-xl mt-7.5">
                 <div className="px-4 sm:px-6 py-4.5 border-b border-gray-3">
-                  <h2 className="font-medium text-lg text-dark">Tags</h2>
+                  <h2 className="font-medium text-lg text-dark">{tSidebar('tags')}</h2>
                 </div>
 
                 <div className="p-4 sm:p-6">
@@ -197,21 +202,21 @@ const BlogGridWithSidebar = () => {
                       className="inline-flex hover:text-white border border-gray-3 py-2 px-4 rounded-md ease-out duration-200 hover:bg-blue hover:border-blue"
                       href="#"
                     >
-                      Desktop
+                      {tDetails('tagDesktop')}
                     </a>
 
                     <a
                       className="inline-flex hover:text-white border border-gray-3 py-2 px-4 rounded-md ease-out duration-200 hover:bg-blue hover:border-blue"
                       href="#"
                     >
-                      Macbook
+                      {tDetails('tagMacbook')}
                     </a>
 
                     <a
                       className="inline-flex hover:text-white border border-gray-3 py-2 px-4 rounded-md ease-out duration-200 hover:bg-blue hover:border-blue"
                       href="#"
                     >
-                      PC
+                      {tDetails('tagPc')}
                     </a>
 
                     <a

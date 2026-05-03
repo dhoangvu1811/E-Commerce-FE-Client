@@ -8,12 +8,14 @@ import { useAppDispatch, useAppSelector } from '@/redux/store'
 import { fetchMySessions, revokeMySession } from '@/redux/slices/authSlice'
 import type { SessionInfo } from '@/types/auth.type'
 import ConfirmationModal from '../Common/ConfirmationModal'
+import { useTranslations } from 'next-intl'
 
 const Sessions = () => {
   const dispatch = useAppDispatch()
   const [sessions, setSessions] = React.useState<SessionInfo[]>([])
   const [loading, setLoading] = React.useState(true)
   const [refreshing, setRefreshing] = React.useState(false)
+  const t = useTranslations('MyAccountPage')
 
   // Confirmation state
   const [showRevokeConfirm, setShowRevokeConfirm] = React.useState(false)
@@ -61,7 +63,7 @@ const Sessions = () => {
 
     try {
       await dispatch(revokeMySession({ sessionId: sessionToRevoke })).unwrap()
-      toast.success('Session revoked successfully')
+      toast.success(t('sessionRevokedSuccess'))
 
       // Refresh sessions list
       await loadSessions()
@@ -106,7 +108,7 @@ return (
     return (
       <div className="bg-white shadow-1 rounded-xl p-8 text-center">
         <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue"></div>
-        <p className="mt-4">Loading sessions...</p>
+        <p className="mt-4">{t('loadingSessions')}</p>
       </div>
     )
   }
@@ -114,11 +116,11 @@ return (
   return (
     <div className="bg-white shadow-1 rounded-xl p-4 sm:p-8.5">
       <div className="flex items-center justify-between mb-6">
-        <h3 className="font-medium text-lg text-dark">Active Sessions</h3>
+        <h3 className="font-medium text-lg text-dark">{t('activeSessions')}</h3>
         <button
           onClick={handleRefresh}
           disabled={refreshing}
-          title='Làm mới'
+          title={t('refresh')}
           className="flex items-center gap-1.5 text-sm text-blue hover:text-blue-dark disabled:opacity-50 disabled:cursor-not-allowed ease-out duration-200"
         >
           <svg
@@ -134,13 +136,13 @@ return (
               d='M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15'
             />
           </svg>
-          {refreshing ? 'Đang làm mới...' : 'Làm mới'}
+          {refreshing ? t('refreshing') : t('refresh')}
         </button>
       </div>
 
       {sessions.length === 0 ? (
         <div className="text-center py-10">
-          <p className="text-dark-4">No active sessions found</p>
+          <p className="text-dark-4">{t('noActiveSessions')}</p>
         </div>
       ) : (
         <div className="flex flex-col gap-4">
@@ -158,14 +160,14 @@ return (
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
                       <h4 className="font-medium text-dark">
-                        {session.deviceInfo.includes('Chrome') ? 'Chrome Browser' :
-                         session.deviceInfo.includes('Safari') ? 'Safari Browser' :
-                         session.deviceInfo.includes('Firefox') ? 'Firefox Browser' :
-                         session.deviceInfo.includes('Edge') ? 'Edge Browser' : 'Web Browser'}
+                        {session.deviceInfo.includes('Chrome') ? t('chromeBrowser') :
+                         session.deviceInfo.includes('Safari') ? t('safariBrowser') :
+                         session.deviceInfo.includes('Firefox') ? t('firefoxBrowser') :
+                         session.deviceInfo.includes('Edge') ? t('edgeBrowser') : t('webBrowser')}
                       </h4>
                       {session.isCurrent && (
                         <span className="text-xs bg-green-100 text-green-600 px-2 py-0.5 rounded">
-                          Current Device
+                          {t('currentDevice')}
                         </span>
                       )}
                     </div>
@@ -177,9 +179,9 @@ return (
                     </p>
                     
                     <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-dark-4">
-                      <span>IP: {session.ipAddress}</span>
-                      <span>Signed in: {formatDate(session.createdAt)}</span>
-                      <span>Expires: {formatDate(session.expiresAt)}</span>
+                      <span>{t('ip')}: {session.ipAddress}</span>
+                      <span>{t('signedIn')}: {formatDate(session.createdAt)}</span>
+                      <span>{t('expires')}: {formatDate(session.expiresAt)}</span>
                     </div>
                   </div>
                 </div>
@@ -189,7 +191,7 @@ return (
                     onClick={() => handleRevokeClick(session.sessionId)}
                     className="text-red hover:text-red-dark text-sm font-medium whitespace-nowrap"
                   >
-                    Logout
+                    {t('logoutBtn')}
                   </button>
                 )}
               </div>
@@ -203,24 +205,22 @@ return (
           <svg className="fill-current text-blue" width="18" height="18" viewBox="0 0 18 18">
             <path d="M9 1a8 8 0 100 16A8 8 0 009 1zm0 3a1 1 0 011 1v4a1 1 0 11-2 0V5a1 1 0 011-1zm0 8a1 1 0 100 2 1 1 0 000-2z"/>
           </svg>
-          Security Information
+          {t('securityInfoTitle')}
         </h4>
         <p className="text-sm text-dark-4">
-          These are devices that are currently logged into your account. 
-          If you don't recognize a device, you can log it out to protect your account.
-          Note: It may take up to 5 minutes for the device to be logged out.
+          {t('securityInfoMsg')}
         </p>
       </div>
 
       
       <ConfirmationModal
         isOpen={showRevokeConfirm}
-        title='Revoke Session'
-        message='Are you sure you want to logout this device?'
+        title={t('revokeSessionTitle')}
+        message={t('revokeSessionMsg')}
         onConfirm={handleConfirmRevoke}
         onCancel={() => setShowRevokeConfirm(false)}
-        confirmText='Logout'
-        cancelText='Cancel'
+        confirmText={t('logoutBtn')}
+        cancelText={t('cancelBtn')}
         isDanger={true}
       />
     </div>

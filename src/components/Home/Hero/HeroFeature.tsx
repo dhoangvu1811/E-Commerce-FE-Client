@@ -1,31 +1,35 @@
+"use client";
 import React from "react";
 
 import Image from "next/image";
-
-const featureData = [
-  {
-    img: "/images/icons/icon-01.svg",
-    title: "Giao hàng miễn phí",
-    description: "Đơn hàng từ $200",
-  },
-  {
-    img: "/images/icons/icon-02.svg",
-    title: "Đổi trả 1-1",
-    description: "Hủy đơn trong 1 ngày",
-  },
-  {
-    img: "/images/icons/icon-03.svg",
-    title: "Thanh toán an toàn",
-    description: "Bảo mật tuyệt đối",
-  },
-  {
-    img: "/images/icons/icon-04.svg",
-    title: "Hỗ trợ 24/7",
-    description: "Phục vụ tận tâm",
-  },
-];
+import { useTranslations } from "next-intl";
 
 const HeroFeature = () => {
+  const t = useTranslations("HeroFeature");
+
+  const featureData = [
+    {
+      img: "/images/icons/icon-01.svg",
+      title: t("freeShippingTitle"),
+      description: t("freeShippingDesc"),
+    },
+    {
+      img: "/images/icons/icon-02.svg",
+      title: t("returnTitle"),
+      description: t("returnDesc"),
+    },
+    {
+      img: "/images/icons/icon-03.svg",
+      title: t("securePaymentTitle"),
+      description: t("securePaymentDesc"),
+    },
+    {
+      img: "/images/icons/icon-04.svg",
+      title: t("supportTitle"),
+      description: t("supportDesc"),
+    },
+  ];
+
   return (
     <div className="max-w-[1060px] w-full mx-auto px-4 sm:px-8 xl:px-0">
       <div className="flex flex-wrap items-center gap-7.5 xl:gap-12.5 mt-10">

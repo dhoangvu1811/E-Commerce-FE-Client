@@ -3,12 +3,14 @@ import { useState } from 'react'
 
 import RangeSlider from 'react-range-slider-input'
 import 'react-range-slider-input/dist/style.css'
+import { useTranslations } from 'next-intl'
 
 const PriceDropdown = ({
   onChange
 }: {
   onChange: (value: { min: number; max: number }) => void
 }) => {
+  const t = useTranslations('ShopPage')
   const [toggleDropdown, setToggleDropdown] = useState(true)
 
   const [selectedPrice, setSelectedPrice] = useState({
@@ -35,7 +37,7 @@ const PriceDropdown = ({
         onClick={() => setToggleDropdown(!toggleDropdown)}
         className='cursor-pointer flex items-center justify-between py-3 pl-6 pr-5.5'
       >
-        <p className='text-dark'>Price</p>
+        <p className='text-dark'>{t('priceTitle')}</p>
         <button
           onClick={() => setToggleDropdown(!toggleDropdown)}
           id='price-dropdown-btn'
@@ -92,7 +94,7 @@ const PriceDropdown = ({
                     onChange && onChange({ min: newVal.from, max: newVal.to })
                   }}
                   className='block w-full px-3 py-1.5 outline-none'
-                  placeholder='Min'
+                  placeholder={t('min')}
                 />
               </div>
 
@@ -111,7 +113,7 @@ const PriceDropdown = ({
                     onChange && onChange({ min: newVal.from, max: newVal.to })
                   }}
                   className='block w-full px-3 py-1.5 outline-none'
-                  placeholder='Max'
+                  placeholder={t('max')}
                 />
               </div>
             </div>

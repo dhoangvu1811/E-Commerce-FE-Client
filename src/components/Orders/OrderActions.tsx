@@ -1,6 +1,7 @@
 import React from "react";
 
 import type { Order } from "@/types/order.type";
+import { useTranslations } from "next-intl";
 
 interface OrderActionsProps {
   orderItem: Order;
@@ -15,6 +16,7 @@ const OrderActions = ({
 }: OrderActionsProps) => {
   const canCancel =
     orderItem.status === "PENDING" || orderItem.status === "CONFIRMED";
+  const t = useTranslations("MyAccountPage");
 
   return (
     <>
@@ -22,7 +24,7 @@ const OrderActions = ({
       <button
         onClick={toggleDetails}
         className="hover:bg-gray-2 rounded-sm p-2"
-        title="Xem chi tiết"
+        title={t('viewDetails')}
       >
         <svg
           width="18"
@@ -51,7 +53,7 @@ const OrderActions = ({
         <button
           onClick={toggleEdit}
           className="hover:bg-red-light-6 rounded-sm p-2"
-          title="Hủy đơn hàng"
+          title={t('cancelOrder')}
         >
           <svg
             width="16"

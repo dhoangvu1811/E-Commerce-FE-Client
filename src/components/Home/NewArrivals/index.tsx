@@ -1,9 +1,11 @@
 'use client'
 import React, { useEffect, useState } from 'react'
 
-import Link from 'next/link'
-
+import { useTranslations } from 'next-intl'
 import toast from 'react-hot-toast'
+
+import { Link } from '@/intl/navigation'
+
 
 import ProductItem from '@/components/Common/ProductItem'
 import { productService } from '@/services'
@@ -11,6 +13,7 @@ import type { Product } from '@/types/product.type'
 import PreLoader from '@/components/Common/PreLoader'
 
 const NewArrival = () => {
+  const t = useTranslations('HomePage.sections')
   const [products, setProducts] = useState<Product[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -25,14 +28,14 @@ const NewArrival = () => {
         setProducts(data.data.products)
       } catch (error) {
         console.error('Failed to fetch new arrivals', error)
-        toast.error('Không thể tải sản phẩm mới. Vui lòng thử lại.')
+        toast.error(t('fetchError'))
       } finally {
         setLoading(false)
       }
     }
 
     fetchNewArrivals()
-  }, [])
+  }, [t])
 
   return (
     <section className='overflow-hidden pt-15'>
@@ -60,10 +63,10 @@ const NewArrival = () => {
                   strokeLinecap='round'
                 />
               </svg>
-              This Week’s
+              {t('thisWeek')}
             </span>
             <h2 className='font-semibold text-xl xl:text-heading-5 text-dark'>
-              New Arrivals
+              {t('newArrivals')}
             </h2>
           </div>
 
@@ -71,7 +74,7 @@ const NewArrival = () => {
             href='/shop-with-sidebar'
             className='inline-flex font-medium text-custom-sm py-2.5 px-7 rounded-md border-gray-3 border bg-gray-1 text-dark ease-out duration-200 hover:bg-dark hover:text-white hover:border-transparent'
           >
-            View All
+            {t('viewAll')}
           </Link>
         </div>
 

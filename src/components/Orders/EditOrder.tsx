@@ -6,6 +6,7 @@ import { useAppDispatch, useAppSelector } from "@/redux/store";
 import { cancelOrder } from "@/redux/slices/orderSlice";
 import type { Order} from "@/types/order.type";
 import { ORDER_STATUS_NAMES } from "@/types/order.type";
+import { useTranslations } from "next-intl";
 
 interface EditOrderProps {
   order: Order;
@@ -15,14 +16,15 @@ interface EditOrderProps {
 const EditOrder = ({ order, toggleModal }: EditOrderProps) => {
   const dispatch = useAppDispatch();
   const { cancelling } = useAppSelector((state) => state.orderReducer);
+  const t = useTranslations("MyAccountPage");
 
   const handleCancel = async () => {
     try {
       await dispatch(cancelOrder(order.id)).unwrap();
-      toast.success("Đã hủy đơn hàng thành công");
+      toast.success(t('cancelSuccess'));
       toggleModal(false);
     } catch (error: any) {
-      toast.error(error || "Không thể hủy đơn hàng");
+      toast.error(error || t('cancelFailed'));
     }
   };
 
@@ -33,7 +35,7 @@ const EditOrder = ({ order, toggleModal }: EditOrderProps) => {
     return (
       <div className="w-full px-10 py-6 text-center">
         <p className="mb-4 text-dark">
-          Không thể hủy đơn hàng ở trạng thái:{" "}
+          {t('cannotCancel')}{" "}
           <span className="font-bold">
             {ORDER_STATUS_NAMES[order.status] || order.status}
           </span>
@@ -42,7 +44,7 @@ const EditOrder = ({ order, toggleModal }: EditOrderProps) => {
           className="rounded-[10px] border border-gray-3 bg-gray-1 py-2 px-6 text-dark hover:bg-gray-2"
           onClick={() => toggleModal(false)}
         >
-          Đóng
+          {t('close')}
         </button>
       </div>
     );
@@ -51,10 +53,10 @@ const EditOrder = ({ order, toggleModal }: EditOrderProps) => {
   return (
     <div className="w-full px-10 py-6">
       <p className="pb-4 font-medium text-xl text-dark text-center">
-        Hủy đơn hàng
+        {t('cancelOrderTitle')}
       </p>
       <p className="text-center text-gray-600 mb-6">
-        Bạn có chắc muốn hủy đơn hàng #{order.orderCode}?
+        {t('cancelConfirmMsg', { id: order.orderCode })}
       </p>
 
       <div className="flex gap-4 justify-center">
@@ -63,7 +65,7 @@ const EditOrder = ({ order, toggleModal }: EditOrderProps) => {
           onClick={() => toggleModal(false)}
           disabled={cancelling}
         >
-          Không, quay lại
+          {t('goBack')}
         </button>
 
         <button
@@ -71,7 +73,7 @@ const EditOrder = ({ order, toggleModal }: EditOrderProps) => {
           onClick={handleCancel}
           disabled={cancelling}
         >
-          {cancelling ? "Đang xử lý..." : "Xác nhận hủy"}
+          {cancelling ? t('processing') : t('confirmCancel')}
         </button>
       </div>
     </div>

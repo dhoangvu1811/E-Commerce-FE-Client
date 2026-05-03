@@ -1,15 +1,16 @@
 'use client'
 import React, { useState } from 'react'
 
-import Link from 'next/link'
-
-import { useRouter } from 'next/navigation'
 
 import type { SubmitHandler } from 'react-hook-form';
 
 import { useForm } from 'react-hook-form'
 
 import toast from 'react-hot-toast'
+
+import { useTranslations } from 'next-intl'
+
+import { Link, useRouter } from '@/intl/navigation'
 
 import Breadcrumb from '@/components/Common/Breadcrumb'
 
@@ -21,6 +22,7 @@ import type { RegisterRequest } from '@/types/auth.type'
 
 
 const Signup = () => {
+  const t = useTranslations('AuthPage')
   const router = useRouter()
   const dispatch = useAppDispatch()
   const [showPassword, setShowPassword] = useState(false)
@@ -37,10 +39,7 @@ const Signup = () => {
   const onSubmit: SubmitHandler<RegisterRequest> = async (data) => {
     try {
       await dispatch(registerUser(data)).unwrap()
-      toast.success(
-        'Tạo tài khoản thành công! Vui lòng kiểm tra email để xác thực tài khoản.',
-        { duration: 5000 }
-      )
+      toast.success(t('signUpSuccess'), { duration: 5000 })
       router.push('/signin')
     } catch (error: any) {
       // Error toast handled by axios interceptor
@@ -65,15 +64,15 @@ const Signup = () => {
 
   return (
     <>
-      <Breadcrumb title={'Đăng ký'} pages={['Đăng ký']} />
+      <Breadcrumb title={t('signUpTitle')} pages={[t('signUpTitle')]} />
       <section className='overflow-hidden py-20 bg-gray-2'>
         <div className='max-w-[1170px] w-full mx-auto px-4 sm:px-8 xl:px-0'>
           <div className='max-w-[570px] w-full mx-auto rounded-xl bg-white shadow-1 p-4 sm:p-7.5 xl:p-11'>
             <div className='text-center mb-11'>
               <h2 className='font-semibold text-xl sm:text-2xl xl:text-heading-5 text-dark mb-1.5'>
-                Tạo tài khoản
+                {t('signUpTitle')}
               </h2>
-              <p>Nhập thông tin của bạn bên dưới</p>
+              <p>{t('signUpSubtitle')}</p>
             </div>
 
             <div className='flex flex-col gap-4.5'>
@@ -125,7 +124,7 @@ const Signup = () => {
                     </clipPath>
                   </defs>
                 </svg>
-                Đăng ký với Google
+                {t('signUpWithGoogle')}
               </button>
 
               <button
@@ -145,48 +144,48 @@ const Signup = () => {
                     fill='#1877F2'
                   />
                 </svg>
-                Đăng ký với Facebook
+                {t('signUpWithFacebook')}
               </button>
             </div>
 
             <span className='relative z-1 block font-medium text-center mt-4.5'>
               <span className='block absolute -z-1 left-0 top-1/2 h-px w-full bg-gray-3'></span>
-              <span className='inline-block px-3 bg-white'>Hoặc</span>
+              <span className='inline-block px-3 bg-white'>{t('or')}</span>
             </span>
 
             <div className='mt-5.5'>
               <form onSubmit={handleSubmit(onSubmit)}>
                 <div className='mb-5'>
                   <label htmlFor='name' className='block mb-2.5'>
-                    Họ và tên <span className='text-red'>*</span>
+                    {t('nameLabel')} <span className='text-red'>*</span>
                   </label>
 
                   <input
                     type='text'
                     id='name'
-                    placeholder='Nhập họ và tên của bạn'
-                    {...register('name', { required: true })}
+                    placeholder={t('namePlaceholder')}
+                    {...register('name', { required: t('nameRequired') })}
                     className='rounded-lg border border-gray-3 bg-gray-1 placeholder:text-dark-5 w-full py-3 px-5 outline-none duration-200 focus:border-transparent focus:shadow-input focus:ring-2 focus:ring-blue/20'
                   />
                   {errors.name && (
-                    <span className='text-red'>Vui lòng nhập Họ và tên</span>
+                    <span className='text-red'>{t('nameRequired')}</span>
                   )}
                 </div>
 
                 <div className='mb-5'>
                   <label htmlFor='email' className='block mb-2.5'>
-                    Địa chỉ Email <span className='text-red'>*</span>
+                    {t('emailLabel')} <span className='text-red'>*</span>
                   </label>
 
                   <input
                     type='email'
                     id='email'
-                    placeholder='Nhập địa chỉ email của bạn'
+                    placeholder={t('emailPlaceholder')}
                     {...register('email', {
-                      required: 'Vui lòng nhập Email',
+                      required: t('emailRequired'),
                       pattern: {
                         value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                        message: 'Địa chỉ email không hợp lệ'
+                        message: t('emailInvalid')
                       }
                     })}
                     className='rounded-lg border border-gray-3 bg-gray-1 placeholder:text-dark-5 w-full py-3 px-5 outline-none duration-200 focus:border-transparent focus:shadow-input focus:ring-2 focus:ring-blue/20'
@@ -198,24 +197,24 @@ const Signup = () => {
 
                 <div className='mb-5'>
                   <label htmlFor='password' className='block mb-2.5'>
-                    Mật khẩu <span className='text-red'>*</span>
+                    {t('passwordLabel')} <span className='text-red'>*</span>
                   </label>
 
                   <div className='relative'>
                     <input
                       type={showPassword ? 'text' : 'password'}
                       id='password'
-                      placeholder='Nhập mật khẩu của bạn'
+                      placeholder={t('passwordPlaceholder')}
                       autoComplete='on'
                       {...register('password', {
-                        required: 'Vui lòng nhập Mật khẩu',
+                        required: t('passwordRequired'),
                         minLength: {
                           value: 8,
-                          message: 'Mật khẩu phải có ít nhất 8 ký tự'
+                          message: t('passwordMinLength')
                         },
                         pattern: {
                           value: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$/,
-                          message: 'Mật khẩu phải chứa chữ hoa, chữ thường và số'
+                          message: t('passwordPattern')
                         }
                       })}
                       className='rounded-lg border border-gray-3 bg-gray-1 placeholder:text-dark-5 w-full py-3 px-5 pr-12 outline-none duration-200 focus:border-transparent focus:shadow-input focus:ring-2 focus:ring-blue/20'
@@ -249,19 +248,19 @@ const Signup = () => {
 
                 <div className='mb-5.5'>
                   <label htmlFor='confirmPassword' className='block mb-2.5'>
-                    Nhập lại mật khẩu <span className='text-red'>*</span>
+                    {t('confirmPasswordLabel')} <span className='text-red'>*</span>
                   </label>
 
                   <div className='relative'>
                     <input
                       type={showConfirmPassword ? 'text' : 'password'}
                       id='confirmPassword'
-                      placeholder='Nhập lại mật khẩu của bạn'
+                      placeholder={t('confirmPasswordPlaceholder')}
                       autoComplete='on'
                       {...register('confirmPassword', {
-                        required: 'Vui lòng xác nhận mật khẩu',
+                        required: t('confirmPasswordRequired'),
                         validate: (value) =>
-                          value === password || 'Mật khẩu không khớp'
+                          value === password || t('confirmPasswordMismatch')
                       })}
                       className='rounded-lg border border-gray-3 bg-gray-1 placeholder:text-dark-5 w-full py-3 px-5 pr-12 outline-none duration-200 focus:border-transparent focus:shadow-input focus:ring-2 focus:ring-blue/20'
                     />
@@ -296,16 +295,16 @@ const Signup = () => {
                   type='submit'
                   className='w-full flex justify-center font-medium text-white bg-dark py-3 px-6 rounded-lg ease-out duration-200 hover:bg-blue mt-7.5'
                 >
-                  Tạo tài khoản
+                  {t('signUpButton')}
                 </button>
 
                 <p className='text-center mt-6'>
-                  Đã có tài khoản?
+                    {t('haveAccount')}
                   <Link
                     href='/signin'
                     className='text-dark ease-out duration-200 hover:text-blue pl-2'
                   >
-                    Đăng nhập ngay
+                      {t('signInNow')}
                   </Link>
                 </p>
               </form>

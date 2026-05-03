@@ -2,9 +2,11 @@
 import React from 'react'
 
 import Image from 'next/image'
-import Link from 'next/link'
 
 import toast from 'react-hot-toast'
+
+import { Link } from '@/intl/navigation'
+
 
 import { useAppDispatch, useAppSelector } from '@/redux/store'
 import { formatCurrency } from '@/utils/formatCurrency'

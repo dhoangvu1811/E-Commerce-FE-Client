@@ -7,9 +7,11 @@ import { useDispatch } from 'react-redux'
 import type { AppDispatch } from '@/redux/store'
 
 import { formatCurrency } from '@/utils/formatCurrency'
+import { useTranslations } from 'next-intl'
 
 const SingleItem = ({ item, removeItemFromCart }) => {
   const dispatch = useDispatch<AppDispatch>()
+  const t = useTranslations('CartModal')
 
   const handleRemoveFromCart = () => {
     dispatch(removeItemFromCart(item.id))
@@ -33,7 +35,7 @@ const SingleItem = ({ item, removeItemFromCart }) => {
             <a href='#'> {item.title || item.name} </a>
           </h3>
           <p className='text-custom-sm'>
-            Giá: {formatCurrency(item.discountedPrice)}
+            {t('price')}: {formatCurrency(item.discountedPrice)}
           </p>
         </div>
       </div>

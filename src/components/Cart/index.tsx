@@ -1,9 +1,12 @@
 'use client'
 import React from 'react'
 
-import Link from 'next/link'
-
 import toast from 'react-hot-toast'
+
+import { useTranslations } from 'next-intl'
+
+import { Link } from '@/intl/navigation'
+
 
 import Discount from './Discount'
 import OrderSummary from './OrderSummary'
@@ -14,12 +17,14 @@ import ConfirmationModal from '../Common/ConfirmationModal'
 
 import { removeAllItemsFromCart } from '@/redux/slices/cartSlice'
 
+
 const Cart = () => {
   const dispatch = useAppDispatch()
   const cartItems = useAppSelector((state) => state.cartReducer.cartItems)
   const isAuthenticated = useAppSelector((state) => state.authReducer.isAuthenticated)
   const [showClearCartConfirm, setShowClearCartConfirm] = React.useState(false)
   const [clearing, setClearing] = React.useState(false)
+  const t = useTranslations('CartPage')
 
   const handleClearCartClick = () => {
     setShowClearCartConfirm(true)
@@ -37,7 +42,7 @@ const Cart = () => {
         await new Promise((resolve) => setTimeout(resolve, 300))
       }
 
-      toast.success('Đã xóa giỏ hàng')
+      toast.success(t('cartCleared'))
     } finally {
       setClearing(false)
     }
@@ -47,14 +52,14 @@ const Cart = () => {
     <>
       {/* <!-- ===== Breadcrumb Section Start ===== --> */}
       <section>
-        <Breadcrumb title={'Giỏ hàng'} pages={['Giỏ hàng']} />
+        <Breadcrumb title={t('title')} pages={[t('title')]} />
       </section>
       {/* <!-- ===== Breadcrumb Section End ===== --> */}
       {cartItems.length > 0 ? (
         <section className='overflow-hidden py-20 bg-gray-2'>
           <div className='max-w-[1170px] w-full mx-auto px-4 sm:px-8 xl:px-0'>
             <div className='flex flex-wrap items-center justify-between gap-5 mb-7.5'>
-              <h2 className='font-medium text-dark text-2xl'>Your Cart</h2>
+              <h2 className='font-medium text-dark text-2xl'>{t('title')}</h2>
               <button 
                 onClick={handleClearCartClick}
                 disabled={clearing}
@@ -66,10 +71,10 @@ const Cart = () => {
                       <circle className='opacity-25' cx='12' cy='12' r='10' stroke='currentColor' strokeWidth='4' />
                       <path className='opacity-75' fill='currentColor' d='M4 12a8 8 0 018-8v8z' />
                     </svg>
-                    Đang xóa...
+                    {t('clearing')}
                   </>
                 ) : (
-                  'Clear Shopping Cart'
+                  t('clearCart')
                 )}
               </button>
             </div>
@@ -80,23 +85,23 @@ const Cart = () => {
                   {/* <!-- table header --> */}
                   <div className='flex items-center py-5.5 px-7.5'>
                     <div className='min-w-[400px]'>
-                      <p className='text-dark'>Product</p>
+                      <p className='text-dark'>{t('product')}</p>
                     </div>
 
                     <div className='min-w-[180px]'>
-                      <p className='text-dark'>Price</p>
+                      <p className='text-dark'>{t('price')}</p>
                     </div>
 
                     <div className='min-w-[275px]'>
-                      <p className='text-dark'>Quantity</p>
+                      <p className='text-dark'>{t('quantity')}</p>
                     </div>
 
                     <div className='min-w-[200px]'>
-                      <p className='text-dark'>Subtotal</p>
+                      <p className='text-dark'>{t('subtotal')}</p>
                     </div>
 
                     <div className='min-w-[50px]'>
-                      <p className='text-dark text-right'>Action</p>
+                      <p className='text-dark text-right'>{t('action')}</p>
                     </div>
                   </div>
 
@@ -149,13 +154,13 @@ const Cart = () => {
               </svg>
             </div>
 
-            <p className='pb-6'>Your cart is empty!</p>
+            <p className='pb-6'>{t('emptyCart')}</p>
 
             <Link
               href='/shop-with-sidebar'
               className='w-96 mx-auto flex justify-center font-medium text-white bg-dark py-[13px] px-6 rounded-md ease-out duration-200 hover:bg-opacity-95'
             >
-              Continue Shopping
+              {t('continueShopping')}
             </Link>
           </div>
         </>
@@ -163,12 +168,12 @@ const Cart = () => {
 
       <ConfirmationModal
         isOpen={showClearCartConfirm}
-        title='Xóa giỏ hàng'
-        message='Bạn có chắc chắn muốn xóa toàn bộ sản phẩm trong giỏ hàng không?'
+        title={t('clearCartConfirmTitle')}
+        message={t('clearCartConfirmMessage')}
         onConfirm={handleConfirmClearCart}
         onCancel={() => setShowClearCartConfirm(false)}
-        confirmText='Xóa'
-        cancelText='Hủy'
+        confirmText={t('clear')}
+        cancelText={t('cancel')}
         isDanger={true}
       />
     </>

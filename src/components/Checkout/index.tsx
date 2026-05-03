@@ -1,11 +1,15 @@
 'use client'
 import React, { useState, useMemo, useEffect, useRef } from 'react'
 
-import { useRouter } from 'next/navigation'
-
 import { PayPalButtons, PayPalScriptProvider } from '@paypal/react-paypal-js'
 
 import toast from 'react-hot-toast'
+
+import { useTranslations } from 'next-intl'
+
+import { useRouter } from '@/intl/navigation'
+
+
 
 import Breadcrumb from '../Common/Breadcrumb'
 import PaymentMethod from './PaymentMethod'
@@ -19,6 +23,7 @@ import { fetchMyAddresses, selectAddresses } from '@/redux/slices/shippingAddres
 import type { PaymentMethod as PaymentMethodType, CreateOrderPayload } from '@/types/order.type'
 import { shippingService } from '@/services/shipping.service'
 import { paymentService } from '@/services/payment.service'
+
 
 const parseEnvInt = (value: string | undefined, fallback: number): number => {
   const parsed = Number(value)
@@ -52,6 +57,7 @@ const PAYPAL_CURRENCY = process.env.NEXT_PUBLIC_PAYPAL_CURRENCY || 'USD'
 const Checkout = () => {
   const dispatch = useAppDispatch()
   const router = useRouter()
+  const t = useTranslations('CheckoutPage')
   const cartItems = useAppSelector(selectCartItems)
   const subtotal = useAppSelector(selectTotalPrice)
   const { creating, error } = useAppSelector((state) => state.orderReducer)
@@ -141,7 +147,7 @@ const Checkout = () => {
       } catch {
         if (!mounted) return
         setShippingFee(0)
-        toast.error('Không thể tính phí vận chuyển cho địa chỉ đã chọn')
+        toast.error(t('errorQuote'))
       } finally {
         if (mounted) setQuoteLoading(false)
       }
@@ -169,23 +175,23 @@ const Checkout = () => {
     const errors: string[] = []
 
     if (cartItems.length === 0) {
-      errors.push('Giỏ hàng đang trống')
+      errors.push(t('errorEmptyCart'))
     }
 
     if (!selectedAddressId) {
-      errors.push('Vui lòng chọn một địa chỉ giao hàng')
+      errors.push(t('errorNoAddress'))
     }
 
     if (quoteLoading) {
-      errors.push('Đang xử lý thông tin vận chuyển, vui lòng thử lại trong giây lát')
+      errors.push(t('errorQuoteLoading'))
     }
 
     if (paymentMethod === 'PAYPAL' && !paypalEnabled) {
-      errors.push('Hệ thống chưa cấu hình PayPal, vui lòng chọn phương thức thanh toán khác')
+      errors.push(t('errorPaypalNotEnabled'))
     }
 
     if (paymentMethod === 'PAYPAL' && total <= 0) {
-      errors.push('Đơn hàng PayPal cần có tổng thanh toán lớn hơn 0')
+      errors.push(t('errorPaypalAmountZero'))
     }
 
     setFormErrors(errors)
@@ -232,11 +238,11 @@ const Checkout = () => {
     setPaypalError(null)
 
     if (!validateForm()) {
-      throw new Error('Vui lòng kiểm tra lại thông tin thanh toán trước khi dùng PayPal')
+      throw new Error(t('errorCheckInfo'))
     }
 
     if (paypalSessionLockRef.current) {
-      throw new Error('Hệ thống đang khởi tạo phiên PayPal, vui lòng đợi trong giây lát')
+      throw new Error(t('errorPaypalInit'))
     }
 
     paypalSessionLockRef.current = true
@@ -258,7 +264,7 @@ const Checkout = () => {
         orderCode = createdOrder?.orderCode
 
         if (!orderCode) {
-          throw new Error('Không thể tạo đơn hàng để thanh toán PayPal')
+          throw new Error(t('errorPaypalCreateFailed'))
         }
 
         setPendingPaypalOrderCode(orderCode)
@@ -269,12 +275,12 @@ const Checkout = () => {
       const paypalOrderId = response.data.data.paypalOrderId
 
       if (!paypalOrderId) {
-        throw new Error('Không tạo được PayPal Order ID từ hệ thống')
+        throw new Error(t('errorPaypalOrderId'))
       }
 
       return paypalOrderId
     } catch (err: unknown) {
-      const errorMsg = getErrorMessage(err, 'Không thể khởi tạo phiên thanh toán PayPal')
+      const errorMsg = getErrorMessage(err, t('errorPaypalInitFailed'))
 
       setPaypalError(errorMsg)
       toast.error(errorMsg)
@@ -287,11 +293,11 @@ const Checkout = () => {
 
   const capturePaypalSessionOrder = async (paypalOrderId: string): Promise<void> => {
     if (!pendingPaypalOrderCode) {
-      throw new Error('Không tìm thấy đơn hàng PayPal để xác nhận thanh toán')
+      throw new Error(t('errorPaypalNotFound'))
     }
 
     if (paypalCaptureLockRef.current) {
-      throw new Error('Hệ thống đang xác nhận thanh toán PayPal, vui lòng đợi trong giây lát')
+      throw new Error(t('errorPaypalConfirming'))
     }
 
     paypalCaptureLockRef.current = true
@@ -309,10 +315,10 @@ const Checkout = () => {
       dispatch(resetVoucher())
       setPendingPaypalOrderCode(null)
       pendingPaypalPayloadKeyRef.current = null
-      toast.success(`Thanh toán PayPal thành công! Mã giao dịch: ${captureId}`)
+      toast.success(t('paypalSuccess', { captureId }))
       router.push('/my-account')
     } catch (err: unknown) {
-      const errorMsg = getErrorMessage(err, 'Không thể xác nhận thanh toán PayPal')
+      const errorMsg = getErrorMessage(err, t('errorPaypalConfirmFailed'))
 
       setPaypalError(errorMsg)
       toast.error(errorMsg)
@@ -330,7 +336,7 @@ const Checkout = () => {
         return
       }
 
-      toast('Vui lòng bấm nút PayPal để hoàn tất thanh toán')
+      toast(t('paypalClickToComplete'))
 
       return
     }
@@ -345,11 +351,11 @@ const Checkout = () => {
       // Clear cart và voucher sau khi đặt hàng thành công
       dispatch(removeAllItemsFromCart())
       dispatch(resetVoucher())
-      toast.success(`Đặt hàng thành công! Mã đơn: ${result?.orderCode || 'N/A'}`)
+      toast.success(t('orderSuccess', { orderCode: result?.orderCode || 'N/A' }))
       router.push('/my-account')
     } catch (err: unknown) {
       // Error already set in Redux, toast for user feedback
-      const errorMsg = getErrorMessage(err, 'Có lỗi xảy ra khi đặt hàng')
+      const errorMsg = getErrorMessage(err, t('orderError'))
 
       toast.error(errorMsg)
       console.error('Order creation error:', err)
@@ -359,18 +365,18 @@ const Checkout = () => {
   if (cartItems.length === 0) {
     return (
       <>
-        <Breadcrumb title={'Thanh toán'} pages={['Thanh toán']} />
+        <Breadcrumb title={t('title')} pages={[t('title')]} />
         <section className='overflow-hidden py-20 bg-gray-2'>
           <div className='max-w-[1170px] w-full mx-auto px-4 sm:px-8 xl:px-0'>
             <div className='text-center py-16'>
               <p className='text-lg text-dark-5 mb-6'>
-                Giỏ hàng đang trống. Vui lòng thêm sản phẩm trước khi thanh toán.
+                {t('emptyCartMessage')}
               </p>
               <button
                 onClick={() => router.push('/shop-with-sidebar')}
                 className='inline-flex font-medium text-white bg-blue py-3 px-6 rounded-md ease-out duration-200 hover:bg-blue-dark'
               >
-                Tiếp tục mua sắm
+                {t('continueShopping')}
               </button>
             </div>
           </div>
@@ -381,7 +387,7 @@ const Checkout = () => {
 
   return (
     <>
-      <Breadcrumb title={'Thanh toán'} pages={['Thanh toán']} />
+      <Breadcrumb title={t('title')} pages={[t('title')]} />
       <section className='overflow-hidden py-20 bg-gray-2'>
         <div className='max-w-[1170px] w-full mx-auto px-4 sm:px-8 xl:px-0'>
           <form onSubmit={handleSubmit}>
@@ -389,28 +395,28 @@ const Checkout = () => {
               {/* Checkout left - Billing form */}
               <div className='lg:max-w-[670px] w-full'>
                 <div className='mt-9'>
-                  <h2 className='font-medium text-dark text-xl sm:text-2xl mb-5.5'>
-                    Thông tin giao hàng
+                  <h2 className='font-medium text-dark text-2xl mb-7.5'>
+                    {t('shippingInformation')}
                   </h2>
 
                   <div className='bg-white shadow-1 rounded-[10px] p-4 sm:p-8.5'>
                     {addresses.length === 0 ? (
                       <div>
-                        <p className='text-dark-5 mb-4'>
-                          Bạn chưa có địa chỉ giao hàng. Vui lòng thêm địa chỉ trước khi đặt hàng.
+                        <p className='mb-4 text-dark-5'>
+                          {t('noSavedAddresses')}
                         </p>
                         <button
                           type='button'
                           onClick={() => router.push('/my-account')}
                           className='inline-flex font-medium text-white bg-blue py-2.5 px-5 rounded-md ease-out duration-200 hover:bg-blue-dark'
                         >
-                          Đi tới quản lý địa chỉ
+                          {t('goToAddressManagement')}
                         </button>
                       </div>
                     ) : (
                       <>
-                        <label className='block mb-2.5 font-medium text-dark'>
-                          Chọn địa chỉ đã lưu
+                        <label className='block mb-2.5'>
+                          {t('selectSavedAddress')}
                         </label>
                         <select
                           value={selectedAddressId || ''}
@@ -446,16 +452,16 @@ const Checkout = () => {
                 <div className='bg-white shadow-1 rounded-[10px]'>
                   <div className='border-b border-gray-3 py-5 px-4 sm:px-8.5'>
                     <h3 className='font-medium text-xl text-dark'>
-                      Đơn hàng của bạn
+                      {t('yourOrder')}
                     </h3>
                   </div>
 
                   <div className='pt-2.5 pb-8.5 px-4 sm:px-8.5'>
                     {/* Header */}
                     <div className='flex items-center justify-between py-5 border-b border-gray-3'>
-                      <h4 className='font-medium text-dark'>Sản phẩm</h4>
+                      <h4 className='font-medium text-dark'>{t('product')}</h4>
                       <h4 className='font-medium text-dark text-right'>
-                        Thành tiền
+                        {t('amount')}
                       </h4>
                     </div>
 
@@ -482,8 +488,8 @@ const Checkout = () => {
                     {/* Giảm giá voucher */}
                     {discount > 0 && (
                       <div className='flex items-center justify-between py-5 border-b border-gray-3'>
-                        <p className='text-green'>
-                          Giảm giá
+                        <p className='text-dark flex items-center'>
+                          {t('discount')}
                           {appliedVoucher?.voucher.code && (
                             <span className='ml-1 text-xs bg-green-light-6 text-green px-1.5 py-0.5 rounded font-mono'>
                               {appliedVoucher.voucher.code}
@@ -498,15 +504,15 @@ const Checkout = () => {
 
                     {/* Shipping fee */}
                     <div className='flex items-center justify-between py-5 border-b border-gray-3'>
-                      <p className='text-dark'>Phí vận chuyển</p>
+                      <p className='text-dark'>{t('shippingFee')}</p>
                       <p className='text-dark text-right'>
-                        {quoteLoading ? 'Đang tính...' : formatCurrency(shippingFee)}
+                        {quoteLoading ? t('calculating') : formatCurrency(shippingFee)}
                       </p>
                     </div>
 
                     {/* Total */}
                     <div className='flex items-center justify-between pt-5'>
-                      <p className='font-medium text-lg text-dark'>Tổng cộng</p>
+                      <p className='font-medium text-lg text-dark'>{t('total')}</p>
                       <p className='font-medium text-lg text-dark text-right'>
                         {formatCurrency(total)}
                       </p>
@@ -527,25 +533,25 @@ const Checkout = () => {
                 {isPaypalMethod && (
                   <div className='bg-white shadow-1 rounded-[10px] mt-7.5'>
                     <div className='border-b border-gray-3 py-5 px-4 sm:px-8.5'>
-                      <h3 className='font-medium text-xl text-dark'>Thanh toán PayPal</h3>
+                      <h3 className='font-medium text-xl text-dark'>{t('paypalPayment')}</h3>
                     </div>
 
                     <div className='p-4 sm:p-8.5'>
                       {!paypalEnabled && (
-                        <p className='text-red text-sm'>
-                          Chưa cấu hình NEXT_PUBLIC_PAYPAL_CLIENT_ID nên không thể thanh toán PayPal.
+                        <p className='text-red'>
+                          {t('paypalNotConfigured')}
                         </p>
                       )}
 
                       {paypalEnabled && (
                         <>
-                          <p className='text-dark text-sm mb-4'>
-                            Bấm nút PayPal bên dưới để thanh toán. Hệ thống sẽ tự tạo đơn hàng khi bạn bắt đầu giao dịch.
+                          <p className='text-dark-5 mb-4'>
+                            {t('paypalInstruction')}
                           </p>
 
                           {pendingPaypalOrderCode && (
                             <p className='text-dark-5 text-sm mb-3'>
-                              Đơn đang chờ thanh toán: <span className='font-semibold'>#{pendingPaypalOrderCode}</span>
+                              {t('pendingOrder')} <span className='font-semibold'>#{pendingPaypalOrderCode}</span>
                             </p>
                           )}
 
@@ -560,19 +566,19 @@ const Checkout = () => {
                               createOrder={async () => await createPaypalSessionOrder()}
                               onApprove={async (data) => {
                                 if (!data.orderID) {
-                                  throw new Error('Không nhận được PayPal Order ID từ PayPal')
+                                  throw new Error(t('errorPaypalOrderId'))
                                 }
 
                                 await capturePaypalSessionOrder(data.orderID)
                               }}
                               onCancel={() => {
-                                toast.error('Bạn đã hủy thanh toán PayPal')
+                                toast.error(t('paypalCanceled'))
                               }}
                               onError={(err) => {
                                 const errorMsg =
                                   err instanceof Error
                                     ? err.message
-                                    : 'Đã xảy ra lỗi khi thanh toán PayPal'
+                                    : t('paypalError')
 
                                 setPaypalError(errorMsg)
                                 toast.error(errorMsg)
@@ -636,10 +642,10 @@ const Checkout = () => {
                             d='M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z'
                           />
                         </svg>
-                        Đang xử lý...
+                        {t('processing')}
                       </span>
                     ) : (
-                      'Đặt hàng'
+                      t('placeOrder')
                     )}
                   </button>
                 )}
