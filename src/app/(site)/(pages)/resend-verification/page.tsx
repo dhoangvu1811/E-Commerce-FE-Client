@@ -5,8 +5,8 @@ import type { Metadata } from 'next'
 import ResendVerification from '@/components/Auth/ResendVerification'
 
 export const metadata: Metadata = {
-  title: 'Resend Verification | NextCommerce Nextjs E-commerce template',
-  description: 'This is Resend Verification Page for NextCommerce Template'
+  title: 'Gửi lại xác thực | NextCommerce Nextjs E-commerce template',
+  description: 'Trang gửi lại xác thực cho NextCommerce Template'
 }
 
 const ResendVerificationPage = () => {

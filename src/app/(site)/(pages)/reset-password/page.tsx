@@ -5,8 +5,8 @@ import type { Metadata } from 'next'
 import ResetPassword from '@/components/Auth/ResetPassword'
 
 export const metadata: Metadata = {
-  title: 'Reset Password | NextCommerce Nextjs E-commerce template',
-  description: 'This is Reset Password Page for NextCommerce Template'
+  title: "Đặt lại mật khẩu | NextCommerce Nextjs E-commerce template",
+  description: "Trang đặt lại mật khẩu cho NextCommerce Template"
 }
 
 const ResetPasswordPage = () => {

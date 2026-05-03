@@ -5,8 +5,8 @@ import type { Metadata } from 'next'
 import ForgotPassword from '@/components/Auth/ForgotPassword'
 
 export const metadata: Metadata = {
-  title: 'Forgot Password | NextCommerce Nextjs E-commerce template',
-  description: 'This is Forgot Password Page for NextCommerce Template'
+  title: "Quên mật khẩu | NextCommerce Nextjs E-commerce template",
+  description: "Trang quên mật khẩu cho NextCommerce Template"
 }
 
 const ForgotPasswordPage = () => {

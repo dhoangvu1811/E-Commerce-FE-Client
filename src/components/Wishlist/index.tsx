@@ -38,7 +38,7 @@ export const Wishlist = () => {
   if (!initialized || loading)
     return (
       <>
-        <Breadcrumb title={'Wishlist'} pages={['Wishlist']} />
+        <Breadcrumb title={'Yêu thích'} pages={['Yêu thích']} />
         <section className='overflow-hidden py-20 bg-gray-2'>
           <div className='max-w-[1170px] w-full mx-auto px-4 sm:px-8 xl:px-0'>
             <PreLoader fullScreen={false} className='rounded-[10px] bg-white shadow-1' />
@@ -52,7 +52,7 @@ export const Wishlist = () => {
   if (error) {
     return (
       <>
-        <Breadcrumb title={'Wishlist'} pages={['Wishlist']} />
+        <Breadcrumb title={'Yêu thích'} pages={['Yêu thích']} />
         <section className='overflow-hidden py-20 bg-gray-2'>
           <div className='max-w-[1170px] w-full mx-auto px-4 sm:px-8 xl:px-0'>
             <div className='bg-white rounded-[10px] shadow-1 py-20 flex flex-col items-center justify-center gap-4'>
@@ -72,7 +72,7 @@ export const Wishlist = () => {
 
   return (
     <>
-      <Breadcrumb title={'Wishlist'} pages={['Wishlist']} />
+      <Breadcrumb title={'Yêu thích'} pages={['Yêu thích']} />
       <section className='overflow-hidden py-20 bg-gray-2'>
         <div className='max-w-[1170px] w-full mx-auto px-4 sm:px-8 xl:px-0'>
           <div className='flex flex-wrap items-center justify-between gap-5 mb-7.5'>

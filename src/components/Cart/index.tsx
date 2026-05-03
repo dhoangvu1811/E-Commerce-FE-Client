@@ -47,7 +47,7 @@ const Cart = () => {
     <>
       {/* <!-- ===== Breadcrumb Section Start ===== --> */}
       <section>
-        <Breadcrumb title={'Cart'} pages={['Cart']} />
+        <Breadcrumb title={'Giỏ hàng'} pages={['Giỏ hàng']} />
       </section>
       {/* <!-- ===== Breadcrumb Section End ===== --> */}
       {cartItems.length > 0 ? (

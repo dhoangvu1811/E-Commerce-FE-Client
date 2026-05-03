@@ -5,23 +5,23 @@ import Image from "next/image";
 const featureData = [
   {
     img: "/images/icons/icon-01.svg",
-    title: "Free Shipping",
-    description: "For all orders $200",
+    title: "Giao hàng miễn phí",
+    description: "Đơn hàng từ $200",
   },
   {
     img: "/images/icons/icon-02.svg",
-    title: "1 & 1 Returns",
-    description: "Cancellation after 1 day",
+    title: "Đổi trả 1-1",
+    description: "Hủy đơn trong 1 ngày",
   },
   {
     img: "/images/icons/icon-03.svg",
-    title: "100% Secure Payments",
-    description: "Gurantee secure payments",
+    title: "Thanh toán an toàn",
+    description: "Bảo mật tuyệt đối",
   },
   {
     img: "/images/icons/icon-04.svg",
-    title: "24/7 Dedicated Support",
-    description: "Anywhere & anytime",
+    title: "Hỗ trợ 24/7",
+    description: "Phục vụ tận tâm",
   },
 ];
 
@@ -34,8 +34,8 @@ const HeroFeature = () => {
             <Image src={item.img} alt="icons" width={40} height={41} />
 
             <div>
-              <h3 className="font-medium text-lg text-dark">{item.title}</h3>
-              <p className="text-sm">{item.description}</p>
+              <h3 className="font-medium text-lg text-dark whitespace-nowrap">{item.title}</h3>
+              <p className="text-sm whitespace-nowrap">{item.description}</p>
             </div>
           </div>
         ))}

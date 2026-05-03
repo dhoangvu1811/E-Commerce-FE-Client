@@ -5,8 +5,8 @@ import type { Metadata } from "next";
 import Signup from "@/components/Auth/Signup";
 
 export const metadata: Metadata = {
-  title: "Signup Page | NextCommerce Nextjs E-commerce template",
-  description: "This is Signup Page for NextCommerce Template",
+  title: "Đăng ký | NextCommerce Nextjs E-commerce template",
+  description: "Trang đăng ký cho NextCommerce Template",
 
   // other metadata
 };

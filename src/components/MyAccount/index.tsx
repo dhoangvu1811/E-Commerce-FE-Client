@@ -45,7 +45,7 @@ const MyAccount = () => {
     if (!user?.createdAt) return 'Recently joined'
     const date = new Date(user.createdAt)
 
-    return `Member Since ${date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}`
+    return `Thành viên từ ${date.toLocaleDateString('vi-VN', { month: 'short', year: 'numeric' })}`
   }
 
   const handleLogoutClick = () => {
@@ -64,7 +64,7 @@ const MyAccount = () => {
 
   return (
     <>
-      <Breadcrumb title={'My Account'} pages={['my account']} />
+      <Breadcrumb title={'Tài khoản của tôi'} pages={['Tài khoản của tôi']} />
 
       <section className='overflow-hidden py-20 bg-gray-2'>
         <div className='max-w-[1170px] w-full mx-auto px-4 sm:px-8 xl:px-0'>
@@ -85,7 +85,7 @@ const MyAccount = () => {
                   </div>
 
                   <div>
-                    <p className='font-medium text-dark mb-0.5'>{user?.name || 'Guest User'}</p>
+                    <p className='font-medium text-dark mb-0.5'>{user?.name || 'Khách'}</p>
                     <p className='text-custom-xs'>{getMemberSince()}</p>
                   </div>
                 </div>
@@ -131,7 +131,7 @@ const MyAccount = () => {
                           fill=''
                         />
                       </svg>
-                      Dashboard
+                      Tổng quan
                     </button>
                     <button
                       onClick={() => setActiveTab('orders')}
@@ -166,7 +166,7 @@ const MyAccount = () => {
                           fill=''
                         />
                       </svg>
-                      Orders
+                      Đơn hàng
                     </button>
 
                     <button
@@ -192,7 +192,7 @@ const MyAccount = () => {
                           fill=''
                         />
                       </svg>
-                      Downloads
+                      Tải xuống
                     </button>
 
                     <button
@@ -220,7 +220,7 @@ const MyAccount = () => {
                           fill=''
                         />
                       </svg>
-                      Addresses
+                      Địa chỉ
                     </button>
 
                     <button
@@ -250,7 +250,7 @@ const MyAccount = () => {
                           fill=''
                         />
                       </svg>
-                      Account Details
+                      Chi tiết tài khoản
                     </button>
 
                     <button
@@ -278,7 +278,7 @@ const MyAccount = () => {
                           fill=''
                         />
                       </svg>
-                      Notifications
+                      Thông báo
                     </button>
 
                     <button
@@ -320,7 +320,7 @@ const MyAccount = () => {
                           fill=''
                         />
                       </svg>
-                      Active Sessions
+                      Phiên hoạt động
                     </button>
 
                     <button
@@ -344,7 +344,7 @@ const MyAccount = () => {
                           fill=''
                         />
                       </svg>
-                      Logout
+                      Đăng xuất
                     </button>
                   </div>
                 </div>
@@ -362,16 +362,15 @@ const MyAccount = () => {
               }`}
             >
               <p className='text-dark'>
-                Hello {user?.name || 'Guest'} (not {user?.name || 'you'}?{' '}
+                Xin chào {user?.name || 'Khách'} (không phải {user?.name || 'bạn'}?{' '}
                 <button onClick={handleLogoutClick} className='text-red ease-out duration-200 hover:underline'>
-                  Log Out
+                  Đăng xuất
                 </button>
                 )
               </p>
 
               <p className='text-custom-sm mt-4'>
-                From your account dashboard you can view your recent orders, manage your shipping and billing addresses,
-                and edit your password and account details.
+                Từ bảng điều khiển tài khoản của bạn, bạn có thể xem các đơn hàng gần đây, quản lý địa chỉ giao hàng và thanh toán, cũng như chỉnh sửa mật khẩu và chi tiết tài khoản của bạn.
               </p>
             </div>
             {/* <!-- dashboard tab content end -->
@@ -392,7 +391,7 @@ const MyAccount = () => {
                 activeTab === 'downloads' ? 'block' : 'hidden'
               }`}
             >
-              <p>You don&apos;t have any download</p>
+              <p>Bạn chưa có tệp tải xuống nào</p>
             </div>
             {/* <!-- downloads tab content end -->
 

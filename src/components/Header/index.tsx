@@ -97,7 +97,7 @@ const Header = () => {
   }
 
   const options = [
-    { label: 'All Categories', value: '' },
+    { label: 'Tất cả danh mục', value: '' },
     ...categories.map((cat) => ({ label: cat.name, value: String(cat.id) }))
   ]
 
@@ -150,7 +150,7 @@ const Header = () => {
           }`}
         >
           {/* <!-- header top left --> */}
-          <div className='xl:w-auto flex-col sm:flex-row w-full flex sm:justify-between sm:items-center gap-5 sm:gap-10'>
+          <div className='xl:w-auto flex-col sm:flex-row w-full flex sm:justify-between sm:items-center gap-5 sm:gap-10 xl:gap-6'>
             <Link className='flex-shrink-0' href='/'>
               <Image
                 src='/images/logo/logo.svg'
@@ -169,7 +169,7 @@ const Header = () => {
                     onChange={handleCategoryChange}
                   />
 
-                  <div className='relative max-w-[333px] sm:min-w-[333px] w-full'>
+                  <div className='relative max-w-[333px] sm:min-w-[333px] xl:min-w-[250px] w-full'>
                     {/* <!-- divider --> */}
                     <span className='absolute left-0 top-1/2 -translate-y-1/2 inline-block w-px h-5.5 bg-gray-4'></span>
                     <input
@@ -178,7 +178,7 @@ const Header = () => {
                       type='search'
                       name='search'
                       id='search'
-                      placeholder='I am shopping for...'
+                      placeholder='Tìm kiếm sản phẩm...'
                       autoComplete='off'
                       className='custom-search w-full rounded-r-[5px] bg-gray-1 !border-l-0 border border-gray-3 py-2.5 pl-4 pr-10 outline-none ease-in duration-200'
                     />
@@ -209,7 +209,7 @@ const Header = () => {
           </div>
 
           {/* <!-- header top right --> */}
-          <div className='flex w-full lg:w-auto items-center gap-7.5'>
+          <div className='flex w-full lg:w-auto items-center gap-7.5 xl:gap-4'>
             <div className='hidden xl:flex items-center gap-3.5'>
               <svg
                 width='24'
@@ -237,10 +237,10 @@ const Header = () => {
               </svg>
 
               <div>
-                <span className='block text-2xs text-dark-4 uppercase'>
-                  24/7 SUPPORT
+                <span className='block text-2xs text-dark-4 uppercase whitespace-nowrap'>
+                  Hỗ trợ 24/7
                 </span>
-                <p className='font-medium text-custom-sm text-dark'>
+                <p className='font-medium text-custom-sm text-dark whitespace-nowrap'>
                   (+965) 7492-3477
                 </p>
               </div>
@@ -249,19 +249,19 @@ const Header = () => {
             {/* <!-- divider --> */}
             <span className='hidden xl:block w-px h-7.5 bg-gray-4'></span>
 
-            <div className='flex w-full lg:w-auto justify-between items-center gap-5'>
-              <div className='flex items-center gap-5'>
+            <div className='flex w-full lg:w-auto justify-between items-center gap-5 xl:gap-3'>
+              <div className='flex items-center gap-5 xl:gap-3'>
                 {isAuthenticated ? (
                   <div className='flex items-center gap-4'>
                     <Link
                       href='/my-account'
                       className='flex items-center gap-2.5'
                     >
-                      <span className='hidden xl:block'>
-                        <span className='block text-2xs text-dark-4 uppercase'>
-                          Welcome
+                      <span className='hidden xl:block text-right'>
+                        <span className='block text-2xs text-dark-4 uppercase whitespace-nowrap'>
+                          Xin chào
                         </span>
-                        <p className='font-medium text-custom-sm text-dark'>
+                        <p className='font-medium text-custom-sm text-dark whitespace-nowrap'>
                           {user?.name?.split(' ')[0] || 'User'}
                         </p>
                       </span>
@@ -334,11 +334,11 @@ const Header = () => {
                     </svg>
 
                     <div>
-                      <span className='block text-2xs text-dark-4 uppercase'>
-                        account
+                      <span className='block text-2xs text-dark-4 uppercase whitespace-nowrap'>
+                        Tài khoản
                       </span>
-                      <p className='font-medium text-custom-sm text-dark'>
-                        Sign In
+                      <p className='font-medium text-custom-sm text-dark whitespace-nowrap'>
+                        Đăng nhập
                       </p>
                     </div>
                   </Link>
@@ -448,10 +448,10 @@ const Header = () => {
                   </span>
 
                   <div>
-                    <span className='block text-2xs text-dark-4 uppercase'>
-                      cart
+                    <span className='block text-2xs text-dark-4 uppercase whitespace-nowrap'>
+                      Giỏ hàng
                     </span>
-                    <p className='font-medium text-custom-sm text-dark'>
+                    <p className='font-medium text-custom-sm text-dark whitespace-nowrap'>
                       {formatCurrency(totalPrice)}
                     </p>
                   </div>
@@ -572,7 +572,7 @@ const Header = () => {
                         fill=''
                       />
                     </svg>
-                    Recently Viewed
+                    Đã xem gần đây
                   </Link>
                 </li>
 
@@ -594,7 +594,7 @@ const Header = () => {
                         fill=''
                       />
                     </svg>
-                    Wishlist
+                    Yêu thích
                   </Link>
                 </li>
               </ul>

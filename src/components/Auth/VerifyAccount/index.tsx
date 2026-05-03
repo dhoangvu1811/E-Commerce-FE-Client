@@ -26,7 +26,7 @@ const VerifyAccount = () => {
 
     if (!email || !token) {
       setStatus('error')
-      setMessage('Invalid verification link. Email and token are required.')
+      setMessage('Link xác thực không hợp lệ. Yêu cầu email và token.')
       
 return
     }
@@ -37,9 +37,9 @@ return
     const verify = async () => {
       try {
         await dispatch(verifyAccount({ email, token })).unwrap()
-        toast.success('Account verified successfully!')
+        toast.success('Xác thực tài khoản thành công!')
         setStatus('success')
-        setMessage('Your account has been verified successfully!')
+        setMessage('Tài khoản của bạn đã được xác thực thành công!')
         
         // Redirect to signin after 3 seconds
         setTimeout(() => {
@@ -48,7 +48,7 @@ return
       } catch (error: any) {
         // Error toast handled by axios interceptor
         setStatus('error')
-        setMessage(error || 'Verification failed. The link may be expired or invalid.')
+        setMessage(error || 'Xác thực thất bại. Link có thể đã hết hạn hoặc không hợp lệ.')
       }
     }
 
@@ -57,7 +57,7 @@ return
 
   return (
     <>
-      <Breadcrumb title="Verify Account" pages={['verify account']} />
+      <Breadcrumb title="Xác thực tài khoản" pages={['Xác thực tài khoản']} />
       <section className="overflow-hidden py-20 bg-gray-2">
         <div className="max-w-[1170px] w-full mx-auto px-4 sm:px-8 xl:px-0">
           <div className="bg-white rounded-xl shadow-1 px-4 py-10 sm:py-15 lg:py-20 xl:py-25">
@@ -66,10 +66,10 @@ return
                 <>
                   <div className="inline-block animate-spin rounded-full h-16 w-16 border-b-2 border-blue mb-5"></div>
                   <h2 className="font-bold text-dark text-2xl lg:text-3xl mb-3">
-                    Verifying Your Account...
+                    Đang xác thực tài khoản của bạn...
                   </h2>
                   <p className="max-w-[491px] w-full mx-auto">
-                    Please wait while we verify your email address.
+                    Vui lòng đợi trong khi chúng tôi xác thực địa chỉ email của bạn.
                   </p>
                 </>
               )}
@@ -94,19 +94,19 @@ return
                     />
                   </svg>
                   <h2 className="font-bold text-green-600 text-2xl lg:text-3xl mb-3">
-                    Verification Successful!
+                    Xác thực thành công!
                   </h2>
                   <p className="max-w-[491px] w-full mx-auto mb-7.5">
                     {message}
                   </p>
                   <p className="text-dark-4">
-                    Redirecting to login page in 3 seconds...
+                    Đang chuyển hướng đến trang đăng nhập trong 3 giây...
                   </p>
                   <Link
                     href="/signin"
                     className="inline-flex items-center gap-2 font-medium text-white bg-blue py-3 px-6 rounded-md ease-out duration-200 hover:bg-blue-dark mt-5"
                   >
-                    Go to Login
+                    Đến trang đăng nhập
                   </Link>
                 </>
               )}
@@ -130,7 +130,7 @@ return
                     />
                   </svg>
                   <h2 className="font-bold text-red text-2xl lg:text-3xl mb-3">
-                    Verification Failed
+                    Xác thực thất bại
                   </h2>
                   <p className="max-w-[491px] w-full mx-auto mb-7.5">
                     {message}
@@ -140,13 +140,13 @@ return
                       href="/signin"
                       className="inline-flex items-center justify-center gap-2 font-medium text-white bg-blue py-3 px-6 rounded-md ease-out duration-200 hover:bg-blue-dark"
                     >
-                      Back to Login
+                      Quay lại đăng nhập
                     </Link>
                     <Link
                       href="/resend-verification"
                       className="inline-flex items-center justify-center gap-2 font-medium text-dark bg-gray-2 py-3 px-6 rounded-md ease-out duration-200 hover:bg-gray-3"
                     >
-                      Resend Verification Email
+                      Gửi lại email xác thực
                     </Link>
                   </div>
                 </>

@@ -66,13 +66,13 @@ const ResetPassword = () => {
 
   return (
     <>
-      <Breadcrumb title='Reset Password' pages={['reset password']} />
+      <Breadcrumb title='Đặt lại mật khẩu' pages={['Đặt lại mật khẩu']} />
       <section className='overflow-hidden py-20 bg-gray-2'>
         <div className='max-w-[1170px] w-full mx-auto px-4 sm:px-8 xl:px-0'>
           <div className='max-w-[570px] w-full mx-auto rounded-xl bg-white shadow-1 p-4 sm:p-7.5 xl:p-11'>
             <div className='text-center mb-11'>
               <h2 className='font-semibold text-xl sm:text-2xl xl:text-heading-5 text-dark mb-1.5'>
-                Reset Password
+                Đặt lại mật khẩu
               </h2>
               <p>Tạo mật khẩu mới cho tài khoản của bạn</p>
             </div>
@@ -93,7 +93,7 @@ const ResetPassword = () => {
               <form onSubmit={handleSubmit(onSubmit)}>
                 <div className='mb-5'>
                   <label htmlFor='newPassword' className='block mb-2.5'>
-                    New Password
+                    Mật khẩu mới
                   </label>
                   <div className='relative'>
                     <input
@@ -114,7 +114,7 @@ const ResetPassword = () => {
                       onClick={() => setShowPassword(!showPassword)}
                       className='absolute right-4 top-1/2 -translate-y-1/2 text-gray-5 hover:text-dark'
                     >
-                      {showPassword ? 'Hide' : 'Show'}
+                      {showPassword ? 'Ẩn' : 'Hiện'}
                     </button>
                   </div>
                   {errors.newPassword && (
@@ -126,7 +126,7 @@ const ResetPassword = () => {
 
                 <div className='mb-5'>
                   <label htmlFor='confirmPassword' className='block mb-2.5'>
-                    Confirm New Password
+                    Xác nhận mật khẩu mới
                   </label>
                   <div className='relative'>
                     <input
@@ -145,7 +145,7 @@ const ResetPassword = () => {
                       onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                       className='absolute right-4 top-1/2 -translate-y-1/2 text-gray-5 hover:text-dark'
                     >
-                      {showConfirmPassword ? 'Hide' : 'Show'}
+                      {showConfirmPassword ? 'Ẩn' : 'Hiện'}
                     </button>
                   </div>
                   {errors.confirmPassword && (
@@ -160,16 +160,16 @@ const ResetPassword = () => {
                   disabled={loading}
                   className='w-full flex justify-center font-medium text-white bg-dark py-3 px-6 rounded-lg ease-out duration-200 hover:bg-blue disabled:bg-gray-4 disabled:cursor-not-allowed'
                 >
-                  {loading ? 'Updating...' : 'Update Password'}
+                  {loading ? 'Đang cập nhật...' : 'Cập nhật mật khẩu'}
                 </button>
 
                 <p className='text-center mt-6'>
-                  Back to
+                  Quay lại
                   <Link
                     href='/signin'
                     className='text-dark ease-out duration-200 hover:text-blue pl-2'
                   >
-                    Sign In
+                    Đăng nhập
                   </Link>
                 </p>
               </form>

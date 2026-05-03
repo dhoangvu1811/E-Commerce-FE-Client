@@ -186,7 +186,7 @@ const ShopWithSidebar = () => {
 
   return (
     <>
-      <Breadcrumb title={'Explore All Products'} pages={['shop', '/', 'shop with sidebar']} />
+      <Breadcrumb title={'Khám phá tất cả sản phẩm'} pages={['cửa hàng', '/', 'cửa hàng (có sidebar)']} />
 
       {!productSidebar && (
         <button

@@ -33,7 +33,7 @@ const SingleItem = ({ item, removeItemFromCart }) => {
             <a href='#'> {item.title || item.name} </a>
           </h3>
           <p className='text-custom-sm'>
-            Price: {formatCurrency(item.discountedPrice)}
+            Giá: {formatCurrency(item.discountedPrice)}
           </p>
         </div>
       </div>

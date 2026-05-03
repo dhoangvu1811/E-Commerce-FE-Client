@@ -152,15 +152,15 @@ const ShopDetails = ({ slug }: { slug?: string }) => {
   const tabs = [
     {
       id: 'tabOne',
-      title: 'Description'
+      title: 'Mô tả sản phẩm'
     },
     {
       id: 'tabTwo',
-      title: 'Additional Information'
+      title: 'Thông tin bổ sung'
     },
     {
       id: 'tabThree',
-      title: 'Reviews'
+      title: 'Đánh giá'
     }
   ]
 
@@ -171,7 +171,7 @@ const ShopDetails = ({ slug }: { slug?: string }) => {
   if (loading)
     return (
       <>
-        <Breadcrumb title={'Shop Details'} pages={['shop details']} />
+        <Breadcrumb title={'Chi tiết sản phẩm'} pages={['Chi tiết sản phẩm']} />
         <section className='overflow-hidden py-20'>
           <div className='max-w-[1170px] w-full mx-auto px-4 sm:px-8 xl:px-0'>
             <PreLoader fullScreen={false} className='rounded-xl border border-gray-3 bg-white' />
@@ -184,14 +184,14 @@ const ShopDetails = ({ slug }: { slug?: string }) => {
   if (error)
     return <div className='text-center py-20 text-red-500'>{error}</div>
   if (!product)
-    return <div className='text-center py-20'>Product not found</div>
+    return <div className='text-center py-20'>Không tìm thấy sản phẩm</div>
 
   return (
     <>
-      <Breadcrumb title={'Shop Details'} pages={['shop details']} />
+      <Breadcrumb title={'Chi tiết sản phẩm'} pages={['Chi tiết sản phẩm']} />
 
       {!product ? (
-        'Please select a product'
+        'Vui lòng chọn sản phẩm'
       ) : (
         <>
           <section className='overflow-hidden relative pb-20 pt-5 lg:pt-20 xl:pt-28'>
@@ -306,15 +306,15 @@ const ShopDetails = ({ slug }: { slug?: string }) => {
                       <span className='text-green'>
                         {' '}
                         {product.status === 'active'
-                          ? 'In Stock'
-                          : 'Out of Stock'}{' '}
+                          ? 'Còn hàng'
+                          : 'Hết hàng'}{' '}
                       </span>
                     </div>
                   </div>
 
                   <h3 className='font-medium text-custom-1 mb-4.5'>
                     <span className='text-sm sm:text-base text-dark'>
-                      Price: {formatCurrency(discountedPrice)}
+                      Giá: {formatCurrency(discountedPrice)}
                     </span>
                     {discount > 0 && (
                       <span className='line-through text-gray-500 ml-2'>
@@ -324,9 +324,9 @@ const ShopDetails = ({ slug }: { slug?: string }) => {
                   </h3>
 
                   <div
-                    className='mb-6 text-gray-600 space-y-2 product-description'
+                    className='mb-6 text-gray-600 space-y-2 product-description line-clamp-4'
                     dangerouslySetInnerHTML={{
-                      __html: product.description || ''
+                      __html: product.description || 'Chưa có mô tả ngắn'
                     }}
                   />
 
@@ -466,51 +466,25 @@ const ShopDetails = ({ slug }: { slug?: string }) => {
               {/* <!-- tab content one start --> */}
               <div>
                 <div
-                  className={`flex-col sm:flex-row gap-7.5 xl:gap-12.5 mt-12.5 ${
+                  className={`flex-col gap-7.5 xl:gap-12.5 mt-12.5 ${
                     activeTab === 'tabOne' ? 'flex' : 'hidden'
                   }`}
                 >
-                  <div className='max-w-[670px] w-full'>
+                  <div className='w-full'>
                     <h2 className='font-medium text-2xl text-dark mb-7'>
-                      Specifications:
+                      Mô tả chi tiết:
                     </h2>
 
-                    <p className='mb-6'>
-                      Lorem Ipsum is simply dummy text of the printing and
-                      typesetting industry. Lorem Ipsum has been the
-                      industry&apos;s standard dummy text ever since the 1500s,
-                      when an unknown printer took a galley of type and
-                      scrambled it to make a type specimen book.
-                    </p>
-                    <p className='mb-6'>
-                      It has survived not only five centuries, but also the leap
-                      into electronic typesetting, remaining essentially
-                      unchanged. It was popularised in the 1960s.
-                    </p>
-                    <p>
-                      with the release of Letraset sheets containing Lorem Ipsum
-                      passages, and more recently with desktop publishing
-                      software like Aldus PageMaker including versions.
-                    </p>
-                  </div>
-
-                  <div className='max-w-[447px] w-full'>
-                    <h2 className='font-medium text-2xl text-dark mb-7'>
-                      Care & Maintenance:
-                    </h2>
-
-                    <p className='mb-6'>
-                      Lorem Ipsum is simply dummy text of the printing and
-                      typesetting industry. Lorem Ipsum has been the
-                      industry&apos;s standard dummy text ever since the 1500s,
-                      when an unknown printer took a galley of type and
-                      scrambled it to make a type specimen book.
-                    </p>
-                    <p>
-                      It has survived not only five centuries, but also the leap
-                      into electronic typesetting, remaining essentially
-                      unchanged. It was popularised in the 1960s.
-                    </p>
+                    {product.description ? (
+                      <div
+                        className='text-gray-600 product-description-full prose max-w-none'
+                        dangerouslySetInnerHTML={{
+                          __html: product.description
+                        }}
+                      />
+                    ) : (
+                      <p className='text-gray-500 italic'>Sản phẩm này chưa có mô tả chi tiết.</p>
+                    )}
                   </div>
                 </div>
               </div>
@@ -526,21 +500,11 @@ const ShopDetails = ({ slug }: { slug?: string }) => {
                   {/* <!-- info item --> */}
                   <div className='rounded-md even:bg-gray-1 flex py-4 px-4 sm:px-5'>
                     <div className='max-w-[450px] min-w-[140px] w-full'>
-                      <p className='text-sm sm:text-base text-dark'>Brand</p>
-                    </div>
-                    <div className='w-full'>
-                      <p className='text-sm sm:text-base text-dark'>Apple</p>
-                    </div>
-                  </div>
-
-                  {/* <!-- info item --> */}
-                  <div className='rounded-md even:bg-gray-1 flex py-4 px-4 sm:px-5'>
-                    <div className='max-w-[450px] min-w-[140px] w-full'>
-                      <p className='text-sm sm:text-base text-dark'>Model</p>
+                      <p className='text-sm sm:text-base text-dark font-medium'>Danh mục</p>
                     </div>
                     <div className='w-full'>
                       <p className='text-sm sm:text-base text-dark'>
-                        iPhone 14 Plus
+                        {product.category?.name || 'Không xác định'}
                       </p>
                     </div>
                   </div>
@@ -548,13 +512,11 @@ const ShopDetails = ({ slug }: { slug?: string }) => {
                   {/* <!-- info item --> */}
                   <div className='rounded-md even:bg-gray-1 flex py-4 px-4 sm:px-5'>
                     <div className='max-w-[450px] min-w-[140px] w-full'>
-                      <p className='text-sm sm:text-base text-dark'>
-                        Display Size
-                      </p>
+                      <p className='text-sm sm:text-base text-dark font-medium'>Đã bán</p>
                     </div>
                     <div className='w-full'>
                       <p className='text-sm sm:text-base text-dark'>
-                        6.7 inches
+                        {product.selled || 0} sản phẩm
                       </p>
                     </div>
                   </div>
@@ -562,14 +524,11 @@ const ShopDetails = ({ slug }: { slug?: string }) => {
                   {/* <!-- info item --> */}
                   <div className='rounded-md even:bg-gray-1 flex py-4 px-4 sm:px-5'>
                     <div className='max-w-[450px] min-w-[140px] w-full'>
-                      <p className='text-sm sm:text-base text-dark'>
-                        Display Type
-                      </p>
+                      <p className='text-sm sm:text-base text-dark font-medium'>Tồn kho</p>
                     </div>
                     <div className='w-full'>
                       <p className='text-sm sm:text-base text-dark'>
-                        Super Retina XDR OLED, HDR10, Dolby Vision, 800 nits
-                        (HBM), 1200 nits (peak)
+                        {product.stock > 0 ? `${product.stock} sản phẩm` : 'Hết hàng'}
                       </p>
                     </div>
                   </div>
@@ -577,81 +536,11 @@ const ShopDetails = ({ slug }: { slug?: string }) => {
                   {/* <!-- info item --> */}
                   <div className='rounded-md even:bg-gray-1 flex py-4 px-4 sm:px-5'>
                     <div className='max-w-[450px] min-w-[140px] w-full'>
-                      <p className='text-sm sm:text-base text-dark'>
-                        Display Resolution
-                      </p>
+                      <p className='text-sm sm:text-base text-dark font-medium'>Ngày tạo</p>
                     </div>
                     <div className='w-full'>
                       <p className='text-sm sm:text-base text-dark'>
-                        1284 x 2778 pixels, 19.5:9 ratio
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* <!-- info item --> */}
-                  <div className='rounded-md even:bg-gray-1 flex py-4 px-4 sm:px-5'>
-                    <div className='max-w-[450px] min-w-[140px] w-full'>
-                      <p className='text-sm sm:text-base text-dark'>Chipset</p>
-                    </div>
-                    <div className='w-full'>
-                      <p className='text-sm sm:text-base text-dark'>
-                        Apple A15 Bionic (5 nm)
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* <!-- info item --> */}
-                  <div className='rounded-md even:bg-gray-1 flex py-4 px-4 sm:px-5'>
-                    <div className='max-w-[450px] min-w-[140px] w-full'>
-                      <p className='text-sm sm:text-base text-dark'>Memory</p>
-                    </div>
-                    <div className='w-full'>
-                      <p className='text-sm sm:text-base text-dark'>
-                        128GB 6GB RAM | 256GB 6GB RAM | 512GB 6GB RAM
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* <!-- info item --> */}
-                  <div className='rounded-md even:bg-gray-1 flex py-4 px-4 sm:px-5'>
-                    <div className='max-w-[450px] min-w-[140px] w-full'>
-                      <p className='text-sm sm:text-base text-dark'>
-                        Main Camera
-                      </p>
-                    </div>
-                    <div className='w-full'>
-                      <p className='text-sm sm:text-base text-dark'>
-                        12MP + 12MP | 4K@24/25/30/60fps, stereo sound rec.
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* <!-- info item --> */}
-                  <div className='rounded-md even:bg-gray-1 flex py-4 px-4 sm:px-5'>
-                    <div className='max-w-[450px] min-w-[140px] w-full'>
-                      <p className='text-sm sm:text-base text-dark'>
-                        Selfie Camera
-                      </p>
-                    </div>
-                    <div className='w-full'>
-                      <p className='text-sm sm:text-base text-dark'>
-                        12 MP | 4K@24/25/30/60fps, 1080p@25/30/60/120fps,
-                        gyro-EIS
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* <!-- info item --> */}
-                  <div className='rounded-md even:bg-gray-1 flex py-4 px-4 sm:px-5'>
-                    <div className='max-w-[450px] min-w-[140px] w-full'>
-                      <p className='text-sm sm:text-base text-dark'>
-                        Battery Info
-                      </p>
-                    </div>
-                    <div className='w-full'>
-                      <p className='text-sm sm:text-base text-dark'>
-                        Li-Ion 4323 mAh, non-removable | 15W wireless (MagSafe),
-                        7.5W wireless (Qi)
+                        {product.createdAt ? new Date(product.createdAt).toLocaleDateString('vi-VN') : 'Không xác định'}
                       </p>
                     </div>
                   </div>

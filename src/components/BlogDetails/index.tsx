@@ -8,7 +8,7 @@ import Breadcrumb from "../Common/Breadcrumb";
 const BlogDetails = () => {
   return (
     <>
-      <Breadcrumb title={"Blog Details"} pages={["blog details"]} />
+      <Breadcrumb title={"Chi tiết tin tức"} pages={["chi tiết tin tức"]} />
       <section className="overflow-hidden py-20 bg-gray-2">
         <div className="max-w-[750px] w-full mx-auto px-4 sm:px-8 xl:px-0">
           <div className="rounded-[10px] overflow-hidden mb-7.5">
