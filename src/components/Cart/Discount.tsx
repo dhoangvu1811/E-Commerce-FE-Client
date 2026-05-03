@@ -5,9 +5,11 @@ import { useAppDispatch, useAppSelector } from '@/redux/store'
 import { setVoucherCode, verifyVoucher, removeAppliedVoucher } from '@/redux/slices/voucherSlice'
 import { selectTotalPrice } from '@/redux/slices/cartSlice'
 import { formatCurrency } from '@/utils/formatCurrency'
+import { useTranslations } from 'next-intl'
 
 const Discount = () => {
   const dispatch = useAppDispatch()
+  const t = useTranslations('CartPage')
   const totalPrice = useAppSelector(selectTotalPrice)
 
   const { voucherCode, appliedVoucher, verifying, error } = useAppSelector(
@@ -41,8 +43,8 @@ const Discount = () => {
     <div className='lg:max-w-[670px] w-full'>
       {/* Coupon box */}
       <div className='bg-white shadow-1 rounded-[10px]'>
-        <div className='border-b border-gray-3 py-5 px-4 sm:px-5.5'>
-          <h3 className='font-medium text-xl text-dark'>Bạn có mã giảm giá?</h3>
+        <div className='border-b border-gray-3 py-5 px-4 sm:px-8.5'>
+          <h3 className='font-medium text-xl text-dark'>{t('haveVoucher')}</h3>
         </div>
 
         <div className='py-8 px-4 sm:px-8.5'>
@@ -51,7 +53,7 @@ const Discount = () => {
             <div className='max-w-[426px] w-full'>
               <input
                 type='text'
-                placeholder='Nhập mã giảm giá'
+                placeholder={t('enterVoucher')}
                 value={voucherCode}
                 onChange={(e) =>
                   dispatch(setVoucherCode(e.target.value.toUpperCase()))
@@ -70,7 +72,7 @@ const Discount = () => {
                 onClick={handleRemove}
                 className='inline-flex font-medium text-white bg-red py-3 px-8 rounded-md ease-out duration-200 hover:bg-red-dark'
               >
-                Xóa
+                {t('remove')}
               </button>
             ) : (
 
@@ -99,10 +101,10 @@ const Discount = () => {
                         d='M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z'
                       />
                     </svg>
-                    Đang kiểm tra...
+                    {t('verifying')}
                   </>
                 ) : (
-                  'Áp dụng'
+                  t('apply')
                 )}
               </button>
             )}
@@ -141,12 +143,12 @@ const Discount = () => {
                     clipRule='evenodd'
                   />
                 </svg>
-                <span className='text-sm font-medium text-green'>
-                  Áp dụng mã &quot;{appliedVoucher.voucher.code}&quot; thành công
+                <span className='font-medium text-dark'>
+                  {t('voucherApplied', { code: appliedVoucher.voucher.code })}
                 </span>
               </div>
               <p className='text-sm text-dark-5 ml-6'>
-                Giảm:{' '}
+                {t('discount')}{' '}
                 <span className='font-semibold text-green'>
                   - {formatCurrency(appliedVoucher.discount)}
                 </span>

@@ -1,17 +1,21 @@
 import React from "react";
 
 import Image from "next/image";
-import Link from "next/link";
 
-import { BlogItem } from "@/types/blogItem";
+import { useTranslations } from "next-intl";
 
-const BlogItem = ({ blog }: { blog: BlogItem }) => {
+import { Link } from "@/intl/navigation";
+import { BlogItem as BlogItemType } from "@/types/blogItem";
+
+const BlogItem = ({ blog }: { blog: BlogItemType }) => {
+  const t = useTranslations('BlogPage');
+
   return (
     <div className="shadow-1 bg-white rounded-xl px-4 sm:px-5 pt-5 pb-4">
       <Link href="/blogs/blog-details" className="rounded-md overflow-hidden">
         <Image
           src={blog.img}
-          alt="blog"
+          alt={t("blogImageAlt")}
           className="rounded-md w-full"
           width={330}
           height={210}
@@ -34,7 +38,7 @@ const BlogItem = ({ blog }: { blog: BlogItem }) => {
             href="#"
             className="text-custom-sm ease-out duration-200 hover:text-blue"
           >
-            {blog.views} Views
+            {blog.views} {t('views')}
           </a>
         </span>
 
@@ -46,7 +50,7 @@ const BlogItem = ({ blog }: { blog: BlogItem }) => {
           href="/blogs/blog-details"
           className="text-custom-sm inline-flex items-center gap-2 py-2 ease-out duration-200 hover:text-blue"
         >
-          Read More
+          {t('readMore')}
           <svg
             className="fill-current"
             width="18"

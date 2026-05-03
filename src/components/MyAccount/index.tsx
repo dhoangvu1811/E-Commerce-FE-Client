@@ -1,11 +1,17 @@
 'use client'
 import React, { useState, useEffect } from 'react'
+import { useLocale } from 'next-intl'
 
 import Image from 'next/image'
 
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 
 import toast from 'react-hot-toast'
+
+import { useTranslations } from 'next-intl'
+
+import { useRouter } from '@/intl/navigation'
+
 
 import Breadcrumb from '../Common/Breadcrumb'
 import AddressList from './AddressList'
@@ -18,6 +24,7 @@ import { logout, fetchProfile } from '@/redux/slices/authSlice'
 
 import AccountDetails from './AccountDetails' // Separating form logic
 
+
 const MyAccount = () => {
   const [activeTab, setActiveTab] = useState('dashboard')
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false)
@@ -26,6 +33,8 @@ const MyAccount = () => {
   const router = useRouter()
   const searchParams = useSearchParams()
   const { user } = useAppSelector(state => state.authReducer)
+  const t = useTranslations('MyAccountPage')
+  const locale = useLocale()
 
   useEffect(() => {
     dispatch(fetchProfile(undefined))
@@ -42,10 +51,10 @@ const MyAccount = () => {
 
   // Format member since date
   const getMemberSince = () => {
-    if (!user?.createdAt) return 'Recently joined'
+    if (!user?.createdAt) return t('recentlyJoined')
     const date = new Date(user.createdAt)
 
-    return `Member Since ${date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}`
+    return `${t('memberSince')} ${date.toLocaleDateString(locale === 'vi' ? 'vi-VN' : 'en-US', { month: 'short', year: 'numeric' })}`
   }
 
   const handleLogoutClick = () => {
@@ -55,7 +64,7 @@ const MyAccount = () => {
   const handleConfirmLogout = async () => {
     try {
       await dispatch(logout()).unwrap()
-      toast.success('Đăng xuất thành công')
+      toast.success(t('logoutConfirmTitle'))
       router.push('/')
     } catch (_error: unknown) {
       // Error toast handled by axios interceptor
@@ -64,7 +73,7 @@ const MyAccount = () => {
 
   return (
     <>
-      <Breadcrumb title={'My Account'} pages={['my account']} />
+      <Breadcrumb title={t('title')} pages={[t('title')]} />
 
       <section className='overflow-hidden py-20 bg-gray-2'>
         <div className='max-w-[1170px] w-full mx-auto px-4 sm:px-8 xl:px-0'>
@@ -76,7 +85,7 @@ const MyAccount = () => {
                   <div className='w-16 h-16 rounded-full overflow-hidden shrink-0'>
                     <Image
                       src={user?.avatar || '/images/users/user-04.jpg'}
-                      alt={user?.name || 'user'}
+                      alt={user?.name || t('guest')}
                       width={64}
                       height={64}
                       className='w-full h-full object-cover'
@@ -85,7 +94,7 @@ const MyAccount = () => {
                   </div>
 
                   <div>
-                    <p className='font-medium text-dark mb-0.5'>{user?.name || 'Guest User'}</p>
+                    <p className='font-medium text-dark mb-0.5'>{user?.name || t('guest')}</p>
                     <p className='text-custom-xs'>{getMemberSince()}</p>
                   </div>
                 </div>
@@ -131,7 +140,7 @@ const MyAccount = () => {
                           fill=''
                         />
                       </svg>
-                      Dashboard
+                      {t('dashboard')}
                     </button>
                     <button
                       onClick={() => setActiveTab('orders')}
@@ -166,7 +175,7 @@ const MyAccount = () => {
                           fill=''
                         />
                       </svg>
-                      Orders
+                      {t('orders')}
                     </button>
 
                     <button
@@ -192,7 +201,7 @@ const MyAccount = () => {
                           fill=''
                         />
                       </svg>
-                      Downloads
+                      {t('downloads')}
                     </button>
 
                     <button
@@ -220,7 +229,7 @@ const MyAccount = () => {
                           fill=''
                         />
                       </svg>
-                      Addresses
+                      {t('addresses')}
                     </button>
 
                     <button
@@ -250,7 +259,7 @@ const MyAccount = () => {
                           fill=''
                         />
                       </svg>
-                      Account Details
+                      {t('accountDetails')}
                     </button>
 
                     <button
@@ -278,7 +287,7 @@ const MyAccount = () => {
                           fill=''
                         />
                       </svg>
-                      Notifications
+                      {t('notifications')}
                     </button>
 
                     <button
@@ -320,7 +329,7 @@ const MyAccount = () => {
                           fill=''
                         />
                       </svg>
-                      Active Sessions
+                      {t('activeSessions')}
                     </button>
 
                     <button
@@ -344,7 +353,7 @@ const MyAccount = () => {
                           fill=''
                         />
                       </svg>
-                      Logout
+                      {t('logout')}
                     </button>
                   </div>
                 </div>
@@ -362,16 +371,15 @@ const MyAccount = () => {
               }`}
             >
               <p className='text-dark'>
-                Hello {user?.name || 'Guest'} (not {user?.name || 'you'}?{' '}
+                {t('hello')} {user?.name || t('guest')} ({t('notYou')} {user?.name || t('you')}?{' '}
                 <button onClick={handleLogoutClick} className='text-red ease-out duration-200 hover:underline'>
-                  Log Out
+                  {t('logout')}
                 </button>
                 )
               </p>
 
               <p className='text-custom-sm mt-4'>
-                From your account dashboard you can view your recent orders, manage your shipping and billing addresses,
-                and edit your password and account details.
+                {t('dashboardDescription')}
               </p>
             </div>
             {/* <!-- dashboard tab content end -->
@@ -392,7 +400,7 @@ const MyAccount = () => {
                 activeTab === 'downloads' ? 'block' : 'hidden'
               }`}
             >
-              <p>You don&apos;t have any download</p>
+              <p>{t('noDownloads')}</p>
             </div>
             {/* <!-- downloads tab content end -->
 
@@ -431,12 +439,12 @@ const MyAccount = () => {
 
       <ConfirmationModal
         isOpen={showLogoutConfirm}
-        title='Đăng xuất'
-        message='Bạn có chắc chắn muốn đăng xuất không?'
+        title={t('logoutTitle')}
+        message={t('logoutMsg')}
         onConfirm={handleConfirmLogout}
         onCancel={() => setShowLogoutConfirm(false)}
-        confirmText='Đăng xuất'
-        cancelText='Hủy'
+        confirmText={t('logout')}
+        cancelText={t('cancelBtn')}
         isDanger={true}
       />
     </>

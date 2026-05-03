@@ -1,14 +1,17 @@
 import React from "react";
 
 import Image from "next/image";
-import Link from "next/link";
+
+import { useTranslations } from "next-intl";
 
 import Breadcrumb from "../Common/Breadcrumb";
 
 const BlogDetails = () => {
+  const t = useTranslations('BlogDetailsPage');
+
   return (
     <>
-      <Breadcrumb title={"Blog Details"} pages={["blog details"]} />
+      <Breadcrumb title={t('title')} pages={[t('title')]} />
       <section className="overflow-hidden py-20 bg-gray-2">
         <div className="max-w-[750px] w-full mx-auto px-4 sm:px-8 xl:px-0">
           <div className="rounded-[10px] overflow-hidden mb-7.5">
@@ -24,63 +27,49 @@ const BlogDetails = () => {
           <div>
             <span className="flex items-center gap-3 mb-4">
               <a href="#" className="ease-out duration-200 hover:text-blue">
-                Mar 27, 2022
+                {t('date')}
               </a>
 
               {/* <!-- divider --> */}
               <span className="block w-px h-4 bg-gray-4"></span>
 
               <a href="#" className="ease-out duration-200 hover:text-blue">
-                300k Views
+                {t('views')}
               </a>
             </span>
 
             <h2 className="font-medium text-dark text-xl lg:text-2xl xl:text-custom-4xl mb-4">
-              What information is needed for shipping?
+              {t('heading')}
             </h2>
 
             <p className="mb-6">
-              Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer
-              sit amet eros ac ipsum egestas dapibus. Vivamus gravida, ex non
-              placerat tincidunt, lorem felis facilisis tellus, vitae bibendum
-              purus felis eget tellus. In non rutrum ipsum. Morbi ut dui ante.
+              {t('paragraph1')}
             </p>
 
             <p className="mb-6">
-              Nunc faucibus libero sem, quis placerat nisl pellentesque eget.
-              Morbi porta velit ut leo sollicitudin, a faucibus purus faucibus.
-              Maecenas mollis dui nec metus euismod, sed aliquam risus luctus.
+              {t('paragraph2')}
             </p>
 
             <p>
-              Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
-              eiusmod tempor incididunt ut labore et dolore magna aliqua. Quis
-              enim lobortis scelerisque fermentum. Neque sodales ut etiam sit
-              amet. Ligula ullamcorper malesuada proin libero nunc consequat
-              interdum varius. Quam pellentesque nec nam aliquam sem et tortor
-              consequat.
+              {t('paragraph3')}
             </p>
 
             <div className="mt-7.5">
               <h3 className="font-medium text-dark text-lg xl:text-[26px] xl:leading-[34px] mb-6">
-                Digital marketplace for Ui/Ux designers.
+                {t('sectionTitle')}
               </h3>
 
               <ul className="list-disc pl-6">
-                <li>Consectetur adipiscing elit in voluptate velit.</li>
-                <li>Mattis vulputate cupidatat.</li>
-                <li>
-                  Vulputate enim nulla aliquet porttitor odio pellentesque
-                </li>
-                <li>Ligula ullamcorper malesuada proin</li>
+                <li>{t('bullet1')}</li>
+                <li>{t('bullet2')}</li>
+                <li>{t('bullet3')}</li>
+                <li>{t('bullet4')}</li>
               </ul>
             </div>
 
             <div className="rounded-xl bg-white pt-7.5 pb-6 px-4 sm:px-7.5 my-7.5">
               <p className="italic text-dark text-center">
-                ‘‘Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed
-                do eiusmod incididunt utionals labore et dolore magna aliqua
-                quis fermentum,,
+                {t('quote')}
               </p>
 
               <a
@@ -97,43 +86,31 @@ const BlogDetails = () => {
                 </div>
 
                 <div>
-                  <h4 className="text-dark text-custom-sm">Jhon Drineo</h4>
-                  <p className="text-custom-xs">Entroprenor</p>
+                  <h4 className="text-dark text-custom-sm">{t('authorName')}</h4>
+                  <p className="text-custom-xs">{t('authorRole')}</p>
                 </div>
               </a>
             </div>
 
             <p className="mb-6">
-              consectetur adipiscing elit in voluptate velit esse cillum dolore
-              eu fugiat nulla pariatur. Excepteur sint occaecat mattis vulputate
-              cupidatat.
+              {t('paragraph4')}
             </p>
 
             <p className="mb-6">
-              Nunc faucibus libero sem, quis placerat nisl pellentesque eget.
-              Morbi porta velit ut leo sollicitudin, a faucibus purus faucibus.
-              Maecenas mollis dui nec metus euismod, sed aliquam risus luctus.
+              {t('paragraph5')}
             </p>
 
             <p className="mb-6">
-              Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
-              eiusmod tempor incididunt ut labore et dolore magna aliqua. Quis
-              enim lobortis scelerisque fermentum. Neque sodales ut etiam sit
-              amet. Ligula ullamcorper malesuada proin libero nunc consequat
-              interdum varius. Quam pellentesque nec nam aliquam sem et tortor
-              consequat.
+              {t('paragraph6')}
             </p>
 
             <p>
-              Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer
-              sit amet eros ac ipsum egestas dapibus. Vivamus gravida, ex non
-              placerat tincidunt, lorem felis facilisis tellus, vitae bibendum
-              purus felis eget tellus. In non rutrum ipsum. Morbi ut dui ante.
+              {t('paragraph7')}
             </p>
 
             <div className="flex flex-wrap items-center justify-between gap-10 mt-10">
               <div className="flex flex-wrap items-center gap-5">
-                <p>Popular Tags :</p>
+                <p>{t('popularTags')}</p>
 
                 <ul className="flex flex-wrap items-center gap-3.5">
                   <li>
@@ -141,7 +118,7 @@ const BlogDetails = () => {
                       className="inline-flex hover:text-white border border-gray-3 bg-white py-2 px-4 rounded-md ease-out duration-200 hover:bg-blue hover:border-blue"
                       href="#"
                     >
-                      Desktop
+                        {t('tagDesktop')}
                     </a>
                   </li>
 
@@ -150,7 +127,7 @@ const BlogDetails = () => {
                       className="inline-flex hover:text-white border border-gray-3 bg-white py-2 px-4 rounded-md ease-out duration-200 hover:bg-blue hover:border-blue"
                       href="#"
                     >
-                      Macbook
+                        {t('tagMacbook')}
                     </a>
                   </li>
 
@@ -159,7 +136,7 @@ const BlogDetails = () => {
                       className="inline-flex hover:text-white border border-gray-3 bg-white py-2 px-4 rounded-md ease-out duration-200 hover:bg-blue hover:border-blue"
                       href="#"
                     >
-                      PC
+                        {t('tagPc')}
                     </a>
                   </li>
                 </ul>

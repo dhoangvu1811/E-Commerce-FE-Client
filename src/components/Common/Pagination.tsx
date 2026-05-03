@@ -1,4 +1,5 @@
 import React from 'react'
+import { useTranslations } from 'next-intl'
 
 interface PaginationProps {
   currentPage: number
@@ -13,6 +14,8 @@ const Pagination: React.FC<PaginationProps> = ({
   totalPages,
   onPageChange
 }) => {
+  const t = useTranslations('Pagination')
+
   if (totalPages <= 1) {
     return null
   }
@@ -71,7 +74,7 @@ const Pagination: React.FC<PaginationProps> = ({
           <button
             onClick={() => goToPage(safeCurrentPage - 1)}
             disabled={safeCurrentPage === 1}
-            aria-label='Previous page'
+            aria-label={t('prevPage')}
             className='flex items-center justify-center w-8 h-9 ease-out duration-200 rounded-[3px] hover:text-white hover:bg-blue disabled:text-gray-4 disabled:hover:bg-transparent disabled:hover:text-gray-4 disabled:cursor-not-allowed'
           >
             <svg
@@ -124,7 +127,7 @@ const Pagination: React.FC<PaginationProps> = ({
           <button
             onClick={() => goToPage(safeCurrentPage + 1)}
             disabled={safeCurrentPage === totalPages}
-            aria-label='Next page'
+            aria-label={t('nextPage')}
             className='flex items-center justify-center w-8 h-9 ease-out duration-200 rounded-[3px] hover:text-white hover:bg-blue disabled:text-gray-4 disabled:hover:bg-transparent disabled:hover:text-gray-4 disabled:cursor-not-allowed'
           >
             <svg

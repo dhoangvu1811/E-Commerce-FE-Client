@@ -1,8 +1,8 @@
 'use client'
 import React, { useEffect } from 'react'
 
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { useTranslations } from 'next-intl'
+import { Link, useRouter } from '@/intl/navigation'
 
 import Breadcrumb from '../Common/Breadcrumb'
 import { useAppSelector, useAppDispatch } from '@/redux/store'
@@ -16,6 +16,7 @@ import SingleItem from './SingleItem'
 import PreLoader from '../Common/PreLoader'
 
 export const Wishlist = () => {
+  const t = useTranslations('WishlistPage')
   const dispatch = useAppDispatch()
   const router = useRouter()
   const { isAuthenticated, initialized } = useAppSelector((state) => state.authReducer)
@@ -38,7 +39,7 @@ export const Wishlist = () => {
   if (!initialized || loading)
     return (
       <>
-        <Breadcrumb title={'Wishlist'} pages={['Wishlist']} />
+        <Breadcrumb title={t('title')} pages={[t('title')]} />
         <section className='overflow-hidden py-20 bg-gray-2'>
           <div className='max-w-[1170px] w-full mx-auto px-4 sm:px-8 xl:px-0'>
             <PreLoader fullScreen={false} className='rounded-[10px] bg-white shadow-1' />
@@ -52,7 +53,7 @@ export const Wishlist = () => {
   if (error) {
     return (
       <>
-        <Breadcrumb title={'Wishlist'} pages={['Wishlist']} />
+        <Breadcrumb title={t('title')} pages={[t('title')]} />
         <section className='overflow-hidden py-20 bg-gray-2'>
           <div className='max-w-[1170px] w-full mx-auto px-4 sm:px-8 xl:px-0'>
             <div className='bg-white rounded-[10px] shadow-1 py-20 flex flex-col items-center justify-center gap-4'>
@@ -61,7 +62,7 @@ export const Wishlist = () => {
                 onClick={() => dispatch(fetchWishlist())}
                 className='bg-blue text-white px-6 py-2.5 rounded-md hover:bg-blue-dark transition-colors'
               >
-                Thử lại
+                {t('retry')}
               </button>
             </div>
           </div>
@@ -72,15 +73,15 @@ export const Wishlist = () => {
 
   return (
     <>
-      <Breadcrumb title={'Wishlist'} pages={['Wishlist']} />
+      <Breadcrumb title={t('title')} pages={[t('title')]} />
       <section className='overflow-hidden py-20 bg-gray-2'>
         <div className='max-w-[1170px] w-full mx-auto px-4 sm:px-8 xl:px-0'>
           <div className='flex flex-wrap items-center justify-between gap-5 mb-7.5'>
             <h2 className='font-medium text-dark text-2xl'>
-              Danh sách yêu thích ({wishlistItems.length}/50)
+              {t('wishlistCount', { count: wishlistItems.length, total: 50 })}
             </h2>
             <Link href='/shop-with-sidebar' className='text-blue hover:underline text-sm'>
-              Tiếp tục mua sắm
+              {t('continueShopping')}
             </Link>
           </div>
 
@@ -98,12 +99,12 @@ export const Wishlist = () => {
                   fill='#E5E7EB'
                 />
               </svg>
-              <p className='text-gray-500 text-lg'>Danh sách yêu thích của bạn đang trống</p>
+              <p className='text-gray-500 text-lg'>{t('emptyWishlist')}</p>
               <Link
                 href='/shop-with-sidebar'
                 className='bg-blue text-white px-6 py-2.5 rounded-md hover:bg-blue-dark transition-colors'
               >
-                Khám phá sản phẩm
+                {t('exploreProducts')}
               </Link>
             </div>
           ) : (
@@ -114,16 +115,16 @@ export const Wishlist = () => {
                   <div className='flex items-center py-5.5 px-10'>
                     <div className='min-w-[83px]'></div>
                     <div className='min-w-[387px]'>
-                      <p className='text-dark font-medium'>Sản phẩm</p>
+                      <p className='text-dark font-medium'>{t('product')}</p>
                     </div>
                     <div className='min-w-[205px]'>
-                      <p className='text-dark font-medium'>Đơn giá</p>
+                      <p className='text-dark font-medium'>{t('unitPrice')}</p>
                     </div>
                     <div className='min-w-[265px]'>
-                      <p className='text-dark font-medium'>Trạng thái</p>
+                      <p className='text-dark font-medium'>{t('stockStatus')}</p>
                     </div>
                     <div className='min-w-[150px]'>
-                      <p className='text-dark font-medium text-right'>Thao tác</p>
+                      <p className='text-dark font-medium text-right'>{t('action')}</p>
                     </div>
                   </div>
 

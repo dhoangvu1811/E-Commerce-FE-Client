@@ -1,11 +1,11 @@
 'use client'
 import React from 'react'
 
-import Link from 'next/link'
-
 import Image from 'next/image'
 
-import { useRouter } from 'next/navigation'
+import { useTranslations } from 'next-intl'
+
+import { Link, useRouter } from '@/intl/navigation'
 
 import { formatCurrency } from '@/utils/formatCurrency'
 
@@ -25,6 +25,7 @@ const SingleListItem = ({ item }: { item: Product }) => {
   const { openModal } = useModalContext()
   const dispatch = useAppDispatch()
   const router = useRouter()
+  const t = useTranslations('Common')
   const { isAuthenticated } = useAppSelector((state) => state.authReducer)
   const isInWishlist = useAppSelector(selectIsInWishlist(item.id))
   const isWishlistToggling = useAppSelector(selectIsToggling(item.id))
@@ -130,13 +131,13 @@ const SingleListItem = ({ item }: { item: Product }) => {
                   : 'bg-blue hover:bg-blue-dark'
               }`}
             >
-              {item.stock === 0 ? 'Hết hàng' : 'Add to cart'}
+              {item.stock === 0 ? t('outOfStock') : t('addToCart')}
             </button>
 
             <button
               onClick={() => handleItemToWishList()}
               disabled={isWishlistToggling}
-              aria-label={isInWishlist ? 'Xóa khỏi danh sách yêu thích' : 'Thêm vào danh sách yêu thích'}
+              aria-label={isInWishlist ? t('removeFromWishlist') : t('addToWishlist')}
               className={`flex items-center justify-center w-9 h-9 rounded-[5px] shadow-1 ease-out duration-200 bg-white disabled:opacity-50 ${isInWishlist ? 'text-red' : 'text-dark hover:text-red'}`}
             >
               <svg

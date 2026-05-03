@@ -7,6 +7,7 @@ import OrderModal from './OrderModal'
 import type { Order} from '@/types/order.type';
 import { ORDER_STATUS_NAMES, PAYMENT_STATUS_NAMES } from '@/types/order.type'
 import { formatCurrency } from '@/utils/formatCurrency'
+import { useTranslations } from 'next-intl'
 
 interface SingleOrderProps {
   orderItem: Order
@@ -35,6 +36,9 @@ const getStatusColor = (status: string) => {
 const SingleOrder = ({ orderItem, smallView }: SingleOrderProps) => {
   const [showDetails, setShowDetails] = useState(false)
   const [showEdit, setShowEdit] = useState(false)
+  const t = useTranslations('MyAccountPage')
+  const tStatus = useTranslations('OrderStatus')
+  const tPayment = useTranslations('PaymentStatus')
 
   const toggleDetails = () => setShowDetails(!showDetails)
   const toggleEdit = () => setShowEdit(!showEdit)
@@ -47,17 +51,17 @@ const SingleOrder = ({ orderItem, smallView }: SingleOrderProps) => {
   // Create title from items
   const orderTitle =
     orderItem.items && orderItem.items.length > 0
-      ? `${orderItem.items[0].name} ${orderItem.items.length > 1 ? `+ ${orderItem.items.length - 1} sản phẩm khác` : ''}`
-      : 'Đơn hàng'
+      ? `${orderItem.items[0].name} ${orderItem.items.length > 1 ? t('otherProducts', { count: orderItem.items.length - 1 }) : ''}`
+      : t('order')
 
   const formattedDate = orderItem.createdAt
     ? format(new Date(orderItem.createdAt), 'dd/MM/yyyy')
     : 'N/A'
 
-  const statusLabel = ORDER_STATUS_NAMES[orderItem.status] || orderItem.status
+  const statusLabel = tStatus(orderItem.status)
 
   const paymentLabel = orderItem.paymentStatus
-    ? PAYMENT_STATUS_NAMES[orderItem.paymentStatus]
+    ? tPayment(orderItem.paymentStatus)
     : ''
 
   return (
@@ -111,18 +115,18 @@ const SingleOrder = ({ orderItem, smallView }: SingleOrderProps) => {
           <div className='py-4.5 px-7.5'>
             <div>
               <p className='text-custom-sm text-dark'>
-                <span className='font-bold pr-2'>Đơn hàng:</span> #{orderItem.orderCode}
+                <span className='font-bold pr-2'>{t('orderLabel')}</span> #{orderItem.orderCode}
               </p>
             </div>
             <div>
               <p className='text-custom-sm text-dark'>
-                <span className='font-bold pr-2'>Ngày:</span> {formattedDate}
+                <span className='font-bold pr-2'>{t('dateLabel')}</span> {formattedDate}
               </p>
             </div>
 
             <div>
               <p className='text-custom-sm text-dark'>
-                <span className='font-bold pr-2'>Trạng thái:</span>{' '}
+                <span className='font-bold pr-2'>{t('statusLabel')}</span>{' '}
                 <span
                   className={`inline-block text-custom-sm py-0.5 px-2.5 rounded-[30px] ${getStatusColor(orderItem.status)}`}
                 >
@@ -134,21 +138,21 @@ const SingleOrder = ({ orderItem, smallView }: SingleOrderProps) => {
             {paymentLabel && (
               <div>
                 <p className='text-custom-sm text-dark'>
-                  <span className='font-bold pr-2'>Thanh toán:</span> {paymentLabel}
+                  <span className='font-bold pr-2'>{t('paymentLabel')}</span> {paymentLabel}
                 </p>
               </div>
             )}
 
             <div>
               <p className='text-custom-sm text-dark'>
-                <span className='font-bold pr-2'>Tổng:</span>{' '}
+                <span className='font-bold pr-2'>{t('totalLabel')}</span>{' '}
                 {formatCurrency(orderItem.totals.payable)}
               </p>
             </div>
 
             <div>
               <p className='text-custom-sm text-dark flex items-center'>
-                <span className='font-bold pr-2'>Thao tác:</span>{' '}
+                <span className='font-bold pr-2'>{t('actionLabel')}</span>{' '}
                 <OrderActions
                   orderItem={orderItem}
                   toggleDetails={toggleDetails}

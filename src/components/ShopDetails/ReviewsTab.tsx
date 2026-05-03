@@ -14,6 +14,7 @@ import {
   fetchProductReviews,
   fetchReviewSummary
 } from '@/redux/slices/reviewSlice'
+import { useTranslations } from 'next-intl'
 
 interface ReviewsTabProps {
   productId: number
@@ -50,6 +51,7 @@ const ReviewsTab = ({
   onReviewCreated
 }: ReviewsTabProps) => {
   const dispatch = useAppDispatch()
+  const t = useTranslations('ProductDetailsPage')
   const [rating, setRating] = useState(0)
   const [comment, setComment] = useState('')
 
@@ -94,7 +96,7 @@ const ReviewsTab = ({
     }
 
     if (rating < 1 || rating > 5) {
-      toast.error('Vui lòng chọn số sao từ 1 đến 5')
+      toast.error(t('ratingError'))
 
       return
     }
@@ -108,14 +110,14 @@ const ReviewsTab = ({
         })
       ).unwrap()
     } catch (error) {
-      toast.error((error as string) || 'Không thể gửi đánh giá')
+      toast.error((error as string) || t('submitReviewError'))
 
       return
     }
 
     setRating(0)
     setComment('')
-    toast.success('Đánh giá sản phẩm thành công')
+    toast.success(t('submitReviewSuccess'))
     dispatch(fetchProductReviews(productId))
 
     const latestSummary = await dispatch(fetchReviewSummary(productId)).unwrap()
@@ -128,7 +130,7 @@ const ReviewsTab = ({
   return (
     <div className='flex-col sm:flex-row gap-7.5 xl:gap-12.5 mt-12.5 flex'>
       <div className='max-w-[570px] w-full'>
-        <h2 className='font-medium text-2xl text-dark mb-4'>{summary?.totalReviews || 0} đánh giá cho sản phẩm này</h2>
+        <h2 className='font-medium text-2xl text-dark mb-4'>{t('totalReviews', { count: summary?.totalReviews || 0 })}</h2>
 
         <div className='rounded-xl bg-white shadow-1 p-4 sm:p-6 mb-6'>
           <div className='flex items-center justify-between gap-4 flex-wrap'>
@@ -139,7 +141,7 @@ const ReviewsTab = ({
           <div className='mt-4 space-y-2 text-sm text-dark-4'>
             {[5, 4, 3, 2, 1].map(star => (
               <div key={star} className='flex items-center justify-between'>
-                <span>{star} sao</span>
+                <span>{t('stars', { star })}</span>
                 <span>{summary?.ratingBreakdown?.[star as 1 | 2 | 3 | 4 | 5] || 0}</span>
               </div>
             ))}
@@ -147,9 +149,9 @@ const ReviewsTab = ({
         </div>
 
         {loadingReviews ? (
-          <p>Đang tải đánh giá...</p>
+          <p>{t('loadingReviews')}</p>
         ) : reviews.length === 0 ? (
-          <p className='text-dark-4'>Sản phẩm chưa có đánh giá nào.</p>
+          <p className='text-dark-4'>{t('noReviews')}</p>
         ) : (
           <div className='flex flex-col gap-6'>
             {reviews.map(review => (
@@ -167,7 +169,7 @@ const ReviewsTab = ({
                     </div>
 
                     <div>
-                      <h3 className='font-medium text-dark'>{review.user?.name || 'Người dùng'}</h3>
+                      <h3 className='font-medium text-dark'>{review.user?.name || t('user')}</h3>
                       <p className='text-custom-sm text-dark-4'>
                         {new Date(review.createdAt).toLocaleDateString('vi-VN')}
                       </p>
@@ -177,7 +179,7 @@ const ReviewsTab = ({
                   <div className='flex items-center gap-1'>{renderStars(review.rating)}</div>
                 </div>
 
-                <p className='text-dark mt-4'>{review.comment || 'Không có bình luận.'}</p>
+                <p className='text-dark mt-4'>{review.comment || t('noComment')}</p>
               </div>
             ))}
           </div>
@@ -186,20 +188,20 @@ const ReviewsTab = ({
 
       <div className='max-w-[550px] w-full'>
         <form onSubmit={handleSubmit}>
-          <h2 className='font-medium text-2xl text-dark mb-3.5'>Gửi đánh giá</h2>
+          <h2 className='font-medium text-2xl text-dark mb-3.5'>{t('submitReview')}</h2>
 
           {!isAuthenticated ? (
-            <p className='mb-6 text-dark-4'>Bạn cần đăng nhập để đánh giá sản phẩm.</p>
+            <p className='mb-6 text-dark-4'>{t('mustLoginReview')}</p>
           ) : loadingEligibility ? (
-            <p className='mb-6 text-dark-4'>Đang kiểm tra điều kiện đánh giá...</p>
+            <p className='mb-6 text-dark-4'>{t('checkingEligibility')}</p>
           ) : !eligibility?.canReview ? (
-            <p className='mb-6 text-dark-4'>{eligibility?.reason || 'Bạn chưa thể đánh giá sản phẩm này.'}</p>
+            <p className='mb-6 text-dark-4'>{eligibility?.reason || t('cannotReview')}</p>
           ) : (
-            <p className='mb-6 text-dark-4'>Đánh giá của bạn sẽ giúp người mua khác chọn sản phẩm tốt hơn.</p>
+            <p className='mb-6 text-dark-4'>{t('reviewHelp')}</p>
           )}
 
           <div className='flex items-center gap-3 mb-7.5'>
-            <span>Đánh giá sao*</span>
+            <span>{t('ratingLabel')}</span>
 
             <div className='flex items-center gap-1'>
               {[1, 2, 3, 4, 5].map(star => (
@@ -229,14 +231,14 @@ const ReviewsTab = ({
           <div className='rounded-xl bg-white shadow-1 p-4 sm:p-6'>
             <div className='mb-5'>
               <label htmlFor='review-comment' className='block mb-2.5'>
-                Bình luận
+                {t('commentLabel')}
               </label>
 
               <textarea
                 id='review-comment'
                 rows={5}
                 maxLength={500}
-                placeholder='Chia sẻ trải nghiệm của bạn với sản phẩm'
+                placeholder={t('commentPlaceholder')}
                 className='rounded-md border border-gray-3 bg-gray-1 placeholder:text-dark-5 w-full p-5 outline-none duration-200 focus:border-transparent focus:shadow-input focus:ring-2 focus:ring-blue/20'
                 value={comment}
                 onChange={e => setComment(e.target.value)}
@@ -244,7 +246,7 @@ const ReviewsTab = ({
               />
 
               <span className='flex items-center justify-between mt-2.5'>
-                <span className='text-custom-sm text-dark-4'>Tối đa</span>
+                <span className='text-custom-sm text-dark-4'>{t('maximum')}</span>
                 <span className='text-custom-sm text-dark-4'>{comment.length}/500</span>
               </span>
             </div>
@@ -254,7 +256,7 @@ const ReviewsTab = ({
               className='inline-flex font-medium text-white bg-blue py-3 px-7 rounded-md ease-out duration-200 hover:bg-blue-dark disabled:opacity-50 disabled:cursor-not-allowed'
               disabled={!canSubmitReview || creating}
             >
-              {creating ? 'Đang gửi...' : 'Gửi đánh giá'}
+              {creating ? t('submitting') : t('submitReview')}
             </button>
 
             {!isAuthenticated && (
@@ -263,7 +265,7 @@ const ReviewsTab = ({
                 className='inline-flex font-medium text-blue py-3 px-4 ml-2'
                 onClick={onRequireAuth}
               >
-                Đăng nhập
+                {t('login')}
               </button>
             )}
           </div>

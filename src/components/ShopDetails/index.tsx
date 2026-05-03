@@ -3,7 +3,11 @@ import React, { useEffect, useState } from 'react'
 
 import Image from 'next/image'
 
-import { useSearchParams, useRouter, usePathname } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
+
+import { useTranslations } from 'next-intl'
+
+import { useRouter, usePathname } from '@/intl/navigation'
 
 import Breadcrumb from '../Common/Breadcrumb'
 import Newsletter from '../Common/Newsletter'
@@ -34,6 +38,9 @@ const ShopDetails = ({ slug }: { slug?: string }) => {
   const queryId = searchParams.get('id')
   const pathIdMatch = pathname?.match(/\/shop-details\/(.+)/)
   const identifier = slug || queryId || pathIdMatch?.[1] || null
+
+  const t = useTranslations('ProductDetailsPage')
+  const tCommon = useTranslations('Common')
 
   const {
     item: product,
@@ -152,15 +159,15 @@ const ShopDetails = ({ slug }: { slug?: string }) => {
   const tabs = [
     {
       id: 'tabOne',
-      title: 'Description'
+      title: t('tabDescription')
     },
     {
       id: 'tabTwo',
-      title: 'Additional Information'
+      title: t('tabAdditionalInfo')
     },
     {
       id: 'tabThree',
-      title: 'Reviews'
+      title: t('tabReviews')
     }
   ]
 
@@ -171,7 +178,7 @@ const ShopDetails = ({ slug }: { slug?: string }) => {
   if (loading)
     return (
       <>
-        <Breadcrumb title={'Shop Details'} pages={['shop details']} />
+        <Breadcrumb title={t('title')} pages={[t('title')]} />
         <section className='overflow-hidden py-20'>
           <div className='max-w-[1170px] w-full mx-auto px-4 sm:px-8 xl:px-0'>
             <PreLoader fullScreen={false} className='rounded-xl border border-gray-3 bg-white' />
@@ -180,18 +187,18 @@ const ShopDetails = ({ slug }: { slug?: string }) => {
       </>
     )
   if (!identifier && !product)
-    return <div className='text-center py-20'>Không tìm thấy sản phẩm để hiển thị.</div>
+    return <div className='text-center py-20'>{t('productNotFound')}</div>
   if (error)
     return <div className='text-center py-20 text-red-500'>{error}</div>
   if (!product)
-    return <div className='text-center py-20'>Product not found</div>
+    return <div className='text-center py-20'>{t('productNotFound')}</div>
 
   return (
     <>
-      <Breadcrumb title={'Shop Details'} pages={['shop details']} />
+      <Breadcrumb title={t('title')} pages={[t('title')]} />
 
       {!product ? (
-        'Please select a product'
+        t('pleaseSelectProduct')
       ) : (
         <>
           <section className='overflow-hidden relative pb-20 pt-5 lg:pt-20 xl:pt-28'>
@@ -271,7 +278,7 @@ const ShopDetails = ({ slug }: { slug?: string }) => {
 
                     {discount > 0 && (
                       <div className='inline-flex font-medium text-custom-sm text-white bg-blue rounded py-0.5 px-2.5'>
-                        {discount}% OFF
+                        {discount}% {tCommon('off')}
                       </div>
                     )}
                   </div>
@@ -306,15 +313,15 @@ const ShopDetails = ({ slug }: { slug?: string }) => {
                       <span className='text-green'>
                         {' '}
                         {product.status === 'active'
-                          ? 'In Stock'
-                          : 'Out of Stock'}{' '}
+                          ? t('inStock')
+                          : t('outOfStock')}{' '}
                       </span>
                     </div>
                   </div>
 
                   <h3 className='font-medium text-custom-1 mb-4.5'>
                     <span className='text-sm sm:text-base text-dark'>
-                      Price: {formatCurrency(discountedPrice)}
+                      {t('price')} {formatCurrency(discountedPrice)}
                     </span>
                     {discount > 0 && (
                       <span className='line-through text-gray-500 ml-2'>
@@ -324,9 +331,9 @@ const ShopDetails = ({ slug }: { slug?: string }) => {
                   </h3>
 
                   <div
-                    className='mb-6 text-gray-600 space-y-2 product-description'
+                    className='mb-6 text-gray-600 space-y-2 product-description line-clamp-4'
                     dangerouslySetInnerHTML={{
-                      __html: product.description || ''
+                      __html: product.description || t('noShortDesc')
                     }}
                   />
 
@@ -354,7 +361,7 @@ const ShopDetails = ({ slug }: { slug?: string }) => {
                       </button>
                     </div>
                     <span className='text-custom-sm text-dark-4'>
-                      {product.stock > 0 ? `${product.stock} sản phẩm` : 'Hết hàng'}
+                      {product.stock > 0 ? t('stockCount', { stock: product.stock }) : t('outOfStock')}
                     </span>
                   </div>
 
@@ -382,7 +389,7 @@ const ShopDetails = ({ slug }: { slug?: string }) => {
                         <circle cx='7.5' cy='14.1667' r='1.25' fill='currentColor' />
                         <circle cx='13.3333' cy='14.1667' r='1.25' fill='currentColor' />
                       </svg>
-                      Thêm vào giỏ
+                      {t('addToCart')}
                     </button>
 
                     <button
@@ -404,7 +411,7 @@ const ShopDetails = ({ slug }: { slug?: string }) => {
                       disabled={product.stock === 0}
                       className='font-medium text-white bg-dark py-3 px-7 rounded-md ease-out duration-200 hover:bg-dark-2 disabled:opacity-50 disabled:cursor-not-allowed'
                     >
-                      Mua ngay
+                      {t('buyNow')}
                     </button>
 
                     <button
@@ -423,7 +430,7 @@ const ShopDetails = ({ slug }: { slug?: string }) => {
                           ? 'border-red text-red bg-red/5'
                           : 'border-gray-3 text-dark hover:text-red hover:border-red'
                       }`}
-                      aria-label={isInWishlist ? 'Xóa khỏi wishlist' : 'Thêm vào wishlist'}
+                      aria-label={isInWishlist ? t('removeFromWishlist') : t('addToWishlist')}
                     >
                       <svg width='20' height='20' viewBox='0 0 20 20' fill='none' xmlns='http://www.w3.org/2000/svg'>
                         <path
@@ -466,51 +473,25 @@ const ShopDetails = ({ slug }: { slug?: string }) => {
               {/* <!-- tab content one start --> */}
               <div>
                 <div
-                  className={`flex-col sm:flex-row gap-7.5 xl:gap-12.5 mt-12.5 ${
+                  className={`flex-col gap-7.5 xl:gap-12.5 mt-12.5 ${
                     activeTab === 'tabOne' ? 'flex' : 'hidden'
                   }`}
                 >
-                  <div className='max-w-[670px] w-full'>
+                  <div className='w-full'>
                     <h2 className='font-medium text-2xl text-dark mb-7'>
-                      Specifications:
+                      {t('detailedDescription')}
                     </h2>
 
-                    <p className='mb-6'>
-                      Lorem Ipsum is simply dummy text of the printing and
-                      typesetting industry. Lorem Ipsum has been the
-                      industry&apos;s standard dummy text ever since the 1500s,
-                      when an unknown printer took a galley of type and
-                      scrambled it to make a type specimen book.
-                    </p>
-                    <p className='mb-6'>
-                      It has survived not only five centuries, but also the leap
-                      into electronic typesetting, remaining essentially
-                      unchanged. It was popularised in the 1960s.
-                    </p>
-                    <p>
-                      with the release of Letraset sheets containing Lorem Ipsum
-                      passages, and more recently with desktop publishing
-                      software like Aldus PageMaker including versions.
-                    </p>
-                  </div>
-
-                  <div className='max-w-[447px] w-full'>
-                    <h2 className='font-medium text-2xl text-dark mb-7'>
-                      Care & Maintenance:
-                    </h2>
-
-                    <p className='mb-6'>
-                      Lorem Ipsum is simply dummy text of the printing and
-                      typesetting industry. Lorem Ipsum has been the
-                      industry&apos;s standard dummy text ever since the 1500s,
-                      when an unknown printer took a galley of type and
-                      scrambled it to make a type specimen book.
-                    </p>
-                    <p>
-                      It has survived not only five centuries, but also the leap
-                      into electronic typesetting, remaining essentially
-                      unchanged. It was popularised in the 1960s.
-                    </p>
+                    {product.description ? (
+                      <div
+                        className='text-gray-600 product-description-full prose max-w-none'
+                        dangerouslySetInnerHTML={{
+                          __html: product.description
+                        }}
+                      />
+                    ) : (
+                      <p className='text-gray-500 italic'>{t('noDetailedDesc')}</p>
+                    )}
                   </div>
                 </div>
               </div>
@@ -526,21 +507,11 @@ const ShopDetails = ({ slug }: { slug?: string }) => {
                   {/* <!-- info item --> */}
                   <div className='rounded-md even:bg-gray-1 flex py-4 px-4 sm:px-5'>
                     <div className='max-w-[450px] min-w-[140px] w-full'>
-                      <p className='text-sm sm:text-base text-dark'>Brand</p>
-                    </div>
-                    <div className='w-full'>
-                      <p className='text-sm sm:text-base text-dark'>Apple</p>
-                    </div>
-                  </div>
-
-                  {/* <!-- info item --> */}
-                  <div className='rounded-md even:bg-gray-1 flex py-4 px-4 sm:px-5'>
-                    <div className='max-w-[450px] min-w-[140px] w-full'>
-                      <p className='text-sm sm:text-base text-dark'>Model</p>
+                      <p className='text-sm sm:text-base text-dark font-medium'>{t('category')}</p>
                     </div>
                     <div className='w-full'>
                       <p className='text-sm sm:text-base text-dark'>
-                        iPhone 14 Plus
+                        {product.category?.name || t('unknown')}
                       </p>
                     </div>
                   </div>
@@ -548,13 +519,11 @@ const ShopDetails = ({ slug }: { slug?: string }) => {
                   {/* <!-- info item --> */}
                   <div className='rounded-md even:bg-gray-1 flex py-4 px-4 sm:px-5'>
                     <div className='max-w-[450px] min-w-[140px] w-full'>
-                      <p className='text-sm sm:text-base text-dark'>
-                        Display Size
-                      </p>
+                      <p className='text-sm sm:text-base text-dark font-medium'>{t('sold')}</p>
                     </div>
                     <div className='w-full'>
                       <p className='text-sm sm:text-base text-dark'>
-                        6.7 inches
+                        {t('stockCount', { stock: product.selled || 0 })}
                       </p>
                     </div>
                   </div>
@@ -562,14 +531,11 @@ const ShopDetails = ({ slug }: { slug?: string }) => {
                   {/* <!-- info item --> */}
                   <div className='rounded-md even:bg-gray-1 flex py-4 px-4 sm:px-5'>
                     <div className='max-w-[450px] min-w-[140px] w-full'>
-                      <p className='text-sm sm:text-base text-dark'>
-                        Display Type
-                      </p>
+                      <p className='text-sm sm:text-base text-dark font-medium'>{t('stock')}</p>
                     </div>
                     <div className='w-full'>
                       <p className='text-sm sm:text-base text-dark'>
-                        Super Retina XDR OLED, HDR10, Dolby Vision, 800 nits
-                        (HBM), 1200 nits (peak)
+                        {product.stock > 0 ? t('stockCount', { stock: product.stock }) : t('outOfStock')}
                       </p>
                     </div>
                   </div>
@@ -577,81 +543,11 @@ const ShopDetails = ({ slug }: { slug?: string }) => {
                   {/* <!-- info item --> */}
                   <div className='rounded-md even:bg-gray-1 flex py-4 px-4 sm:px-5'>
                     <div className='max-w-[450px] min-w-[140px] w-full'>
-                      <p className='text-sm sm:text-base text-dark'>
-                        Display Resolution
-                      </p>
+                      <p className='text-sm sm:text-base text-dark font-medium'>{t('createdAt')}</p>
                     </div>
                     <div className='w-full'>
                       <p className='text-sm sm:text-base text-dark'>
-                        1284 x 2778 pixels, 19.5:9 ratio
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* <!-- info item --> */}
-                  <div className='rounded-md even:bg-gray-1 flex py-4 px-4 sm:px-5'>
-                    <div className='max-w-[450px] min-w-[140px] w-full'>
-                      <p className='text-sm sm:text-base text-dark'>Chipset</p>
-                    </div>
-                    <div className='w-full'>
-                      <p className='text-sm sm:text-base text-dark'>
-                        Apple A15 Bionic (5 nm)
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* <!-- info item --> */}
-                  <div className='rounded-md even:bg-gray-1 flex py-4 px-4 sm:px-5'>
-                    <div className='max-w-[450px] min-w-[140px] w-full'>
-                      <p className='text-sm sm:text-base text-dark'>Memory</p>
-                    </div>
-                    <div className='w-full'>
-                      <p className='text-sm sm:text-base text-dark'>
-                        128GB 6GB RAM | 256GB 6GB RAM | 512GB 6GB RAM
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* <!-- info item --> */}
-                  <div className='rounded-md even:bg-gray-1 flex py-4 px-4 sm:px-5'>
-                    <div className='max-w-[450px] min-w-[140px] w-full'>
-                      <p className='text-sm sm:text-base text-dark'>
-                        Main Camera
-                      </p>
-                    </div>
-                    <div className='w-full'>
-                      <p className='text-sm sm:text-base text-dark'>
-                        12MP + 12MP | 4K@24/25/30/60fps, stereo sound rec.
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* <!-- info item --> */}
-                  <div className='rounded-md even:bg-gray-1 flex py-4 px-4 sm:px-5'>
-                    <div className='max-w-[450px] min-w-[140px] w-full'>
-                      <p className='text-sm sm:text-base text-dark'>
-                        Selfie Camera
-                      </p>
-                    </div>
-                    <div className='w-full'>
-                      <p className='text-sm sm:text-base text-dark'>
-                        12 MP | 4K@24/25/30/60fps, 1080p@25/30/60/120fps,
-                        gyro-EIS
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* <!-- info item --> */}
-                  <div className='rounded-md even:bg-gray-1 flex py-4 px-4 sm:px-5'>
-                    <div className='max-w-[450px] min-w-[140px] w-full'>
-                      <p className='text-sm sm:text-base text-dark'>
-                        Battery Info
-                      </p>
-                    </div>
-                    <div className='w-full'>
-                      <p className='text-sm sm:text-base text-dark'>
-                        Li-Ion 4323 mAh, non-removable | 15W wireless (MagSafe),
-                        7.5W wireless (Qi)
+                        {product.createdAt ? new Date(product.createdAt).toLocaleDateString('vi-VN') : t('unknown')}
                       </p>
                     </div>
                   </div>

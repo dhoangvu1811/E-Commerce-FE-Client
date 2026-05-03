@@ -1,17 +1,26 @@
 "use client";
 import { Analytics } from "@vercel/analytics/next"
 
-import "../css/euclid-circular-a-font.css";
-import "../css/style.css";
-import Header from "../../components/Header";
-import Footer from "../../components/Footer";
+import { Be_Vietnam_Pro } from "next/font/google";
+import { useLocale } from "next-intl";
 
-import { ModalProvider } from "../context/QuickViewModalContext";
-import { CartModalProvider } from "../context/CartSidebarModalContext";
+const beVietnamPro = Be_Vietnam_Pro({
+  subsets: ["vietnamese", "latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-be-vietnam-pro",
+  display: "swap",
+});
+
+import "@/app/css/style.css";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+
+import { ModalProvider } from "@/app/context/QuickViewModalContext";
+import { CartModalProvider } from "@/app/context/CartSidebarModalContext";
 import { ReduxProvider } from "@/redux/provider";
 import QuickViewModal from "@/components/Common/QuickViewModal";
 import CartSidebarModal from "@/components/Common/CartSidebarModal";
-import { PreviewSliderProvider } from "../context/PreviewSliderContext";
+import { PreviewSliderProvider } from "@/app/context/PreviewSliderContext";
 import PreviewSliderModal from "@/components/Common/PreviewSlider";
 
 import ScrollToTop from "@/components/Common/ScrollToTop";
@@ -20,13 +29,15 @@ import { ToastProvider } from "@/components/providers/ToastProvider";
 import CartHydration from "@/components/providers/CartHydration";
 import { SocketProvider } from "@/components/providers/SocketProvider";
 
-export default function RootLayout({
+export default function SiteLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const locale = useLocale();
+
   return (
-    <html lang="en" suppressHydrationWarning={true}>
+    <html lang={locale} suppressHydrationWarning={true} className={`${beVietnamPro.variable}`}>
       <body>
         <>
           <ReduxProvider>

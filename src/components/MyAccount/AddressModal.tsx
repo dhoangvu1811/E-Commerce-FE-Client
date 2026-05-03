@@ -15,6 +15,7 @@ import type {
 } from '@/types/shippingAddress.type'
 import { shippingService } from '@/services/shipping.service'
 import type { ShippingProvince, ShippingDistrict, ShippingWard } from '@/types/shipping.type'
+import { useTranslations } from 'next-intl'
 
 interface AddressModalProps {
   isOpen: boolean
@@ -31,6 +32,7 @@ const AddressModal = ({
 }: AddressModalProps) => {
   const dispatch = useAppDispatch()
   const isEditing = !!editAddress
+  const t = useTranslations('MyAccountPage')
 
   const [form, setForm] = useState({
     fullName: '',
@@ -62,7 +64,7 @@ const AddressModal = ({
 
         setProvinces(res.data.data || [])
       } catch {
-        toast.error('Không tải được danh sách tỉnh/thành')
+        toast.error(t('fetchProvinceFailed'))
       }
     }
 
@@ -120,7 +122,7 @@ const AddressModal = ({
 
         setDistricts(res.data.data || [])
       } catch {
-        toast.error('Không tải được danh sách quận/huyện')
+        toast.error(t('fetchDistrictFailed'))
       } finally {
         setLocationLoading(false)
       }
@@ -144,7 +146,7 @@ const AddressModal = ({
 
         setWards(res.data.data || [])
       } catch {
-        toast.error('Không tải được danh sách phường/xã')
+        toast.error(t('fetchWardFailed'))
       } finally {
         setLocationLoading(false)
       }
@@ -169,12 +171,12 @@ const AddressModal = ({
     e.preventDefault()
 
     // Validate
-    if (!form.fullName.trim()) return toast.error('Vui lòng nhập họ tên')
-    if (!form.phone.trim()) return toast.error('Vui lòng nhập số điện thoại')
-    if (!form.addressLine.trim()) return toast.error('Vui lòng nhập số nhà, tên đường')
-    if (!form.provinceId || !form.province.trim()) return toast.error('Vui lòng chọn tỉnh/thành')
-    if (!form.districtId || !form.district.trim()) return toast.error('Vui lòng chọn quận/huyện')
-    if (!form.wardCode || !form.ward.trim()) return toast.error('Vui lòng chọn phường/xã')
+    if (!form.fullName.trim()) return toast.error(t('pleaseEnterFullName'))
+    if (!form.phone.trim()) return toast.error(t('pleaseEnterPhone'))
+    if (!form.addressLine.trim()) return toast.error(t('pleaseEnterAddress'))
+    if (!form.provinceId || !form.province.trim()) return toast.error(t('pleaseSelectProvince'))
+    if (!form.districtId || !form.district.trim()) return toast.error(t('pleaseSelectDistrict'))
+    if (!form.wardCode || !form.ward.trim()) return toast.error(t('pleaseSelectWard'))
 
     setSubmitting(true)
 
@@ -198,7 +200,7 @@ const AddressModal = ({
         await dispatch(
           updateAddress({ id: editAddress!.id, payload })
         ).unwrap()
-        toast.success('Cập nhật địa chỉ thành công')
+        toast.success(t('addressUpdateSuccess'))
       } else {
         const payload: CreateShippingAddressPayload = {
           fullName: form.fullName.trim(),
@@ -216,12 +218,12 @@ const AddressModal = ({
         }
 
         await dispatch(createAddress(payload)).unwrap()
-        toast.success('Thêm địa chỉ thành công')
+        toast.success(t('addressAddSuccess'))
       }
 
       onSuccess()
     } catch (err: any) {
-      toast.error(err || 'Có lỗi xảy ra')
+      toast.error(err || t('errorOccurred'))
     } finally {
       setSubmitting(false)
     }
@@ -239,7 +241,7 @@ const AddressModal = ({
           {/* Close button */}
           <button
             onClick={onClose}
-            aria-label='Đóng modal'
+            aria-label={t('closeModal')}
             className='absolute top-3 right-3 flex items-center justify-center w-10 h-10 rounded-full ease-in duration-150 bg-meta text-body hover:text-dark'
           >
             <svg
@@ -259,19 +261,19 @@ const AddressModal = ({
           </button>
 
           <h3 className='font-medium text-xl text-dark mb-6'>
-            {isEditing ? 'Sửa địa chỉ' : 'Thêm địa chỉ mới'}
+            {isEditing ? t('editAddressTitle') : t('addNewAddressTitle')}
           </h3>
 
           <form onSubmit={handleSubmit}>
             <div className='flex flex-col lg:flex-row gap-5 mb-5'>
               <div className='w-full'>
                 <label htmlFor='addressFullName' className='block mb-2'>
-                  Họ và tên <span className='text-red'>*</span>
+                  {t('fullNameTitle')} <span className='text-red'>*</span>
                 </label>
                 <input
                   type='text'
                   id='addressFullName'
-                  placeholder='Nhập họ và tên'
+                  placeholder={t('enterFullName')}
                   value={form.fullName}
                   onChange={(e) => handleChange('fullName', e.target.value)}
                   className={inputClass}
@@ -280,12 +282,12 @@ const AddressModal = ({
 
               <div className='w-full'>
                 <label htmlFor='addressPhone' className='block mb-2'>
-                  Số điện thoại <span className='text-red'>*</span>
+                  {t('phoneTitle')} <span className='text-red'>*</span>
                 </label>
                 <input
                   type='tel'
                   id='addressPhone'
-                  placeholder='Nhập số điện thoại'
+                  placeholder={t('enterPhone')}
                   value={form.phone}
                   onChange={(e) => handleChange('phone', e.target.value)}
                   className={inputClass}
@@ -295,12 +297,12 @@ const AddressModal = ({
 
             <div className='mb-5'>
               <label htmlFor='addressDetail' className='block mb-2'>
-                Địa chỉ chi tiết <span className='text-red'>*</span>
+                {t('addressDetailTitle')} <span className='text-red'>*</span>
               </label>
               <input
                 type='text'
                 id='addressDetail'
-                placeholder='Số nhà, tên đường'
+                placeholder={t('addressDetailPlaceholder')}
                 value={form.addressLine}
                 onChange={(e) => handleChange('addressLine', e.target.value)}
                 className={inputClass}
@@ -310,7 +312,7 @@ const AddressModal = ({
             <div className='flex flex-col lg:flex-row gap-5 mb-5'>
               <div className='w-full'>
                 <label htmlFor='addressCity' className='block mb-2'>
-                  Tỉnh/Thành <span className='text-red'>*</span>
+                  {t('provinceTitle')} <span className='text-red'>*</span>
                 </label>
                 <select
                   id='addressCity'
@@ -327,7 +329,7 @@ const AddressModal = ({
                   }}
                   className={inputClass}
                 >
-                  <option value=''>Chọn tỉnh/thành</option>
+                  <option value=''>{t('selectProvince')}</option>
                   {provinces.map((item) => (
                     <option key={item.provinceId} value={item.provinceId}>
                       {item.provinceName}
@@ -338,7 +340,7 @@ const AddressModal = ({
 
               <div className='w-full'>
                 <label htmlFor='addressDistrict' className='block mb-2'>
-                  Quận/Huyện <span className='text-red'>*</span>
+                  {t('districtTitle')} <span className='text-red'>*</span>
                 </label>
                 <select
                   id='addressDistrict'
@@ -354,7 +356,7 @@ const AddressModal = ({
                   className={inputClass}
                   disabled={!form.provinceId || locationLoading}
                 >
-                  <option value=''>Chọn quận/huyện</option>
+                  <option value=''>{t('selectDistrict')}</option>
                   {districts.map((item) => (
                     <option key={item.districtId} value={item.districtId}>
                       {item.districtName}
@@ -366,7 +368,7 @@ const AddressModal = ({
 
             <div className='mb-5'>
               <label htmlFor='addressWard' className='block mb-2'>
-                Phường/Xã <span className='text-red'>*</span>
+                {t('wardTitle')} <span className='text-red'>*</span>
               </label>
               <select
                 id='addressWard'
@@ -380,7 +382,7 @@ const AddressModal = ({
                 className={inputClass}
                 disabled={!form.districtId || locationLoading}
               >
-                <option value=''>Chọn phường/xã</option>
+                <option value=''>{t('selectWard')}</option>
                 {wards.map((item) => (
                   <option key={item.wardCode} value={item.wardCode}>
                     {item.wardName}
@@ -391,13 +393,13 @@ const AddressModal = ({
 
             <div className='mb-5'>
               <label htmlFor='addressPostalCode' className='block mb-2'>
-                Mã bưu chính{' '}
-                <span className='text-dark-5 text-sm'>(không bắt buộc)</span>
+                {t('postalCodeTitle')}{' '}
+                <span className='text-dark-5 text-sm'>{t('optional')}</span>
               </label>
               <input
                 type='text'
                 id='addressPostalCode'
-                placeholder='Nhập mã bưu chính'
+                placeholder={t('enterPostalCode')}
                 value={form.postalCode}
                 onChange={(e) => handleChange('postalCode', e.target.value)}
                 className={inputClass}
@@ -415,7 +417,7 @@ const AddressModal = ({
                   disabled={isEditing && editAddress?.isDefault}
                 />
                 <span className='text-dark text-sm'>
-                  Đặt làm địa chỉ mặc định
+                  {t('setAsDefault')}
                 </span>
               </label>
             </div>
@@ -427,17 +429,17 @@ const AddressModal = ({
                 className='inline-flex font-medium text-white bg-blue py-3 px-7 rounded-md ease-out duration-200 hover:bg-blue-dark disabled:opacity-50 disabled:cursor-not-allowed'
               >
                 {submitting
-                  ? 'Đang lưu...'
+                  ? t('saving')
                   : isEditing
-                    ? 'Cập nhật'
-                    : 'Thêm địa chỉ'}
+                    ? t('update')
+                    : t('addAddressBtn')}
               </button>
               <button
                 type='button'
                 onClick={onClose}
                 className='inline-flex font-medium text-dark bg-gray-1 py-3 px-7 rounded-md ease-out duration-200 hover:bg-gray-3'
               >
-                Hủy
+                {t('cancelBtn')}
               </button>
             </div>
           </form>

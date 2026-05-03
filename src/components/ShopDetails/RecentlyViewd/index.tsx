@@ -9,6 +9,7 @@ import ProductItem from "@/components/Common/ProductItem";
 import type { SimilarProduct } from "@/types/product.type";
 import "swiper/css/navigation";
 import "swiper/css";
+import { useTranslations } from "next-intl";
 
 interface RecentlyViewdItemsProps {
   products: SimilarProduct[];
@@ -21,6 +22,7 @@ const RecentlyViewdItems = ({
   loading = false,
   onSimilarProductNavigate,
 }: RecentlyViewdItemsProps) => {
+  const t = useTranslations("ProductDetailsPage");
   const sliderRef = useRef(null);
 
   const handlePrev = useCallback(() => {
@@ -38,7 +40,7 @@ const RecentlyViewdItems = ({
       <section className="overflow-hidden pt-17.5">
         <div className="max-w-[1170px] w-full mx-auto px-4 sm:px-8 xl:px-0 pb-15 border-b border-gray-3">
           <div className="rounded-xl border border-gray-3 bg-white p-8 text-center text-dark-4">
-            Đang tải sản phẩm tương tự...
+            {t('loadingSimilar')}
           </div>
         </div>
       </section>
@@ -63,10 +65,10 @@ const RecentlyViewdItems = ({
                   height={17}
                   alt="icon"
                 />
-                Recommendation
+                {t('recommendation')}
               </span>
               <h2 className="font-semibold text-xl xl:text-heading-5 text-dark">
-                Sản phẩm tương tự
+                {t('similarProducts')}
               </h2>
             </div>
 

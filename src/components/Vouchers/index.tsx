@@ -1,7 +1,8 @@
 'use client'
 import React, { useEffect, useState } from 'react'
 
-import Link from 'next/link'
+import { useTranslations } from 'next-intl'
+import { Link } from '@/intl/navigation'
 
 import Breadcrumb from '../Common/Breadcrumb'
 
@@ -38,6 +39,7 @@ const getUsagePercent = (used: number, limit: number | null): number => {
 // ─── VoucherCard ─────────────────────────────────────────────────────────────
 
 const VoucherCard = ({ voucher }: { voucher: Voucher }) => {
+  const t = useTranslations('VoucherPage')
   const [copied, setCopied] = useState(false)
   const expiringSoon = isExpiringSoon(voucher.endDate)
   const usagePct = getUsagePercent(voucher.usedCount, voucher.usageLimit)
@@ -74,7 +76,7 @@ const VoucherCard = ({ voucher }: { voucher: Voucher }) => {
           {isPercent ? `${voucher.amount}%` : formatCurrency(voucher.amount)}
         </span>
         <span className='text-xs mt-1 opacity-80 uppercase tracking-wide'>
-          {isPercent ? 'Giảm' : 'Giảm cố định'}
+          {isPercent ? t('discount') : t('fixedDiscount')}
         </span>
       </div>
 
@@ -88,7 +90,7 @@ const VoucherCard = ({ voucher }: { voucher: Voucher }) => {
 
           {expiringSoon && (
             <span className='text-2xs font-medium text-white bg-red px-2 py-0.5 rounded-full'>
-              Sắp hết hạn
+              {t('expiringSoon')}
             </span>
           )}
         </div>
@@ -97,7 +99,7 @@ const VoucherCard = ({ voucher }: { voucher: Voucher }) => {
         <div className='flex flex-wrap gap-x-5 gap-y-1 text-sm text-dark-5'>
           {voucher.minOrderValue != null && voucher.minOrderValue > 0 && (
             <span>
-              Đơn tối thiểu:{' '}
+              {t('minOrder')}:{' '}
               <span className='text-dark font-medium'>
                 {formatCurrency(voucher.minOrderValue)}
               </span>
@@ -106,7 +108,7 @@ const VoucherCard = ({ voucher }: { voucher: Voucher }) => {
 
           {isPercent && voucher.maxDiscount != null && (
             <span>
-              Giảm tối đa:{' '}
+              {t('maxDiscount')}:{' '}
               <span className='text-dark font-medium'>
                 {formatCurrency(voucher.maxDiscount)}
               </span>
@@ -117,11 +119,11 @@ const VoucherCard = ({ voucher }: { voucher: Voucher }) => {
         {/* Thời hạn */}
         <div className='flex flex-wrap gap-x-5 gap-y-1 text-xs text-dark-5'>
           {voucher.startDate && (
-            <span>Từ: {formatDate(voucher.startDate)}</span>
+            <span>{t('from')}: {formatDate(voucher.startDate)}</span>
           )}
           {voucher.endDate && (
             <span className={expiringSoon ? 'text-red font-medium' : ''}>
-              Đến: {formatDate(voucher.endDate)}
+              {t('to')}: {formatDate(voucher.endDate)}
             </span>
           )}
         </div>
@@ -131,7 +133,7 @@ const VoucherCard = ({ voucher }: { voucher: Voucher }) => {
           <div className='mt-1'>
             <div className='flex justify-between text-xs text-dark-5 mb-1'>
               <span>
-                Đã dùng {voucher.usedCount}/{voucher.usageLimit} lượt
+                {t('used', { count: voucher.usedCount, total: voucher.usageLimit })}
               </span>
               <span>{usagePct}%</span>
             </div>
@@ -171,7 +173,7 @@ const VoucherCard = ({ voucher }: { voucher: Voucher }) => {
                   clipRule='evenodd'
                 />
               </svg>
-              Đã sao chép!
+              {t('copied')}
             </span>
           ) : (
             <span className='flex items-center gap-1.5'>
@@ -183,7 +185,7 @@ const VoucherCard = ({ voucher }: { voucher: Voucher }) => {
                   d='M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z'
                 />
               </svg>
-              Sao chép
+              {t('copyCode')}
             </span>
           )}
         </button>
@@ -212,6 +214,7 @@ const SkeletonCard = () => (
 // ─── Main Component ───────────────────────────────────────────────────────────
 
 const Vouchers = () => {
+  const t = useTranslations('VoucherPage')
   const dispatch = useAppDispatch()
 
   const { activeVouchers, loadingActive } = useAppSelector(
@@ -224,7 +227,7 @@ const Vouchers = () => {
 
   return (
     <>
-      <Breadcrumb title={'Mã giảm giá'} pages={['mã giảm giá']} />
+      <Breadcrumb title={t('title')} pages={[t('title').toLowerCase()]} />
 
       {/* Nội dung chính */}
       <section className='overflow-hidden py-12 bg-gray-2'>
@@ -232,7 +235,7 @@ const Vouchers = () => {
           {/* Tiêu đề */}
           <div className='mb-8'>
             <p className='text-dark-5'>
-              Áp dụng mã giảm giá khi thanh toán để nhận ưu đãi tốt nhất.
+              {t('subtitle')}
             </p>
           </div>
 
@@ -250,16 +253,7 @@ const Vouchers = () => {
               />
             </svg>
             <p className='text-sm text-dark-5'>
-              Sao chép mã, sau đó dán vào ô{' '}
-              <span className='font-medium text-dark'>&quot;Mã giảm giá&quot;</span> ở trang{' '}
-              <Link href='/cart' className='text-blue hover:underline font-medium'>
-                Giỏ hàng
-              </Link>{' '}
-              hoặc{' '}
-              <Link href='/checkout' className='text-blue hover:underline font-medium'>
-                Thanh toán
-              </Link>{' '}
-              để áp dụng.
+              {t('instructions')}
             </p>
           </div>
 
@@ -287,10 +281,10 @@ const Vouchers = () => {
                   />
                 </svg>
                 <p className='text-dark font-medium mb-1'>
-                  Chưa có mã giảm giá nào
+                  {t('noVouchers')}
                 </p>
                 <p className='text-dark-5 text-sm'>
-                  Hãy quay lại sau để xem các ưu đãi mới nhất.
+                  {t('checkBackSoon')}
                 </p>
               </div>
             ) : (
@@ -315,7 +309,7 @@ const Vouchers = () => {
                     d='M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z'
                   />
                 </svg>
-                Đến giỏ hàng
+                {t('goToCart')}
               </Link>
             </div>
           )}

@@ -1,15 +1,16 @@
 'use client'
 import React, { useEffect, useState } from 'react'
 
-import Link from 'next/link'
-
-import { useRouter } from 'next/navigation'
 
 import type { SubmitHandler } from 'react-hook-form';
 
 import { useForm } from 'react-hook-form'
 
 import toast from 'react-hot-toast'
+
+import { useTranslations } from 'next-intl'
+
+import { Link, useRouter } from '@/intl/navigation'
 
 import Breadcrumb from '@/components/Common/Breadcrumb'
 
@@ -21,10 +22,11 @@ import type { LoginRequest } from '@/types/auth.type'
 
 
 const Signin = () => {
+  const t = useTranslations('AuthPage')
   const router = useRouter()
   const dispatch = useAppDispatch()
 
-  const { isAuthenticated, loading, error, user } = useAppSelector(
+  const { isAuthenticated, loading, user } = useAppSelector(
     (state) => state.authReducer
   )
 
@@ -40,17 +42,17 @@ const Signin = () => {
   // Use Effect to redirect if authenticated
   useEffect(() => {
     if (isAuthenticated && user) {
-      toast.success('Welcome back, ' + user.name)
+      toast.success(`${t('welcomeBack')}, ${user.name}`)
       router.push('/') // Or previous page
     }
-  }, [isAuthenticated, user, router])
+  }, [isAuthenticated, user, router, t])
 
   const onSubmit: SubmitHandler<LoginRequest> = async (data) => {
     try {
       await dispatch(login(data)).unwrap()
 
       // Success toast handled in useEffect
-    } catch (error: any) {
+    } catch (_error: any) {
       // Error toast handled by axios interceptor
       reset()
     }
@@ -71,33 +73,33 @@ const Signin = () => {
 
   return (
     <>
-      <Breadcrumb title={'Signin'} pages={['Signin']} />
+      <Breadcrumb title={t('signInTitle')} pages={[t('signInTitle')]} />
       <section className='overflow-hidden py-20 bg-gray-2'>
         <div className='max-w-[1170px] w-full mx-auto px-4 sm:px-8 xl:px-0'>
           <div className='max-w-[570px] w-full mx-auto rounded-xl bg-white shadow-1 p-4 sm:p-7.5 xl:p-11'>
             <div className='text-center mb-11'>
               <h2 className='font-semibold text-xl sm:text-2xl xl:text-heading-5 text-dark mb-1.5'>
-                Sign In to Your Account
+                {t('signInTitle')}
               </h2>
-              <p>Enter your detail below</p>
+              <p>{t('signInSubtitle')}</p>
             </div>
 
             <div>
               <form onSubmit={handleSubmit(onSubmit)}>
                 <div className='mb-5'>
                   <label htmlFor='email' className='block mb-2.5'>
-                    Email
+                    {t('emailLabel')}
                   </label>
 
                   <input
                     type='email'
                     id='email'
-                    placeholder='Enter your email'
+                    placeholder={t('emailPlaceholder')}
                     {...register('email', {
-                      required: 'Email is required',
+                      required: t('emailRequired'),
                       pattern: {
                         value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                        message: 'Invalid email address'
+                        message: t('emailInvalid')
                       }
                     })}
                     className='rounded-lg border border-gray-3 bg-gray-1 placeholder:text-dark-5 w-full py-3 px-5 outline-none duration-200 focus:border-transparent focus:shadow-input focus:ring-2 focus:ring-blue/20'
@@ -109,20 +111,20 @@ const Signin = () => {
 
                 <div className='mb-5'>
                   <label htmlFor='password' className='block mb-2.5'>
-                    Password
+                    {t('passwordLabel')}
                   </label>
 
                   <div className='relative'>
                     <input
                       type={showPassword ? 'text' : 'password'}
                       id='password'
-                      placeholder='Enter your password'
+                      placeholder={t('passwordPlaceholder')}
                       autoComplete='on'
                       {...register('password', {
-                        required: 'Password is required',
+                        required: t('passwordRequired'),
                         minLength: {
                           value: 6,
-                          message: 'Password must be at least 6 characters'
+                          message: t('passwordMinLength')
                         }
                       })}
                       className='rounded-lg border border-gray-3 bg-gray-1 placeholder:text-dark-5 w-full py-3 px-5 pr-12 outline-none duration-200 focus:border-transparent focus:shadow-input focus:ring-2 focus:ring-blue/20'
@@ -159,23 +161,23 @@ const Signin = () => {
                   disabled={loading}
                   className='w-full flex justify-center font-medium text-white bg-dark py-3 px-6 rounded-lg ease-out duration-200 hover:bg-blue mt-7.5 disabled:bg-gray-4 disabled:cursor-not-allowed'
                 >
-                  {loading ? 'Signing in...' : 'Sign in to account'}
+                  {loading ? t('signInLoading') : t('signInButton')}
                 </button>
 
                 <div className='mt-4 text-center'>
-                  <p>Default Account: admin@gmail.com / 123456</p>
+                  <p>{t('defaultAccount')}</p>
                 </div>
 
                 <Link
                   href='/forgot-password'
                   className='block text-center text-dark-4 mt-4.5 ease-out duration-200 hover:text-dark'
                 >
-                  Forget your password?
+                  {t('forgotPassword')}
                 </Link>
 
                 <span className='relative z-1 block font-medium text-center mt-4.5'>
                   <span className='block absolute -z-1 left-0 top-1/2 h-px w-full bg-gray-3'></span>
-                  <span className='inline-block px-3 bg-white'>Or</span>
+                  <span className='inline-block px-3 bg-white'>{t('or')}</span>
                 </span>
 
                 <div className='flex flex-col gap-4.5 mt-4.5'>
@@ -227,7 +229,7 @@ const Signin = () => {
                         </clipPath>
                       </defs>
                     </svg>
-                    Sign In with Google
+                    {t('signInWithGoogle')}
                   </button>
 
                   <button
@@ -247,17 +249,17 @@ const Signin = () => {
                         fill='#1877F2'
                       />
                     </svg>
-                    Sign In with Facebook
+                    {t('signInWithFacebook')}
                   </button>
                 </div>
 
                 <p className='text-center mt-6'>
-                  Don&apos;t have an account?
+                  {t('noAccount')}
                   <Link
                     href='/signup'
                     className='text-dark ease-out duration-200 hover:text-blue pl-2'
                   >
-                    Sign Up Now!
+                    {t('signUpNow')}
                   </Link>
                 </p>
               </form>

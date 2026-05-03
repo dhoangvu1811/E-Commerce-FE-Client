@@ -4,6 +4,8 @@ import { useCallback, useRef, useEffect } from 'react'
 import { Swiper, SwiperSlide } from 'swiper/react'
 import type { Swiper as SwiperType } from 'swiper'
 
+import { useTranslations } from 'next-intl'
+
 import SingleItem from './SingleItem'
 import { useAppDispatch, useAppSelector } from '@/redux/store'
 import { fetchCategories } from '@/redux/slices/categorySlice'
@@ -14,6 +16,7 @@ import 'swiper/css/navigation'
 import 'swiper/css'
 
 const Categories = () => {
+  const t = useTranslations('HomePage.sections')
   const dispatch = useAppDispatch()
 
   const { categories, loading } = useAppSelector(
@@ -79,10 +82,10 @@ const Categories = () => {
                     </clipPath>
                   </defs>
                 </svg>
-                Categories
+                {t('categories')}
               </span>
               <h2 className='font-semibold text-xl xl:text-heading-5 text-dark'>
-                Browse by Category
+                {t('browseByCategory')}
               </h2>
             </div>
 

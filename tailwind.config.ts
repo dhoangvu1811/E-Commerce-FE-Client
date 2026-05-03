@@ -11,7 +11,7 @@ const config: Config = {
   darkMode: "class",
   theme: {
     fontFamily: {
-      "euclid-circular-a": ["Euclid Circular A"],
+      "be-vietnam-pro": ["var(--font-be-vietnam-pro)", "sans-serif"],
     },
     container: {
       center: true,

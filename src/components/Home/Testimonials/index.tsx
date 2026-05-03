@@ -2,6 +2,7 @@
 import { useCallback, useRef } from "react";
 
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 
 import { Swiper, SwiperSlide } from "swiper/react";
 
@@ -14,7 +15,12 @@ import "swiper/css";
 import SingleItem from "./SingleItem";
 
 const Testimonials = () => {
+  const t = useTranslations("HomePage.sections");
+  const tItems = useTranslations("Testimonials");
   const sliderRef = useRef(null);
+
+  // Get testimonial items from translation
+  const items = tItems.raw("items");
 
   const handlePrev = useCallback(() => {
     if (!sliderRef.current) return;
@@ -37,14 +43,14 @@ const Testimonials = () => {
                 <span className="flex items-center gap-2.5 font-medium text-dark mb-1.5">
                   <Image
                     src="/images/icons/icon-08.svg"
-                    alt="icon"
+                    alt={t("testimonialIcon")}
                     width={17}
                     height={17}
                   />
-                  Testimonials
+                  {t("testimonials")}
                 </span>
                 <h2 className="font-semibold text-xl xl:text-heading-5 text-dark">
-                  User Feedbacks
+                  {t("userFeedbacks")}
                 </h2>
               </div>
 
@@ -108,9 +114,14 @@ const Testimonials = () => {
                 },
               }}
             >
-              {testimonialsData.map((item, key) => (
+              {items.map((item: any, key: number) => (
                 <SwiperSlide key={key}>
-                  <SingleItem testimonial={item} />
+                  <SingleItem
+                    testimonial={{
+                      ...item,
+                      authorImg: testimonialsData[key]?.authorImg || "/images/users/user-01.jpg",
+                    }}
+                  />
                 </SwiperSlide>
               ))}
             </Swiper>

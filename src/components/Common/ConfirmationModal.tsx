@@ -1,4 +1,5 @@
 import React from 'react'
+import { useTranslations } from 'next-intl'
 
 interface ConfirmationModalProps {
   isOpen: boolean
@@ -17,10 +18,14 @@ const ConfirmationModal = ({
   message,
   onConfirm,
   onCancel,
-  confirmText = 'Xác nhận',
-  cancelText = 'Hủy',
+  confirmText,
+  cancelText,
   isDanger = false
 }: ConfirmationModalProps) => {
+  const t = useTranslations('Common')
+  const finalConfirmText = confirmText || t('confirm')
+  const finalCancelText = cancelText || t('cancel')
+
   if (!isOpen) return null
 
   return (
@@ -35,7 +40,7 @@ const ConfirmationModal = ({
             onClick={onCancel}
             className='flex w-full items-center justify-center rounded bg-gray-1 py-3 px-6 text-base font-medium text-dark hover:bg-gray-2'
           >
-            {cancelText}
+            {finalCancelText}
           </button>
           <button
             onClick={onConfirm}
@@ -43,7 +48,7 @@ const ConfirmationModal = ({
               isDanger ? 'bg-red' : 'bg-blue'
             }`}
           >
-            {confirmText}
+            {finalConfirmText}
           </button>
         </div>
       </div>

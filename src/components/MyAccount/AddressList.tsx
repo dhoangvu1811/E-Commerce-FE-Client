@@ -14,11 +14,13 @@ import {
 import type { ShippingAddressItem } from '@/types/shippingAddress.type'
 import AddressModal from './AddressModal'
 import ConfirmationModal from '../Common/ConfirmationModal'
+import { useTranslations } from 'next-intl'
 
 const AddressList = () => {
   const dispatch = useAppDispatch()
   const addresses = useAppSelector(selectAddresses)
   const loading = useAppSelector(selectAddressLoading)
+  const t = useTranslations('MyAccountPage')
 
   const [modalOpen, setModalOpen] = useState(false)
   const [editAddress, setEditAddress] = useState<ShippingAddressItem | null>(null)
@@ -56,11 +58,11 @@ const AddressList = () => {
 
     try {
       await dispatch(deleteAddress(addressToDelete.id)).unwrap()
-      toast.success('Đã xóa địa chỉ')
+      toast.success(t('addressDeleted'))
       setConfirmOpen(false)
       setAddressToDelete(null)
     } catch (err: any) {
-      toast.error(err || 'Không thể xóa địa chỉ')
+      toast.error(err || t('addressDeleteFailed'))
     } finally {
       setProcessingId(null)
     }
@@ -75,9 +77,9 @@ const AddressList = () => {
 
     try {
       await dispatch(setDefaultAddress(address.id)).unwrap()
-      toast.success('Đã đặt làm địa chỉ mặc định')
+      toast.success(t('addressDefaultSet'))
     } catch (err: any) {
-      toast.error(err || 'Không thể đặt mặc định')
+      toast.error(err || t('addressDefaultFailed'))
     } finally {
       setProcessingId(null)
     }
@@ -97,7 +99,7 @@ const AddressList = () => {
       <div className='py-9.5 px-4 sm:px-7.5 xl:px-10'>
         <div className='flex flex-col items-center justify-center gap-3 py-10'>
           <div className='animate-spin rounded-full h-10 w-10 border-b-2 border-blue'></div>
-          <p className='text-dark-5'>Đang tải danh sách địa chỉ...</p>
+          <p className='text-dark-5'>{t('loadingAddresses')}</p>
         </div>
       </div>
     )
@@ -107,13 +109,13 @@ const AddressList = () => {
     <div className='py-9.5 px-4 sm:px-7.5 xl:px-10'>
       <div className='flex items-center justify-between mb-6'>
         <h3 className='font-medium text-xl text-dark'>
-          Địa chỉ giao hàng ({addresses.length}/10)
+          {t('shippingAddressTitle')} ({addresses.length}/10)
         </h3>
         <div className='flex items-center gap-2'>
           {/* Nút Refresh */}
           <button
             onClick={handleRetry}
-            title='Tải lại danh sách địa chỉ'
+            title={t('refreshAddresses')}
             className='inline-flex items-center justify-center w-9 h-9 rounded-md border border-gray-3 bg-gray-1 ease-out duration-200 hover:bg-gray-3 text-dark-5 hover:text-dark'
           >
             <svg
@@ -152,7 +154,7 @@ const AddressList = () => {
                   strokeLinecap='round'
                 />
               </svg>
-              Thêm địa chỉ
+              {t('addAddress')}
             </button>
           )}
         </div>
@@ -161,13 +163,13 @@ const AddressList = () => {
       {addresses.length === 0 ? (
         <div className='text-center py-10'>
           <p className='text-dark-5 mb-4'>
-            Bạn chưa có địa chỉ giao hàng nào.
+            {t('noAddresses')}
           </p>
           <button
             onClick={handleCreate}
             className='inline-flex font-medium text-white bg-blue py-2.5 px-5 rounded-md ease-out duration-200 hover:bg-blue-dark'
           >
-            Thêm địa chỉ đầu tiên
+            {t('addFirstAddress')}
           </button>
         </div>
       ) : (
@@ -184,7 +186,7 @@ const AddressList = () => {
               {/* Default badge */}
               {addr.isDefault && (
                 <span className='absolute top-3 right-3 text-xs font-medium text-white bg-blue px-2 py-0.5 rounded'>
-                  Mặc định
+                  {t('default')}
                 </span>
               )}
 
@@ -210,7 +212,7 @@ const AddressList = () => {
                   onClick={() => handleEdit(addr)}
                   className='text-sm text-blue ease-out duration-200 hover:underline'
                 >
-                  Sửa
+                  {t('edit')}
                 </button>
                 {!addr.isDefault && (
                   <>
@@ -220,14 +222,14 @@ const AddressList = () => {
                       disabled={processingId === addr.id}
                       className='text-sm text-dark-5 ease-out duration-200 hover:text-blue disabled:opacity-50 disabled:cursor-not-allowed'
                     >
-                      {processingId === addr.id ? 'Đang xử lý...' : 'Đặt mặc định'}
+                      {processingId === addr.id ? t('processing') : t('setDefault')}
                     </button>
                     <span className='text-gray-4'>|</span>
                     <button
                       onClick={() => handleDeleteClick(addr)}
                       className='text-sm text-red ease-out duration-200 hover:underline'
                     >
-                      Xóa
+                      {t('delete')}
                     </button>
                   </>
                 )}
@@ -250,12 +252,12 @@ const AddressList = () => {
       {/* Confirmation Modal */}
       <ConfirmationModal
         isOpen={confirmOpen}
-        title='Xóa địa chỉ'
-        message={`Bạn có chắc chắn muốn xóa địa chỉ "${addressToDelete?.fullName} - ${addressToDelete?.addressLine}" không?`}
+        title={t('deleteConfirmTitle')}
+        message={t('deleteConfirmMsg', { name: addressToDelete?.fullName || '', address: addressToDelete?.addressLine || '' })}
         onConfirm={handleConfirmDelete}
         onCancel={() => setConfirmOpen(false)}
-        confirmText='Xóa'
-        cancelText='Hủy'
+        confirmText={t('deleteConfirmBtn')}
+        cancelText={t('cancelBtn')}
         isDanger={true}
       />
     </div>

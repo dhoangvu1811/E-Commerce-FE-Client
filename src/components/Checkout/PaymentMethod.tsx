@@ -2,7 +2,7 @@
 import React from 'react'
 
 import type { PaymentMethod as PaymentMethodType} from '@/types/order.type';
-import { PAYMENT_METHOD_NAMES } from '@/types/order.type'
+import { useTranslations } from 'next-intl';
 
 interface PaymentMethodProps {
   selected: PaymentMethodType
@@ -20,10 +20,13 @@ const paymentOptions: { value: PaymentMethodType; icon: string }[] = [
 ]
 
 const PaymentMethod = ({ selected, onChange }: PaymentMethodProps) => {
+  const tCheckout = useTranslations('CheckoutPage')
+  const tPayment = useTranslations('PaymentMethods')
+
   return (
     <div className='bg-white shadow-1 rounded-[10px] mt-7.5'>
       <div className='border-b border-gray-3 py-5 px-4 sm:px-8.5'>
-        <h3 className='font-medium text-xl text-dark'>Phương thức thanh toán</h3>
+        <h3 className='font-medium text-xl text-dark'>{tCheckout('paymentMethod')}</h3>
       </div>
 
       <div className='p-4 sm:p-8.5'>
@@ -62,7 +65,7 @@ const PaymentMethod = ({ selected, onChange }: PaymentMethodProps) => {
                 <div className='flex items-center'>
                   <div className='pr-2.5 text-xl'>{option.icon}</div>
                   <div className='border-l border-gray-4 pl-2.5'>
-                    <p>{PAYMENT_METHOD_NAMES[option.value]}</p>
+                    <p>{tPayment(option.value as any)}</p>
                   </div>
                 </div>
               </div>

@@ -1,14 +1,18 @@
 'use client'
 import React, { useState, useEffect } from 'react'
 
-import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
-
 import Image from 'next/image'
 
 import { useSelector } from 'react-redux'
 
 import toast from 'react-hot-toast'
+
+import { useTranslations } from 'next-intl'
+
+import { Link, usePathname, useRouter } from '@/intl/navigation'
+
+
+
 
 import CustomSelect from './CustomSelect'
 import { menuData } from './menuData'
@@ -20,6 +24,8 @@ import { fetchNotifications } from '@/redux/slices/notificationSlice'
 import { useCartModalContext } from '@/app/context/CartSidebarModalContext'
 
 
+import LanguageSwitcher from './LanguageSwitcher'
+
 import { formatCurrency } from '@/utils/formatCurrency'
 
 import { fetchCategories } from '@/redux/slices/categorySlice'
@@ -27,6 +33,8 @@ import { fetchProfile, logout } from '@/redux/slices/authSlice'
 
 
 const Header = () => {
+  const t = useTranslations('Header')
+  const tNav = useTranslations('Nav')
   const router = useRouter()
   const pathname = usePathname()
   const [searchQuery, setSearchQuery] = useState('')
@@ -77,7 +85,7 @@ const Header = () => {
   }, [])
 
   const navigateToShop = (url: string) => {
-    if (pathname === '/shop-with-sidebar') {
+    if (pathname?.endsWith('/shop-with-sidebar')) {
       router.replace(url, { scroll: false })
 
       return
@@ -89,7 +97,7 @@ const Header = () => {
   const handleLogout = async () => {
     try {
       await dispatch(logout()).unwrap()
-      toast.success('Đăng xuất thành công')
+      toast.success(t('logoutSuccess'))
       router.push('/')
     } catch (_error: unknown) {
       // Error handled by axios interceptor
@@ -97,7 +105,7 @@ const Header = () => {
   }
 
   const options = [
-    { label: 'All Categories', value: '' },
+    { label: t('allCategories'), value: '' },
     ...categories.map((cat) => ({ label: cat.name, value: String(cat.id) }))
   ]
 
@@ -150,7 +158,7 @@ const Header = () => {
           }`}
         >
           {/* <!-- header top left --> */}
-          <div className='xl:w-auto flex-col sm:flex-row w-full flex sm:justify-between sm:items-center gap-5 sm:gap-10'>
+          <div className='xl:flex-1 flex-col sm:flex-row w-full flex sm:justify-between sm:items-center gap-5 sm:gap-10 xl:gap-10 xl:mr-10'>
             <Link className='flex-shrink-0' href='/'>
               <Image
                 src='/images/logo/logo.svg'
@@ -160,38 +168,88 @@ const Header = () => {
               />
             </Link>
 
-            <div className='max-w-[475px] w-full'>
-              <form onSubmit={handleSearch}>
-                <div className='flex items-center'>
+            {/* <!-- Search Section --> */}
+            <div className='flex items-center xl:flex-1 max-w-[550px] w-full'>
+              <div className='flex items-center w-full bg-gray-1 rounded-[5px] border border-gray-3'>
+                <div className='flex-shrink-0'>
                   <CustomSelect 
                     options={options} 
                     value={selectedCategory}
                     onChange={handleCategoryChange}
                   />
+                </div>
 
-                  <div className='relative max-w-[333px] sm:min-w-[333px] w-full'>
-                    {/* <!-- divider --> */}
-                    <span className='absolute left-0 top-1/2 -translate-y-1/2 inline-block w-px h-5.5 bg-gray-4'></span>
-                    <input
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      value={searchQuery}
-                      type='search'
-                      name='search'
-                      id='search'
-                      placeholder='I am shopping for...'
-                      autoComplete='off'
-                      className='custom-search w-full rounded-r-[5px] bg-gray-1 !border-l-0 border border-gray-3 py-2.5 pl-4 pr-10 outline-none ease-in duration-200'
-                    />
+                {/* Vertical Divider */}
+                <span className='inline-block w-px h-5.5 bg-gray-4'></span>
 
-                    <button
-                      id='search-btn'
-                      aria-label='Search'
-                      className='flex items-center justify-center absolute right-3 top-1/2 -translate-y-1/2 ease-in duration-200 hover:text-blue'
+                {isAuthenticated ? (
+                  /* Compact Search Button for Logged-in Users */
+                  <Link
+                    href='/shop-with-sidebar?focus=true'
+                    className='flex-1 flex items-center justify-center h-10 px-4 text-dark-4 hover:text-blue ease-out duration-200'
+                    title='Tìm kiếm'
+                  >
+                    <svg
+                      className='fill-current'
+                      width='20'
+                      height='20'
+                      viewBox='0 0 18 18'
+                      fill='none'
+                      xmlns='http://www.w3.org/2000/svg'
+                    >
+                      <path
+                        d='M17.2687 15.6656L12.6281 11.8969C14.5406 9.28123 14.3437 5.5406 11.9531 3.1781C10.6875 1.91248 8.99995 1.20935 7.19995 1.20935C5.39995 1.20935 3.71245 1.91248 2.44683 3.1781C-0.168799 5.79373 -0.168799 10.0687 2.44683 12.6844C3.71245 13.95 5.39995 14.6531 7.19995 14.6531C8.91558 14.6531 10.5187 14.0062 11.7843 12.8531L16.4812 16.65C16.5937 16.7344 16.7343 16.7906 16.875 16.7906C17.0718 16.7906 17.2406 16.7062 17.3531 16.5656C17.5781 16.2844 17.55 15.8906 17.2687 15.6656ZM7.19995 13.3875C5.73745 13.3875 4.38745 12.825 3.34683 11.7844C1.20933 9.64685 1.20933 6.18748 3.34683 4.0781C4.38745 3.03748 5.73745 2.47498 7.19995 2.47498C8.66245 2.47498 10.0125 3.03748 11.0531 4.0781C13.1906 6.2156 13.1906 9.67498 11.0531 11.7844C10.0406 12.825 8.66245 13.3875 7.19995 13.3875Z'
+                        fill=''
+                      />
+                    </svg>
+                  </Link>
+                ) : (
+                  /* Full Search Input for Guest Users */
+                  <>
+                    <div className='hidden min-[1150px]:flex relative flex-1'>
+                      <form onSubmit={handleSearch} className='w-full flex items-center'>
+                        <input
+                          onChange={(e) => setSearchQuery(e.target.value)}
+                          value={searchQuery}
+                          type='search'
+                          name='search'
+                          id='search'
+                          placeholder={t('searchPlaceholder')}
+                          autoComplete='off'
+                          className='custom-search w-full bg-transparent py-2.5 pl-4 pr-10 outline-none ease-in duration-200'
+                        />
+
+                        <button
+                          id='search-btn'
+                          aria-label='Search'
+                          className='flex items-center justify-center absolute right-3 top-1/2 -translate-y-1/2 ease-in duration-200 hover:text-blue'
+                        >
+                          <svg
+                            className='fill-current'
+                            width='18'
+                            height='18'
+                            viewBox='0 0 18 18'
+                            fill='none'
+                            xmlns='http://www.w3.org/2000/svg'
+                          >
+                            <path
+                              d='M17.2687 15.6656L12.6281 11.8969C14.5406 9.28123 14.3437 5.5406 11.9531 3.1781C10.6875 1.91248 8.99995 1.20935 7.19995 1.20935C5.39995 1.20935 3.71245 1.91248 2.44683 3.1781C-0.168799 5.79373 -0.168799 10.0687 2.44683 12.6844C3.71245 13.95 5.39995 14.6531 7.19995 14.6531C8.91558 14.6531 10.5187 14.0062 11.7843 12.8531L16.4812 16.65C16.5937 16.7344 16.7343 16.7906 16.875 16.7906C17.0718 16.7906 17.2406 16.7062 17.3531 16.5656C17.5781 16.2844 17.55 15.8906 17.2687 15.6656ZM7.19995 13.3875C5.73745 13.3875 4.38745 12.825 3.34683 11.7844C1.20933 9.64685 1.20933 6.18748 3.34683 4.0781C4.38745 3.03748 5.73745 2.47498 7.19995 2.47498C8.66245 2.47498 10.0125 3.03748 11.0531 4.0781C13.1906 6.2156 13.1906 9.67498 11.0531 11.7844C10.0406 12.825 8.66245 13.3875 7.19995 13.3875Z'
+                              fill=''
+                            />
+                          </svg>
+                        </button>
+                      </form>
+                    </div>
+
+                    <Link
+                      href='/shop-with-sidebar?focus=true'
+                      className='min-[1150px]:hidden flex-1 flex items-center justify-center h-10 px-4 text-dark-4 hover:text-blue ease-out duration-200'
+                      title='Tìm kiếm'
                     >
                       <svg
                         className='fill-current'
-                        width='18'
-                        height='18'
+                        width='20'
+                        height='20'
                         viewBox='0 0 18 18'
                         fill='none'
                         xmlns='http://www.w3.org/2000/svg'
@@ -201,16 +259,18 @@ const Header = () => {
                           fill=''
                         />
                       </svg>
-                    </button>
-                  </div>
-                </div>
-              </form>
+                    </Link>
+                  </>
+                )}
+              </div>
             </div>
+
+            {/* <!-- Removed old Compact Search Icon div --> */}
           </div>
 
           {/* <!-- header top right --> */}
-          <div className='flex w-full lg:w-auto items-center gap-7.5'>
-            <div className='hidden xl:flex items-center gap-3.5'>
+          <div className='flex w-full lg:w-auto items-center gap-7.5 xl:gap-4'>
+            <div className='hidden 2xl:flex items-center gap-3.5'>
               <svg
                 width='24'
                 height='24'
@@ -237,31 +297,34 @@ const Header = () => {
               </svg>
 
               <div>
-                <span className='block text-2xs text-dark-4 uppercase'>
-                  24/7 SUPPORT
+                <span className='block text-2xs text-dark-4 uppercase whitespace-nowrap'>
+                  {t('support247')}
                 </span>
-                <p className='font-medium text-custom-sm text-dark'>
+                <p className='font-medium text-custom-sm text-dark whitespace-nowrap'>
                   (+965) 7492-3477
                 </p>
               </div>
             </div>
 
-            {/* <!-- divider --> */}
-            <span className='hidden xl:block w-px h-7.5 bg-gray-4'></span>
+            {/* <!-- Language Switcher --> */}
+            <LanguageSwitcher />
 
-            <div className='flex w-full lg:w-auto justify-between items-center gap-5'>
-              <div className='flex items-center gap-5'>
+            {/* <!-- divider --> */}
+            <span className='hidden 2xl:block w-px h-7.5 bg-gray-4'></span>
+
+            <div className='flex w-full lg:w-auto justify-between items-center gap-5 xl:gap-3'>
+              <div className='flex items-center gap-5 xl:gap-3'>
                 {isAuthenticated ? (
                   <div className='flex items-center gap-4'>
                     <Link
                       href='/my-account'
                       className='flex items-center gap-2.5'
                     >
-                      <span className='hidden xl:block'>
-                        <span className='block text-2xs text-dark-4 uppercase'>
-                          Welcome
+                      <span className='hidden 2xl:block text-right'>
+                        <span className='block text-2xs text-dark-4 uppercase whitespace-nowrap'>
+                          {t('welcome')}
                         </span>
-                        <p className='font-medium text-custom-sm text-dark'>
+                        <p className='font-medium text-custom-sm text-dark whitespace-nowrap'>
                           {user?.name?.split(' ')[0] || 'User'}
                         </p>
                       </span>
@@ -284,7 +347,7 @@ const Header = () => {
                     <button
                       onClick={handleLogout}
                       className='text-dark hover:text-red ease-out duration-200'
-                      title='Logout'
+                      title={t('logout')}
                     >
                       <svg
                         width='24'
@@ -334,11 +397,11 @@ const Header = () => {
                     </svg>
 
                     <div>
-                      <span className='block text-2xs text-dark-4 uppercase'>
-                        account
+                      <span className='block text-2xs text-dark-4 uppercase whitespace-nowrap'>
+                        {t('account')}
                       </span>
-                      <p className='font-medium text-custom-sm text-dark'>
-                        Sign In
+                      <p className='font-medium text-custom-sm text-dark whitespace-nowrap'>
+                        {t('signIn')}
                       </p>
                     </div>
                   </Link>
@@ -349,7 +412,7 @@ const Header = () => {
                   <Link
                     href='/wishlist'
                     className='relative inline-flex items-center justify-center'
-                    title='Danh sách yêu thích'
+                    title={t('wishlist')}
                   >
                     <svg
                       width='24'
@@ -378,7 +441,7 @@ const Header = () => {
                   <Link
                     href='/my-account?tab=notifications'
                     className='relative inline-flex items-center justify-center'
-                    title='Thông báo'
+                    title={t('notifications')}
                   >
                     <svg
                       width='24'
@@ -448,10 +511,10 @@ const Header = () => {
                   </span>
 
                   <div>
-                    <span className='block text-2xs text-dark-4 uppercase'>
-                      cart
+                    <span className='block text-2xs text-dark-4 uppercase whitespace-nowrap'>
+                      {t('cart')}
                     </span>
-                    <p className='font-medium text-custom-sm text-dark'>
+                    <p className='font-medium text-custom-sm text-dark whitespace-nowrap'>
                       {formatCurrency(totalPrice)}
                     </p>
                   </div>
@@ -536,7 +599,7 @@ const Header = () => {
                             stickyMenu ? 'xl:py-4' : 'xl:py-6'
                           }`}
                         >
-                          {menuItem.title}
+                          {tNav(menuItem.title as any)}
                         </Link>
                       </li>
                     )
@@ -572,7 +635,7 @@ const Header = () => {
                         fill=''
                       />
                     </svg>
-                    Recently Viewed
+                    {t('recentlyViewed')}
                   </Link>
                 </li>
 
@@ -594,7 +657,7 @@ const Header = () => {
                         fill=''
                       />
                     </svg>
-                    Wishlist
+                    {t('wishlist')}
                   </Link>
                 </li>
               </ul>

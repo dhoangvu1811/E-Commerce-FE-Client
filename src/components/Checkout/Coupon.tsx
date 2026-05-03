@@ -4,6 +4,7 @@ import React, { type KeyboardEvent } from 'react'
 import { useAppDispatch, useAppSelector } from '@/redux/store'
 import { setVoucherCode, verifyVoucher, removeAppliedVoucher } from '@/redux/slices/voucherSlice'
 import { formatCurrency } from '@/utils/formatCurrency'
+import { useTranslations } from 'next-intl'
 
 interface CouponProps {
   
@@ -13,6 +14,7 @@ interface CouponProps {
 
 const Coupon = ({ subtotal }: CouponProps) => {
   const dispatch = useAppDispatch()
+  const t = useTranslations('CheckoutPage')
 
   const { voucherCode, appliedVoucher, verifying, error } = useAppSelector(state => state.voucherReducer)
 
@@ -43,7 +45,7 @@ const Coupon = ({ subtotal }: CouponProps) => {
   return (
     <div className='bg-white shadow-1 rounded-[10px] mt-7.5'>
       <div className='border-b border-gray-3 py-5 px-4 sm:px-8.5'>
-        <h3 className='font-medium text-xl text-dark'>Mã giảm giá</h3>
+        <h3 className='font-medium text-xl text-dark'>{t('voucherCode')}</h3>
       </div>
 
       <div className='py-6 px-4 sm:px-8.5'>
@@ -51,7 +53,7 @@ const Coupon = ({ subtotal }: CouponProps) => {
         <div className='flex gap-3'>
           <input
             type='text'
-            placeholder='Nhập mã giảm giá'
+            placeholder={t('enterVoucher')}
             value={voucherCode}
             onChange={e => dispatch(setVoucherCode(e.target.value.toUpperCase()))}
             onKeyDown={handleKeyDown}
@@ -67,7 +69,7 @@ const Coupon = ({ subtotal }: CouponProps) => {
               onClick={handleRemove}
               className='shrink-0 font-medium text-white bg-red py-2.5 px-5 rounded-md ease-out duration-200 hover:bg-red-dark whitespace-nowrap'
             >
-              Xóa
+              {t('remove')}
             </button>
           ) : (
             
@@ -96,10 +98,10 @@ const Coupon = ({ subtotal }: CouponProps) => {
                       d='M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z'
                     />
                   </svg>
-                  Đang kiểm tra...
+                  {t('verifying')}
                 </span>
               ) : (
-                'Áp dụng'
+                t('apply')
               )}
             </button>
           )}
@@ -130,12 +132,10 @@ const Coupon = ({ subtotal }: CouponProps) => {
                   clipRule='evenodd'
                 />
               </svg>
-              <span className='text-sm font-medium text-green'>
-                Áp dụng mã &quot;{appliedVoucher.voucher.code}&quot; thành công
-              </span>
+                {t('voucherApplied', { code: appliedVoucher.voucher.code })}
             </div>
             <p className='text-sm text-dark-5 ml-6'>
-              Giảm: <span className='font-semibold text-green'>- {formatCurrency(appliedVoucher.discount)}</span>
+              {t('discount')} <span className='font-semibold text-green'>- {formatCurrency(appliedVoucher.discount)}</span>
             </p>
             {appliedVoucher.voucher.description && (
               <p className='text-xs text-dark-5 ml-6 mt-0.5'>{appliedVoucher.voucher.description}</p>

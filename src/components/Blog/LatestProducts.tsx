@@ -1,15 +1,20 @@
 import React from 'react'
 
 import Image from 'next/image'
-import Link from 'next/link'
+
+import { useTranslations } from 'next-intl'
+
+import { Link } from '@/intl/navigation'
 
 import { formatCurrency } from '@/utils/formatCurrency'
 
 const LatestProducts = ({ products }) => {
+  const t = useTranslations('BlogSidebar')
+
   return (
     <div className='shadow-1 bg-white rounded-xl mt-7.5'>
       <div className='px-4 sm:px-6 py-4.5 border-b border-gray-3'>
-        <h2 className='font-medium text-lg text-dark'>Latest Products</h2>
+        <h2 className='font-medium text-lg text-dark'>{t('latestProducts')}</h2>
       </div>
 
       <div className='p-4 sm:p-6'>
@@ -31,7 +36,7 @@ const LatestProducts = ({ products }) => {
                   <Link href={`/shop-details/${product.slug}`}> {product.title} </Link>
                 </h3>
                 <p className='text-custom-sm'>
-                  Price: {formatCurrency(product.price)}
+                  {t('price')}: {formatCurrency(product.price)}
                 </p>
               </div>
             </div>

@@ -12,6 +12,7 @@ import {
 
 
 import { formatCurrency } from '@/utils/formatCurrency'
+import { useTranslations } from 'next-intl'
 
 interface OrderDetailsProps {
   orderItem: Order
@@ -37,19 +38,23 @@ const getStatusColor = (status: string) => {
 }
 
 const OrderDetails = ({ orderItem }: OrderDetailsProps) => {
+  const t = useTranslations('MyAccountPage')
+  const tStatus = useTranslations('OrderStatus')
+  const tPayment = useTranslations('PaymentStatus')
+  const tMethod = useTranslations('PaymentMethod')
   const formattedDate = orderItem.createdAt
     ? format(new Date(orderItem.createdAt), 'dd/MM/yyyy HH:mm')
     : 'N/A'
 
-  const statusLabel = ORDER_STATUS_NAMES[orderItem.status] || orderItem.status
+  const statusLabel = tStatus(orderItem.status)
 
   const paymentStatusLabel = orderItem.paymentStatus
-    ? PAYMENT_STATUS_NAMES[orderItem.paymentStatus]
+    ? tPayment(orderItem.paymentStatus)
     : 'N/A'
 
   const paymentMethodLabel =
     orderItem.payments?.[0]?.paymentMethod
-      ? PAYMENT_METHOD_NAMES[orderItem.payments[0].paymentMethod]
+      ? tMethod(orderItem.payments[0].paymentMethod)
       : 'N/A'
 
   return (
@@ -59,7 +64,7 @@ const OrderDetails = ({ orderItem }: OrderDetailsProps) => {
         <div className='flex justify-between items-center border-b border-gray-3 pb-4'>
           <div>
             <p className='text-lg font-medium text-dark'>
-              Đơn hàng #{orderItem.orderCode}
+              {t('orderTitleWithId', { id: orderItem.orderCode })}
             </p>
             <p className='text-sm text-gray-500'>{formattedDate}</p>
           </div>
@@ -72,7 +77,7 @@ const OrderDetails = ({ orderItem }: OrderDetailsProps) => {
 
         {/* Items */}
         <div className='flex flex-col gap-3'>
-          <p className='font-medium text-dark'>Sản phẩm</p>
+          <p className='font-medium text-dark'>{t('productTitle')}</p>
           {orderItem.items?.map((item, idx) => (
             <div key={idx} className='flex justify-between items-center'>
               <div className='flex items-center gap-3'>
@@ -106,29 +111,29 @@ const OrderDetails = ({ orderItem }: OrderDetailsProps) => {
         {/* Totals */}
         <div className='border-t border-gray-3 pt-4 mt-2'>
           <div className='flex justify-between text-sm mb-2'>
-            <span className='text-gray-500'>Tạm tính</span>
+            <span className='text-gray-500'>{t('subtotal')}</span>
             <span className='text-dark font-medium'>
               {formatCurrency(orderItem.totals.subtotal)}
             </span>
           </div>
           <div className='flex justify-between text-sm mb-2'>
-            <span className='text-gray-500'>Phí vận chuyển</span>
+            <span className='text-gray-500'>{t('shippingFee')}</span>
             <span className='text-dark font-medium'>
               {orderItem.totals.shippingFee > 0
                 ? formatCurrency(orderItem.totals.shippingFee)
-                : 'Miễn phí'}
+                : t('free')}
             </span>
           </div>
           {orderItem.totals.discount > 0 && (
             <div className='flex justify-between text-sm mb-2'>
-              <span className='text-gray-500'>Giảm giá</span>
+              <span className='text-gray-500'>{t('discount')}</span>
               <span className='text-red font-medium'>
                 -{formatCurrency(orderItem.totals.discount)}
               </span>
             </div>
           )}
           <div className='flex justify-between text-lg font-bold mt-2'>
-            <span className='text-dark'>Tổng thanh toán</span>
+            <span className='text-dark'>{t('totalPayment')}</span>
             <span className='text-dark'>
               {formatCurrency(orderItem.totals.payable)}
             </span>
@@ -138,7 +143,7 @@ const OrderDetails = ({ orderItem }: OrderDetailsProps) => {
         {/* Shipping Address */}
         {orderItem.shippingAddress && (
           <div className='border-t border-gray-3 pt-4 mt-2'>
-            <p className='font-medium text-dark mb-2'>Địa chỉ giao hàng</p>
+            <p className='font-medium text-dark mb-2'>{t('shippingAddress')}</p>
             <div className='text-sm text-gray-500'>
               <p className='font-medium text-dark-4'>
                 {orderItem.shippingAddress.name} —{' '}
@@ -156,13 +161,13 @@ const OrderDetails = ({ orderItem }: OrderDetailsProps) => {
 
         {/* Payment info */}
         <div className='border-t border-gray-3 pt-4 mt-2'>
-          <p className='font-medium text-dark mb-2'>Thanh toán</p>
+          <p className='font-medium text-dark mb-2'>{t('paymentTitle')}</p>
           <div className='flex justify-between text-sm'>
-            <span className='text-gray-500'>Phương thức</span>
+            <span className='text-gray-500'>{t('paymentMethod')}</span>
             <span className='text-dark'>{paymentMethodLabel}</span>
           </div>
           <div className='flex justify-between text-sm mt-1'>
-            <span className='text-gray-500'>Trạng thái</span>
+            <span className='text-gray-500'>{t('paymentStatus')}</span>
             <span className='text-dark'>{paymentStatusLabel}</span>
           </div>
         </div>
@@ -170,7 +175,7 @@ const OrderDetails = ({ orderItem }: OrderDetailsProps) => {
         {/* Voucher */}
         {orderItem.vouchers && orderItem.vouchers.length > 0 && (
           <div className='border-t border-gray-3 pt-4 mt-2'>
-            <p className='font-medium text-dark mb-2'>Mã giảm giá</p>
+            <p className='font-medium text-dark mb-2'>{t('voucherTitle')}</p>
             {orderItem.vouchers.map((v, idx) => (
               <div key={idx} className='flex justify-between text-sm'>
                 <span className='text-gray-500'>
