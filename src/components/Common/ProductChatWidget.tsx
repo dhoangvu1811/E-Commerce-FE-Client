@@ -47,10 +47,41 @@ const extractLastUserText = (messages: readonly ThreadMessage[]): string => {
   return ''
 }
 
-/* ─── Custom Send Button ─── */
-function CustomSendButton({ hasImage }: { hasImage: boolean }) {
+/* ─── Custom Send / Cancel Button ─── */
+function CustomSendButton({
+  hasImage,
+  isAiResponding,
+  onCancel
+}: {
+  hasImage: boolean
+  isAiResponding: boolean
+  onCancel: () => void
+}) {
   const composerRuntime = useComposerRuntime()
   const isEmpty = useComposer(s => !s.text.trim())
+
+  // Khi AI đang phản hồi → hiển thị nút Cancel
+  if (isAiResponding) {
+    return (
+      <button
+        type='button'
+        onClick={onCancel}
+        className='inline-flex h-10 w-10 items-center justify-center rounded-lg bg-red text-white transition hover:bg-red/80 animate-pulse'
+        aria-label='Huỷ yêu cầu'
+      >
+        <svg
+          xmlns='http://www.w3.org/2000/svg'
+          viewBox='0 0 24 24'
+          className='h-4 w-4'
+          fill='currentColor'
+          aria-hidden='true'
+        >
+          <rect x='6' y='6' width='12' height='12' rx='2' />
+        </svg>
+        <span className='sr-only'>Huỷ</span>
+      </button>
+    )
+  }
 
   const disabled = isEmpty && !hasImage
 
@@ -93,6 +124,9 @@ export default function ProductChatWidget({ productId }: ProductChatWidgetProps)
   const [open, setOpen] = useState(false)
   const [isAiResponding, setIsAiResponding] = useState(false)
 
+  // AbortController để huỷ request khi user click Cancel
+  const abortControllerRef = useRef<AbortController | null>(null)
+
   // Image attachment state
   const [imagePreview, setImagePreview] = useState<string | null>(null)
   const [selectedImageFile, setSelectedImageFile] = useState<File | null>(null)
@@ -127,6 +161,11 @@ export default function ProductChatWidget({ productId }: ProductChatWidgetProps)
     setSelectedImageFile(null)
   }, [])
 
+  const cancelRequest = useCallback(() => {
+    abortControllerRef.current?.abort()
+    abortControllerRef.current = null
+  }, [])
+
   const modelAdapter = useMemo<ChatModelAdapter>(
     () => ({
       async run({ messages, unstable_threadId }) {
@@ -150,6 +189,10 @@ export default function ProductChatWidget({ productId }: ProductChatWidgetProps)
         // Clear the attachment (file & preview state) after capturing references
         if (file) clearImage()
 
+        // Tạo AbortController mới cho mỗi request
+        const controller = new AbortController()
+        abortControllerRef.current = controller
+
         try {
           const response = await aiChatService.send(
             {
@@ -158,7 +201,8 @@ export default function ProductChatWidget({ productId }: ProductChatWidgetProps)
               locale: 'vi',
               conversationId: unstable_threadId
             },
-            file || undefined
+            file || undefined,
+            controller.signal
           )
 
           const replyText = response.data?.reply?.trim() || 'Mình chưa có câu trả lời phù hợp lúc này.'
@@ -167,6 +211,13 @@ export default function ProductChatWidget({ productId }: ProductChatWidgetProps)
             content: [{ type: 'text', text: replyText }]
           }
         } catch (error) {
+          // Kiểm tra user đã huỷ request (qua signal hoặc error type từ axios)
+          if (controller.signal.aborted || (error && (error as any).name === 'CanceledError')) {
+            return {
+              content: [{ type: 'text', text: 'Đã huỷ yêu cầu. Vui lòng gửi câu hỏi mới.' }]
+            }
+          }
+
           const messageText =
             error && typeof error === 'object' && 'response' in error
               ? String((error as any).response?.data?.message || '')
@@ -176,7 +227,11 @@ export default function ProductChatWidget({ productId }: ProductChatWidgetProps)
             content: [{ type: 'text', text: messageText || 'Xin lỗi, hệ thống tư vấn đang bận. Bạn thử lại sau vài giây nhé.' }]
           }
         } finally {
-          setIsAiResponding(false)
+          abortControllerRef.current = null
+          // Delay tắt trạng thái responding để @assistant-ui/react kịp cập nhật nội dung trả về
+          setTimeout(() => {
+            setIsAiResponding(false)
+          }, 150)
         }
       }
     }),
@@ -353,10 +408,18 @@ export default function ProductChatWidget({ productId }: ProductChatWidgetProps)
                                         loading='lazy'
                                       />
                                     </a>
-                                  )
+                                  ),
+                                  table: ({ node, ...props }) => (
+                                    <div className='w-full overflow-x-auto my-3'>
+                                      <table {...props} className='w-full border-collapse border border-stroke text-left text-sm dark:border-strokedark' />
+                                    </div>
+                                  ),
+                                  thead: ({ node, ...props }) => <thead {...props} className='bg-gray-2 dark:bg-meta-4' />,
+                                  th: ({ node, ...props }) => <th {...props} className='border border-stroke px-3 py-2 font-semibold text-dark dark:border-strokedark dark:text-white' />,
+                                  td: ({ node, ...props }) => <td {...props} className='border border-stroke px-3 py-2 dark:border-strokedark' />,
                                 }}
                               >
-                                {assistantText}
+                                {assistantText || 'Không có nội dung phản hồi.'}
                               </ReactMarkdown>
                             )}
                           </div>
@@ -449,7 +512,11 @@ export default function ProductChatWidget({ productId }: ProductChatWidgetProps)
                 />
 
                 {/* Custom send button: enabled when has text OR image */}
-                <CustomSendButton hasImage={!!selectedImageFile} />
+                <CustomSendButton
+                  hasImage={!!selectedImageFile}
+                  isAiResponding={isAiResponding}
+                  onCancel={cancelRequest}
+                />
               </ComposerPrimitive.Root>
 
               <p className='mt-2 px-1 text-center text-[11px] text-body/75 dark:text-bodydark/75'>
