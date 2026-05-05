@@ -8,7 +8,7 @@ export const aiChatService = {
    * Unified chat: gửi text + optional image trong 1 request duy nhất.
    * Commerce-Api sẽ orchestrate image search (nếu có) → gom context → n8n AI Agent.
    */
-  send: async (payload: AiChatRequest, imageFile?: File) => {
+  send: async (payload: AiChatRequest, imageFile?: File, signal?: AbortSignal) => {
     if (imageFile) {
       // Multipart request khi có ảnh
       const formData = new FormData()
@@ -23,7 +23,8 @@ export const aiChatService = {
         formData,
         {
           headers: { 'Content-Type': 'multipart/form-data' },
-          timeout: AI_CHAT_REQUEST_TIMEOUT_MS
+          timeout: AI_CHAT_REQUEST_TIMEOUT_MS,
+          signal
         }
       )
 
@@ -35,7 +36,8 @@ export const aiChatService = {
       API_ENDPOINTS.AI_CHAT.ROOT,
       payload,
       {
-        timeout: AI_CHAT_REQUEST_TIMEOUT_MS
+        timeout: AI_CHAT_REQUEST_TIMEOUT_MS,
+        signal
       }
     )
 

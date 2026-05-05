@@ -45,6 +45,7 @@
     "react-markdown": "^10.1.0",
     "react-range-slider-input": "^3.0.7",
     "react-redux": "^9.2.0",
+    "rehype-raw": "^7.0.0",
     "remark-gfm": "^4.0.1",
     "socket.io-client": "^4.8.3",
     "swiper": "^10.2.0",

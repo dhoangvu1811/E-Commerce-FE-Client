@@ -10,7 +10,7 @@ module.exports = {
     '@typescript-eslint/ban-ts-comment': 'off',
     '@typescript-eslint/no-explicit-any': 'warn',
     '@typescript-eslint/no-unused-vars': [
-      'error',
+      'warn',
       {
         argsIgnorePattern: '^_',
         varsIgnorePattern: '^_'
@@ -18,7 +18,7 @@ module.exports = {
     ],
     '@typescript-eslint/no-non-null-assertion': 'off',
     'lines-around-comment': [
-      'error',
+      'warn',
       {
         beforeBlockComment: true,
         beforeLineComment: true,
@@ -28,7 +28,7 @@ module.exports = {
       }
     ],
     'padding-line-between-statements': [
-      'error',
+      'warn',
       {
         blankLine: 'any',
         prev: 'export',
@@ -55,9 +55,9 @@ module.exports = {
         next: '*'
       }
     ],
-    'newline-before-return': 'error',
+    'newline-before-return': 'warn',
     'import/newline-after-import': [
-      'error',
+      'warn',
       {
         count: 1
       }

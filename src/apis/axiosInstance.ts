@@ -176,8 +176,8 @@ axiosInstance.interceptors.response.use(
     const errorMessage =
       error.response?.data?.message || 'Đã xảy ra lỗi. Vui lòng thử lại.'
 
-    // Không show toast cho lỗi 410 (đã xử lý refresh token)
-    if (error.response?.status !== 410) {
+    // Không show toast cho lỗi 410 (đã xử lý refresh token) và lỗi do người dùng chủ động huỷ (Cancel)
+    if (error.response?.status !== 410 && !axios.isCancel(error)) {
       toast.error(errorMessage)
     }
 
