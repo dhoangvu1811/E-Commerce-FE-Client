@@ -251,12 +251,12 @@ export default function ProductChatWidget({ productId }: ProductChatWidgetProps)
 
 
   return (
-    <div className='fixed right-4 z-[1000] pointer-events-none bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] sm:bottom-6 sm:right-6'>
+    <div className='fixed right-4 z-[99999] pointer-events-none bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] sm:bottom-6 sm:right-6'>
       <div
         role='dialog'
         aria-labelledby={panelId}
         aria-hidden={!open}
-        className={`absolute bottom-[calc(100%+0.9rem)] right-0 flex h-[min(76dvh,42rem)] max-h-[calc(100dvh-7.5rem)] w-[min(calc(100vw-1rem),26rem)] origin-bottom-right flex-col overflow-hidden rounded-[1.25rem] border border-blue/20 bg-white shadow-[0_24px_70px_rgba(20,33,96,0.26)] transition-all duration-200 sm:h-[min(78vh,42rem)] dark:border-strokedark dark:bg-boxdark ${panelVisibilityClass} ${panelInteractionClass}`}
+        className={`absolute bottom-[calc(100%+0.9rem)] right-0 flex h-[min(76dvh,42rem)] max-h-[calc(100dvh-10rem)] w-[min(calc(100vw-1rem),26rem)] origin-bottom-right flex-col overflow-hidden rounded-[1.25rem] border border-blue/20 bg-white shadow-[0_24px_70px_rgba(20,33,96,0.26)] transition-all duration-200 sm:h-[min(78vh,42rem)] dark:border-strokedark dark:bg-boxdark ${panelVisibilityClass} ${panelInteractionClass}`}
       >
         <AssistantRuntimeProvider runtime={runtime}>
           <ThreadPrimitive.Root className='relative flex h-full min-h-0 flex-col bg-[radial-gradient(circle_at_top_right,rgba(60,80,224,0.10),transparent_45%),linear-gradient(to_bottom,#ffffff,#f7f9ff)] dark:bg-boxdark'>
@@ -269,7 +269,7 @@ export default function ProductChatWidget({ productId }: ProductChatWidgetProps)
                   </h2>
                 </div>
                 <p className='mt-1 truncate text-[11px] text-body dark:text-bodydark'>
-                  Gợi ý theo dữ liệu cửa hàng theo ngữ cảnh chat
+                  Nhận ngay gợi ý sản phẩm phù hợp nhất với nhu cầu của bạn.
                 </p>
               </div>
 

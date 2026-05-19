@@ -1,5 +1,5 @@
 'use client'
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 
 import Image from 'next/image'
 
@@ -42,6 +42,26 @@ const Header = () => {
   const [navigationOpen, setNavigationOpen] = useState(false)
   const [stickyMenu, setStickyMenu] = useState(false)
   const { openCartModal } = useCartModalContext()
+
+  const navRef = useRef<HTMLDivElement>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    const clickHandler = ({ target }: MouseEvent) => {
+      if (!navigationOpen) return
+      if (
+        !navRef.current ||
+        !triggerRef.current ||
+        navRef.current.contains(target as Node) ||
+        triggerRef.current.contains(target as Node)
+      ) {
+        return
+      }
+      setNavigationOpen(false)
+    }
+    document.addEventListener('mousedown', clickHandler)
+    return () => document.removeEventListener('mousedown', clickHandler)
+  }, [navigationOpen])
 
   const dispatch = useAppDispatch()
   const { categories } = useAppSelector((state) => state.categoriesReducer)
@@ -523,6 +543,7 @@ const Header = () => {
 
               {/* <!-- Hamburger Toggle BTN --> */}
               <button
+                ref={triggerRef}
                 id='Toggle'
                 aria-label='Toggler'
                 className='xl:hidden block'
@@ -573,6 +594,7 @@ const Header = () => {
           <div className='flex items-center justify-between'>
             {/* <!--=== Main Nav Start ===--> */}
             <div
+              ref={navRef}
               className={`w-[288px] absolute right-4 top-full xl:static xl:w-auto h-0 xl:h-auto invisible xl:visible xl:flex items-center justify-between ${
                 navigationOpen &&
                 `!visible bg-white shadow-lg border border-gray-3 !h-auto max-h-[400px] overflow-y-scroll rounded-md p-5`
