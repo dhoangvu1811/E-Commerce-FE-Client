@@ -119,6 +119,35 @@ function CustomSendButton({
   )
 }
 
+function CustomComposerInput({ selectedImageFile }: { selectedImageFile: File | null }) {
+  const composerRuntime = useComposerRuntime()
+
+  return (
+    <ComposerPrimitive.Input
+      placeholder={selectedImageFile ? 'Nhập mô tả thêm hoặc nhấn Gửi...' : 'Nhập câu hỏi về sản phẩm...'}
+      rows={1}
+      maxRows={5}
+      submitMode='enter'
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          const text = e.currentTarget.value
+
+          if (!text.trim() && selectedImageFile) {
+            e.preventDefault()
+            composerRuntime.setText('📷 Tìm sản phẩm tương tự bằng ảnh')
+
+            // Delay to let the state update before sending
+            setTimeout(() => {
+              composerRuntime.send()
+            }, 50)
+          }
+        }
+      }}
+      className='min-h-[2.5rem] flex-1 resize-none bg-transparent px-2 py-1.5 text-sm text-dark outline-none placeholder:text-body/70 dark:text-white dark:placeholder:text-bodydark'
+    />
+  )
+}
+
 export default function ProductChatWidget({ productId }: ProductChatWidgetProps) {
   const panelId = useId()
   const [open, setOpen] = useState(false)
@@ -181,13 +210,18 @@ export default function ProductChatWidget({ productId }: ProductChatWidgetProps)
 
         setIsAiResponding(true)
 
-        // Save the preview URL keyed by user message text
-        if (currentPreview && message) {
-          sentImagesMapRef.current.set(message, currentPreview)
+        const lastUserMessage = [...messages].reverse().find(msg => msg.role === 'user')
+
+        // Save the preview URL keyed by message id
+        if (currentPreview && lastUserMessage?.id) {
+          sentImagesMapRef.current.set(lastUserMessage.id, currentPreview)
         }
 
         // Clear the attachment (file & preview state) after capturing references
         if (file) clearImage()
+
+        // Phân tách text placeholder để gửi message rỗng sang API
+        const apiMessage = message === '📷 Tìm sản phẩm tương tự bằng ảnh' ? '' : message
 
         // Tạo AbortController mới cho mỗi request
         const controller = new AbortController()
@@ -196,7 +230,7 @@ export default function ProductChatWidget({ productId }: ProductChatWidgetProps)
         try {
           const response = await aiChatService.send(
             {
-              message: message || '',
+              message: apiMessage || '',
               productId,
               locale: 'vi',
               conversationId: unstable_threadId
@@ -317,11 +351,8 @@ export default function ProductChatWidget({ productId }: ProductChatWidgetProps)
                 {({ message }) => {
                   const isUser = message.role === 'user'
 
-                  // Look up sent image by user message text
-                  const userText = isUser
-                    ? message.content.filter(isTextPart).map(p => p.text.trim()).filter(Boolean).join('\n')
-                    : ''
-                  const sentImageUrl = isUser ? sentImagesMapRef.current.get(userText) : undefined
+                  // Look up sent image by message id
+                  const sentImageUrl = isUser ? sentImagesMapRef.current.get(message.id) : undefined
 
                   const assistantText = message.content
                     .filter(isTextPart)
@@ -503,13 +534,7 @@ export default function ProductChatWidget({ productId }: ProductChatWidgetProps)
                   </svg>
                 </button>
 
-                <ComposerPrimitive.Input
-                  placeholder={selectedImageFile ? 'Nhập mô tả thêm hoặc nhấn Gửi...' : 'Nhập câu hỏi về sản phẩm...'}
-                  rows={1}
-                  maxRows={5}
-                  submitMode='enter'
-                  className='min-h-[2.5rem] flex-1 resize-none bg-transparent px-2 py-1.5 text-sm text-dark outline-none placeholder:text-body/70 dark:text-white dark:placeholder:text-bodydark'
-                />
+                <CustomComposerInput selectedImageFile={selectedImageFile} />
 
                 {/* Custom send button: enabled when has text OR image */}
                 <CustomSendButton
