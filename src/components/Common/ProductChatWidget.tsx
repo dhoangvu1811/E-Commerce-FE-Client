@@ -156,6 +156,12 @@ export default function ProductChatWidget({ productId }: ProductChatWidgetProps)
   // AbortController để huỷ request khi user click Cancel
   const abortControllerRef = useRef<AbortController | null>(null)
 
+  // Stable local conversation ID to persist session tracking if unstable_threadId is undefined
+  const localConversationIdRef = useRef<string>('')
+  if (!localConversationIdRef.current) {
+    localConversationIdRef.current = `conv_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
+  }
+
   // Image attachment state
   const [imagePreview, setImagePreview] = useState<string | null>(null)
   const [selectedImageFile, setSelectedImageFile] = useState<File | null>(null)
@@ -233,7 +239,7 @@ export default function ProductChatWidget({ productId }: ProductChatWidgetProps)
               message: apiMessage || '',
               productId,
               locale: 'vi',
-              conversationId: unstable_threadId
+              conversationId: unstable_threadId || localConversationIdRef.current
             },
             file || undefined,
             controller.signal
