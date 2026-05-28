@@ -201,12 +201,19 @@ export default function ProductChatWidget({ productId }: ProductChatWidgetProps)
     abortControllerRef.current = null
   }, [])
 
+  // Sync image state vào ref để modelAdapter đọc giá trị mới nhất
+  // mà không cần nằm trong useMemo dependency (tránh recreate adapter → reset thread)
+  const selectedImageFileRef = useRef<File | null>(null)
+  const imagePreviewRef = useRef<string | null>(null)
+  selectedImageFileRef.current = selectedImageFile
+  imagePreviewRef.current = imagePreview
+
   const modelAdapter = useMemo<ChatModelAdapter>(
     () => ({
       async run({ messages, unstable_threadId }) {
         const message = extractLastUserText(messages)
-        const file = selectedImageFile
-        const currentPreview = imagePreview
+        const file = selectedImageFileRef.current
+        const currentPreview = imagePreviewRef.current
 
         if (!message && !file) {
           return {
@@ -239,7 +246,7 @@ export default function ProductChatWidget({ productId }: ProductChatWidgetProps)
               message: apiMessage || '',
               productId,
               locale: 'vi',
-              conversationId: unstable_threadId || localConversationIdRef.current
+              conversationId: localConversationIdRef.current
             },
             file || undefined,
             controller.signal
@@ -275,7 +282,7 @@ export default function ProductChatWidget({ productId }: ProductChatWidgetProps)
         }
       }
     }),
-    [productId, selectedImageFile, imagePreview, clearImage]
+    [productId, clearImage]
   )
 
   const runtime = useLocalRuntime(modelAdapter)
