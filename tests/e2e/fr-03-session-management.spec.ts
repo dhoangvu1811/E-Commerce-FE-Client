@@ -300,7 +300,7 @@ test.describe('FR-03 Session Management E2E', () => {
       .filter({ has: page.getByRole('heading', { name: 'Active Sessions' }) })
       .first()
 
-    await sessionsPanel.getByRole('button', { name: 'Làm mới' }).click()
+    await sessionsPanel.getByRole('button', { name: 'Refresh', exact: true }).click()
 
     await expect.poll(() => mySessionsCalls, { timeout: 10000 }).toBeGreaterThan(1)
     await expect(page.getByText('IP: 192.0.2.45')).toBeVisible()

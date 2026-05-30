@@ -99,7 +99,7 @@ test.describe('FR-01 Authentication E2E', () => {
     await page.getByLabel('Email Address *').fill('automation.user@example.com')
     await page.locator('#password').fill('Password123')
     await page.locator('#confirmPassword').fill('Password123')
-    await page.getByRole('button', { name: 'Create Account' }).click()
+    await page.getByRole('button', { name: 'Sign Up', exact: true }).click()
 
     await expect(page).toHaveURL(/\/signin$/)
     expect(registerPayload?.email).toBe('automation.user@example.com')
@@ -108,18 +108,28 @@ test.describe('FR-01 Authentication E2E', () => {
   test('AC-02 - Dang nhap thanh cong va vao trang chu', async ({ page }) => {
     let loginCalls = 0
 
+    let isLoggedIn = false
     await mockCartAndWishlist(page)
 
     await page.route(/\/users\/me(?:\?.*)?$/i, async route => {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: json(ok(authUser, 'Lay thong tin nguoi dung hien tai thanh cong'))
-      })
+      if (!isLoggedIn) {
+        await route.fulfill({
+          status: 401,
+          contentType: 'application/json',
+          body: json({ code: 401, message: 'Unauthorized' })
+        })
+      } else {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: json(ok(authUser, 'Lay thong tin nguoi dung hien tai thanh cong'))
+        })
+      }
     })
 
     await page.route(/\/users\/login(?:\?.*)?$/i, async route => {
       loginCalls += 1
+      isLoggedIn = true
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -131,10 +141,10 @@ test.describe('FR-01 Authentication E2E', () => {
 
     await page.getByLabel('Email').fill(authUser.email)
     await page.getByLabel('Password').fill('Password123')
-    await page.getByRole('button', { name: 'Sign in to account' }).click()
+    await page.getByRole('button', { name: 'Sign In', exact: true }).click()
 
     await expect.poll(() => loginCalls, { timeout: 10000 }).toBeGreaterThan(0)
-    await expect(page).toHaveURL(/\/$/, { timeout: 15000 })
+    await expect(page).toHaveURL(/\/(en|vi)?\/?$/, { timeout: 15000 })
   })
 
   test('AC-03 - OAuth success callback fetch profile va vao My Account', async ({ page }) => {
@@ -194,10 +204,12 @@ test.describe('FR-01 Authentication E2E', () => {
     let loginCalls = 0
     let logoutCalls = 0
 
+    let isLoggedIn = false
     await mockCartAndWishlist(page)
 
     await page.route(/\/users\/login(?:\?.*)?$/i, async route => {
       loginCalls += 1
+      isLoggedIn = true
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -206,15 +218,24 @@ test.describe('FR-01 Authentication E2E', () => {
     })
 
     await page.route(/\/users\/me(?:\?.*)?$/i, async route => {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: json(ok(authUser, 'Lay thong tin nguoi dung hien tai thanh cong'))
-      })
+      if (!isLoggedIn) {
+        await route.fulfill({
+          status: 401,
+          contentType: 'application/json',
+          body: json({ code: 401, message: 'Unauthorized' })
+        })
+      } else {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: json(ok(authUser, 'Lay thong tin nguoi dung hien tai thanh cong'))
+        })
+      }
     })
 
     await page.route(/\/users\/logout(?:\?.*)?$/i, async route => {
       logoutCalls += 1
+      isLoggedIn = false
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -223,19 +244,28 @@ test.describe('FR-01 Authentication E2E', () => {
     })
 
     await page.goto('/signin')
+    // Chờ trang signin và header guest được hydrate xong
+    await page.waitForSelector('[data-guest-hydrated="true"]')
 
     await page.getByLabel('Email').fill(authUser.email)
     await page.getByLabel('Password').fill('Password123')
-    await page.getByRole('button', { name: 'Sign in to account' }).click()
+    await page.getByRole('button', { name: 'Sign In', exact: true }).click()
 
     await expect.poll(() => loginCalls, { timeout: 10000 }).toBeGreaterThan(0)
-    await expect(page).toHaveURL(/\/$/, { timeout: 15000 })
+    await expect(page).toHaveURL(/\/(en|vi)?\/?$/, { timeout: 15000 })
 
-    await page.locator('button[title="Logout"]').click()
+    // Chờ trang chủ và header auth được hydrate xong
+    await page.waitForSelector('[data-auth-hydrated="true"]')
+
+    // Reset logoutCalls to 0 so we only track the logout triggered by clicking the button
+    logoutCalls = 0
+
+    await page.getByTestId('logout-btn').click()
     await expect.poll(() => logoutCalls, { timeout: 10000 }).toBeGreaterThan(0)
 
-    await expect(page).toHaveURL(/\/$/, { timeout: 10000 })
-    await expect(page.getByRole('link', { name: /account\s*Sign In/i })).toBeVisible()
+    // Chờ header quay về trạng thái guest sau khi logout thành công
+    await page.waitForSelector('[data-guest-hydrated="true"]', { timeout: 10000 })
+    await expect(page).toHaveURL(/\/(en|vi)?\/?$/, { timeout: 10000 })
   })
 
   test('AC-05 - Tu dong refresh token khi users/me tra ve 410', async ({ page }) => {
