@@ -73,10 +73,10 @@ test.describe('FR-02 Account Verification and Password Recovery E2E', () => {
     await page.goto('/resend-verification')
 
     await page.getByLabel('Email Address *').fill('verify.user@example.com')
-    await page.getByRole('button', { name: 'Send Verification Email' }).click()
+    await page.getByRole('button', { name: 'Resend Email', exact: true }).click()
 
     await expect.poll(() => sendCalls, { timeout: 10000 }).toBeGreaterThan(0)
-    await expect(page.getByRole('heading', { name: 'Email Sent!' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Email Sent', exact: true })).toBeVisible()
   })
 
   test('AC-02 - Verify account thanh cong va redirect ve Signin', async ({ page }) => {
@@ -104,7 +104,7 @@ test.describe('FR-02 Account Verification and Password Recovery E2E', () => {
 
     await page.goto('/verify-account?email=verify.user%40example.com&token=valid-token')
 
-    await expect(page.getByRole('heading', { name: 'Verification Successful!' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Verification Successful', exact: true })).toBeVisible()
     await expect.poll(() => verifyCalls, { timeout: 10000 }).toBeGreaterThan(0)
     await expect(page).toHaveURL(/\/signin$/, { timeout: 12000 })
   })
@@ -147,7 +147,7 @@ test.describe('FR-02 Account Verification and Password Recovery E2E', () => {
     await page.goto('/forgot-password')
 
     await page.getByLabel('Email Address *').fill('recover.user@example.com')
-    await page.getByRole('button', { name: 'Send Reset Link' }).click()
+    await page.getByRole('button', { name: 'Send Link', exact: true }).click()
 
     await expect.poll(() => forgotCalls, { timeout: 10000 }).toBeGreaterThan(0)
     await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible()
@@ -183,10 +183,10 @@ test.describe('FR-02 Account Verification and Password Recovery E2E', () => {
     await page.goto('/reset-password')
 
     await expect(
-      page.getByText('Link đặt lại mật khẩu không hợp lệ hoặc thiếu thông tin.')
+      page.getByText('Invalid or expired password reset link.', { exact: true })
     ).toBeVisible()
 
-    await page.getByRole('link', { name: 'Yêu cầu link mới' }).click()
+    await page.getByRole('link', { name: 'Request a new link', exact: true }).click()
     await expect(page).toHaveURL(/\/forgot-password$/)
   })
 })

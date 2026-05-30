@@ -42,6 +42,11 @@ const Header = () => {
   const [navigationOpen, setNavigationOpen] = useState(false)
   const [stickyMenu, setStickyMenu] = useState(false)
   const { openCartModal } = useCartModalContext()
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   const navRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -70,6 +75,18 @@ const Header = () => {
   const totalPrice = useSelector(selectTotalPrice)
   const wishlistCount = useAppSelector(selectWishlistCount)
   const { unreadCount } = useAppSelector((state) => state.notificationReducer)
+
+  const [authHydrated, setAuthHydrated] = useState(false)
+
+  useEffect(() => {
+    if (!mounted) return
+    setAuthHydrated(false)
+    const timer = setTimeout(() => {
+      setAuthHydrated(true)
+    }, 100)
+
+    return () => clearTimeout(timer)
+  }, [isAuthenticated, mounted])
 
   useEffect(() => {
     dispatch(fetchCategories(undefined))
@@ -166,6 +183,7 @@ const Header = () => {
 
   return (
     <header
+      data-hydrated={mounted ? "true" : "false"}
       className={`fixed left-0 top-0 w-full z-9999 bg-white transition-all ease-in-out duration-300 ${
         stickyMenu && 'shadow'
       }`}
@@ -335,7 +353,7 @@ const Header = () => {
             <div className='flex w-full lg:w-auto justify-between items-center gap-5 xl:gap-3'>
               <div className='flex items-center gap-5 xl:gap-3'>
                 {isAuthenticated ? (
-                  <div className='flex items-center gap-4'>
+                  <div className='flex items-center gap-4' data-auth-hydrated={authHydrated ? "true" : "false"}>
                     <Link
                       href='/my-account'
                       className='flex items-center gap-2.5'
@@ -368,6 +386,7 @@ const Header = () => {
                       onClick={handleLogout}
                       className='text-dark hover:text-red ease-out duration-200'
                       title={t('logout')}
+                      data-testid='logout-btn'
                     >
                       <svg
                         width='24'
@@ -394,7 +413,7 @@ const Header = () => {
                     </button>
                   </div>
                 ) : (
-                  <Link href='/signin' className='flex items-center gap-2.5'>
+                  <Link href='/signin' className='flex items-center gap-2.5' data-guest-hydrated={authHydrated ? "true" : "false"}>
                     <svg
                       width='24'
                       height='24'
