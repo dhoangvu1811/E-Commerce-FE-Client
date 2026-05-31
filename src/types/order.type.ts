@@ -107,6 +107,7 @@ export interface Order {
   paymentStatus?: PaymentStatus
   payments: Payment[]
   logs: LogEntry[]
+  cancelReason?: string | null
   
   deliveredAt: string | null
   createdAt: string

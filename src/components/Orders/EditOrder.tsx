@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 
 import toast from "react-hot-toast";
 
@@ -17,11 +17,13 @@ const EditOrder = ({ order, toggleModal }: EditOrderProps) => {
   const dispatch = useAppDispatch();
   const { cancelling } = useAppSelector((state) => state.orderReducer);
   const t = useTranslations("MyAccountPage");
+  const [cancelReason, setCancelReason] = useState("");
 
   const handleCancel = async () => {
     try {
-      await dispatch(cancelOrder(order.id)).unwrap();
+      await dispatch(cancelOrder({ id: order.id, cancelReason: cancelReason.trim() || undefined })).unwrap();
       toast.success(t('cancelSuccess'));
+      setCancelReason("");
       toggleModal(false);
     } catch (error: any) {
       toast.error(error || t('cancelFailed'));
@@ -59,10 +61,32 @@ const EditOrder = ({ order, toggleModal }: EditOrderProps) => {
         {t('cancelConfirmMsg', { id: order.orderCode })}
       </p>
 
+      <div className="mb-6">
+        <label htmlFor="cancelReason" className="block text-sm font-medium text-gray-700 mb-2">
+          {t('cancelReasonLabel')}
+        </label>
+        <textarea
+          id="cancelReason"
+          rows={3}
+          className="w-full rounded-[10px] border border-gray-3 px-4 py-3 text-custom-sm focus:border-primary focus:outline-none resize-none"
+          placeholder={t('cancelReasonPlaceholder')}
+          value={cancelReason}
+          onChange={(e) => setCancelReason(e.target.value.slice(0, 500))}
+          maxLength={500}
+          disabled={cancelling}
+        />
+        <p className="text-xs text-gray-500 mt-1 text-right">
+          {t('cancelReasonCounter', { count: cancelReason.length })}
+        </p>
+      </div>
+
       <div className="flex gap-4 justify-center">
         <button
           className="rounded-[10px] border border-gray-3 bg-gray-1 py-3.5 px-5 text-custom-sm hover:bg-gray-2 transition"
-          onClick={() => toggleModal(false)}
+          onClick={() => {
+            setCancelReason("");
+            toggleModal(false);
+          }}
           disabled={cancelling}
         >
           {t('goBack')}
@@ -71,7 +95,7 @@ const EditOrder = ({ order, toggleModal }: EditOrderProps) => {
         <button
           className="rounded-[10px] border border-red bg-red text-white py-3.5 px-5 text-custom-sm hover:bg-red-dark transition disabled:opacity-50"
           onClick={handleCancel}
-          disabled={cancelling}
+          disabled={cancelling || cancelReason.trim().length < 5 || cancelReason.length > 500}
         >
           {cancelling ? t('processing') : t('confirmCancel')}
         </button>

@@ -75,6 +75,14 @@ const OrderDetails = ({ orderItem }: OrderDetailsProps) => {
           </span>
         </div>
 
+        {/* Cancel Reason */}
+        {orderItem.status === 'CANCELLED' && orderItem.cancelReason && (
+          <div className='bg-red-light-6 text-red text-sm p-4 rounded-lg flex flex-col gap-1 border border-red/10'>
+            <p className='font-semibold'>{t('cancelReasonTitle')}</p>
+            <p className='italic'>"{orderItem.cancelReason}"</p>
+          </div>
+        )}
+
         {/* Items */}
         <div className='flex flex-col gap-3'>
           <p className='font-medium text-dark'>{t('productTitle')}</p>

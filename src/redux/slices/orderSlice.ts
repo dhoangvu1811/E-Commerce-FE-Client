@@ -89,12 +89,11 @@ return response.data.data
 
 export const cancelOrder = createAsyncThunk(
   'orders/cancelOrder',
-  async (id: number | string, { rejectWithValue }) => {
+  async ({ id, cancelReason }: { id: number | string; cancelReason?: string }, { rejectWithValue }) => {
     try {
-      const response = await orderService.cancelOrder(id)
+      const response = await orderService.cancelOrder(id, cancelReason)
 
-      
-return response.data.data
+      return response.data.data
     } catch (error: any) {
       return rejectWithValue(
         error.response?.data?.message || 'Không thể hủy đơn hàng'
