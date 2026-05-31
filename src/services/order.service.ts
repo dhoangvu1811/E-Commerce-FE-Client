@@ -28,9 +28,10 @@ export const orderService = {
     )
   },
 
-  cancelOrder: async (id: number | string) => {
+  cancelOrder: async (id: number | string, cancelReason?: string) => {
     return await axiosInstance.post<ApiResponse<Order>>(
-      API_ENDPOINTS.ORDERS.CANCEL(id)
+      API_ENDPOINTS.ORDERS.CANCEL(id),
+      { cancelReason }
     )
   }
 }
