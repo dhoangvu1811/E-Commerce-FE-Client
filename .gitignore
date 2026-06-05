@@ -47,3 +47,7 @@ playwright-report/
 test-results/
 playwright/.cache/
 GEMINI.md
+
+# CodeGraph
+.codegraph/
+
