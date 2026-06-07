@@ -282,26 +282,54 @@ function ChatMessageItem({
 
         {/* Timestamp & Copy Button */}
         <div className={`flex items-center gap-2 px-1 text-[10px] text-body/70 dark:text-bodydark/70 ${isUser ? 'justify-end' : 'justify-start'}`}>
-          {timeString && <span>{timeString}</span>}
-          {!isUser && assistantText && !showTypingAnimation && (
-            <button
-              type='button'
-              onClick={handleCopy}
-              className='flex items-center gap-1 transition hover:text-blue dark:hover:text-blue'
-              title='Copy tin nhắn'
-            >
-              {copied ? (
-                <>
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-3 w-3 text-green"><path d="M20 6 9 17l-5-5"/></svg>
-                  <span className="text-green">Đã copy</span>
-                </>
-              ) : (
-                <>
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-3 w-3"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-                  <span>Copy</span>
-                </>
+          {isUser ? (
+            <>
+              {assistantText && !showTypingAnimation && (
+                <button
+                  type='button'
+                  onClick={handleCopy}
+                  className='flex items-center gap-1 transition hover:text-blue dark:hover:text-blue'
+                  title='Copy tin nhắn'
+                >
+                  {copied ? (
+                    <>
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-3 w-3 text-green"><path d="M20 6 9 17l-5-5"/></svg>
+                      <span className="text-green">Đã copy</span>
+                    </>
+                  ) : (
+                    <>
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-3 w-3"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                      <span>Copy</span>
+                    </>
+                  )}
+                </button>
               )}
-            </button>
+              {timeString && <span>{timeString}</span>}
+            </>
+          ) : (
+            <>
+              {timeString && <span>{timeString}</span>}
+              {assistantText && !showTypingAnimation && (
+                <button
+                  type='button'
+                  onClick={handleCopy}
+                  className='flex items-center gap-1 transition hover:text-blue dark:hover:text-blue'
+                  title='Copy tin nhắn'
+                >
+                  {copied ? (
+                    <>
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-3 w-3 text-green"><path d="M20 6 9 17l-5-5"/></svg>
+                      <span className="text-green">Đã copy</span>
+                    </>
+                  ) : (
+                    <>
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-3 w-3"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                      <span>Copy</span>
+                    </>
+                  )}
+                </button>
+              )}
+            </>
           )}
         </div>
       </div>
