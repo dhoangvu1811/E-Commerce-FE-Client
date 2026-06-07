@@ -24,8 +24,13 @@ type ProductChatWidgetProps = {
   productId?: number
 }
 
-const isTextPart = (part: any): part is { type: 'text'; text: string } => {
-  return part?.type === 'text' && typeof part?.text === 'string'
+const isTextPart = (part: unknown): part is { type: 'text'; text: string } => {
+  return (
+    typeof part === 'object' &&
+    part !== null &&
+    (part as Record<string, unknown>).type === 'text' &&
+    typeof (part as Record<string, unknown>).text === 'string'
+  )
 }
 
 const extractLastUserText = (messages: readonly ThreadMessage[]): string => {
@@ -90,6 +95,7 @@ function CustomSendButton({
       // Inject placeholder text so the library creates a valid user message
       composerRuntime.setText('📷 Tìm sản phẩm tương tự bằng ảnh')
     }
+
     composerRuntime.send()
   }
 
@@ -148,6 +154,161 @@ function CustomComposerInput({ selectedImageFile }: { selectedImageFile: File | 
   )
 }
 
+/* ─── Chat Message Item ─── */
+function ChatMessageItem({
+  message,
+  isAiResponding,
+  sentImagesMapRef
+}: {
+  message: ThreadMessage & { isLast?: boolean }
+  isAiResponding: boolean
+  sentImagesMapRef: React.MutableRefObject<Map<string, string>>
+}) {
+  const isUser = message.role === 'user'
+  const sentImageUrl = isUser ? sentImagesMapRef.current.get(message.id) : undefined
+
+  const assistantText = message.content
+    .filter(isTextPart)
+    .map(part => part.text.trim())
+    .join(' ')
+    .replace(/\n(\[.*?\]\(.*?\))/g, '\n\n$1')
+    .trim()
+
+  const showTypingAnimation = isAiResponding && !isUser && message.isLast && !assistantText
+
+  const timeString = message.createdAt
+    ? new Date(message.createdAt).toLocaleTimeString('vi-VN', {
+        hour: '2-digit',
+        minute: '2-digit'
+      })
+    : ''
+
+  const [copied, setCopied] = useState(false)
+
+  const handleCopy = () => {
+    if (!assistantText) return
+    navigator.clipboard.writeText(assistantText)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
+  }
+
+  return (
+    <MessagePrimitive.Root className={`mb-3 flex items-end ${isUser ? 'justify-end' : 'justify-start'}`}>
+      {!isUser ? (
+        <span className='mr-2 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue/15 text-[10px] font-bold text-blue dark:bg-blue/20'>
+          AI
+        </span>
+      ) : null}
+
+      <div className={`flex flex-col gap-1 ${isUser ? 'max-w-[75%] items-end' : 'max-w-[85%] items-start'}`}>
+        <div
+          className={`rounded-2xl px-3.5 py-2.5 text-sm leading-6 shadow-sm w-fit ${
+            isUser
+              ? 'rounded-br-md bg-blue text-white'
+              : 'rounded-bl-md border border-stroke bg-white text-body dark:border-strokedark dark:bg-meta-4 dark:text-bodydark'
+          }`}
+        >
+          {showTypingAnimation ? (
+            <span className='inline-flex items-center gap-2 text-xs'>
+              <span className='inline-flex items-center gap-1.5'>
+                <span className='h-2 w-2 animate-bounce rounded-full bg-blue [animation-delay:-0.32s]' />
+                <span className='h-2 w-2 animate-bounce rounded-full bg-blue [animation-delay:-0.16s]' />
+                <span className='h-2 w-2 animate-bounce rounded-full bg-blue' />
+              </span>
+              <span>AI đang trả lời...</span>
+            </span>
+          ) : (
+            <div className='prose prose-sm max-w-none prose-headings:font-semibold prose-p:my-1 prose-ul:my-2 prose-ol:my-2 prose-li:my-0 prose-a:text-blue prose-a:underline dark:prose-invert'>
+              {isUser ? (
+                <div>
+                  {sentImageUrl && (
+                    <div className='mb-2'>
+                      <img
+                        src={sentImageUrl}
+                        alt='Ảnh đính kèm'
+                        className='h-28 w-28 rounded-lg object-cover border border-white/30 shadow-sm'
+                      />
+                    </div>
+                  )}
+                  <span className='whitespace-pre-wrap'>{assistantText}</span>
+                </div>
+              ) : (
+                  <ReactMarkdown
+                  remarkPlugins={[remarkGfm]}
+                  components={{
+                    a: ({ node: _node, ...props }) => (
+                      <a
+                        {...props}
+                        target='_blank'
+                        rel='noopener noreferrer'
+                        className='text-blue hover:underline font-medium transition-colors'
+                      />
+                    ),
+                    strong: ({ node: _node, ...props }) => (
+                      <strong {...props} className='font-bold text-dark dark:text-white' />
+                    ),
+                    ul: ({ node: _node, ...props }) => <ul {...props} className='list-disc pl-5 my-2 space-y-1' />,
+                    ol: ({ node: _node, ...props }) => <ol {...props} className='list-decimal pl-5 my-2 space-y-1' />,
+                    li: ({ node: _node, ...props }) => <li {...props} className='leading-relaxed' />,
+                    p: ({ node: _node, ...props }) => <p {...props} className='my-2 leading-relaxed' />,
+                    hr: ({ node: _node, ...props }) => (
+                      <hr {...props} className='my-4 border-t border-blue/15 dark:border-strokedark' />
+                    ),
+                    img: ({ node: _node, ...props }) => (
+                      <a href={props.src} target='_blank' rel='noopener noreferrer' className='block my-2 w-max rounded-lg overflow-hidden border border-stroke dark:border-strokedark shadow-sm transition-transform hover:scale-[1.02]'>
+                        <img
+                          {...props}
+                          className='h-32 w-32 object-cover bg-white/50'
+                          loading='lazy'
+                        />
+                      </a>
+                    ),
+                    table: ({ node: _node, ...props }) => (
+                      <div className='w-full overflow-x-auto my-3'>
+                        <table {...props} className='w-full border-collapse border border-stroke text-left text-sm dark:border-strokedark' />
+                      </div>
+                    ),
+                    thead: ({ node: _node, ...props }) => <thead {...props} className='bg-gray-2 dark:bg-meta-4' />,
+                    th: ({ node: _node, ...props }) => <th {...props} className='border border-stroke px-3 py-2 font-semibold text-dark dark:border-strokedark dark:text-white' />,
+                    td: ({ node: _node, ...props }) => <td {...props} className='border border-stroke px-3 py-2 dark:border-strokedark' />,
+                  }}
+                >
+                  {assistantText || 'Không có nội dung phản hồi.'}
+                </ReactMarkdown>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Timestamp & Copy Button */}
+        <div className={`flex items-center gap-2 px-1 text-[10px] text-body/70 dark:text-bodydark/70 ${isUser ? 'justify-end' : 'justify-start'}`}>
+          {timeString && <span>{timeString}</span>}
+          {!isUser && assistantText && !showTypingAnimation && (
+            <button
+              type='button'
+              onClick={handleCopy}
+              className='flex items-center gap-1 transition hover:text-blue dark:hover:text-blue'
+              title='Copy tin nhắn'
+            >
+              {copied ? (
+                <>
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-3 w-3 text-green"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span className="text-green">Đã copy</span>
+                </>
+              ) : (
+                <>
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-3 w-3"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                  <span>Copy</span>
+                </>
+              )}
+            </button>
+          )}
+        </div>
+      </div>
+    </MessagePrimitive.Root>
+  )
+}
+
 export default function ProductChatWidget({ productId }: ProductChatWidgetProps) {
   const panelId = useId()
   const [open, setOpen] = useState(false)
@@ -158,6 +319,7 @@ export default function ProductChatWidget({ productId }: ProductChatWidgetProps)
 
   // Stable local conversation ID to persist session tracking if unstable_threadId is undefined
   const localConversationIdRef = useRef<string>('')
+
   if (!localConversationIdRef.current) {
     localConversationIdRef.current = `conv_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
   }
@@ -172,22 +334,80 @@ export default function ProductChatWidget({ productId }: ProductChatWidgetProps)
 
   const handleImageUpload = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
+
     if (!file) return
 
     if (!file.type.startsWith('image/')) {
       alert('Vui lòng chọn file ảnh (JPEG, PNG, GIF, WebP)')
-      return
+      
+return
     }
+
     if (file.size > 5 * 1024 * 1024) {
       alert('File ảnh không được vượt quá 5MB')
-      return
+      
+return
     }
 
     const previewUrl = URL.createObjectURL(file)
+
     setImagePreview(previewUrl)
     setSelectedImageFile(file)
 
     if (fileInputRef.current) fileInputRef.current.value = ''
+  }, [])
+
+  const [dragCounter, setDragCounter] = useState(0)
+  const isDragging = dragCounter > 0
+
+  const handleDragEnter = useCallback((e: React.DragEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+
+    if (e.dataTransfer.types && e.dataTransfer.types.includes('Files')) {
+      setDragCounter(prev => prev + 1)
+    }
+  }, [])
+
+  const handleDragLeave = useCallback((e: React.DragEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+
+    if (e.dataTransfer.types && e.dataTransfer.types.includes('Files')) {
+      setDragCounter(prev => Math.max(0, prev - 1))
+    }
+  }, [])
+
+  const handleDragOver = useCallback((e: React.DragEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+  }, [])
+
+  const handleDrop = useCallback((e: React.DragEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setDragCounter(0)
+
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      const file = e.dataTransfer.files[0]
+
+      if (!file.type.startsWith('image/')) {
+        alert('Vui lòng chọn file ảnh (JPEG, PNG, GIF, WebP)')
+        
+return
+      }
+
+      if (file.size > 5 * 1024 * 1024) {
+        alert('File ảnh không được vượt quá 5MB')
+        
+return
+      }
+
+      const previewUrl = URL.createObjectURL(file)
+
+      setImagePreview(previewUrl)
+      setSelectedImageFile(file)
+    }
   }, [])
 
   const clearImage = useCallback(() => {
@@ -205,12 +425,13 @@ export default function ProductChatWidget({ productId }: ProductChatWidgetProps)
   // mà không cần nằm trong useMemo dependency (tránh recreate adapter → reset thread)
   const selectedImageFileRef = useRef<File | null>(null)
   const imagePreviewRef = useRef<string | null>(null)
+
   selectedImageFileRef.current = selectedImageFile
   imagePreviewRef.current = imagePreview
 
   const modelAdapter = useMemo<ChatModelAdapter>(
     () => ({
-      async run({ messages, unstable_threadId }) {
+      async run({ messages, unstable_threadId: _unstable_threadId }) {
         const message = extractLastUserText(messages)
         const file = selectedImageFileRef.current
         const currentPreview = imagePreviewRef.current
@@ -238,6 +459,7 @@ export default function ProductChatWidget({ productId }: ProductChatWidgetProps)
 
         // Tạo AbortController mới cho mỗi request
         const controller = new AbortController()
+
         abortControllerRef.current = controller
 
         try {
@@ -259,7 +481,7 @@ export default function ProductChatWidget({ productId }: ProductChatWidgetProps)
           }
         } catch (error) {
           // Kiểm tra user đã huỷ request (qua signal hoặc error type từ axios)
-          if (controller.signal.aborted || (error && (error as any).name === 'CanceledError')) {
+          if (controller.signal.aborted || (error && (error as Error).name === 'CanceledError')) {
             return {
               content: [{ type: 'text', text: 'Đã huỷ yêu cầu. Vui lòng gửi câu hỏi mới.' }]
             }
@@ -267,7 +489,7 @@ export default function ProductChatWidget({ productId }: ProductChatWidgetProps)
 
           const messageText =
             error && typeof error === 'object' && 'response' in error
-              ? String((error as any).response?.data?.message || '')
+              ? String((error as { response?: { data?: { message?: string } } }).response?.data?.message || '')
               : ''
 
           return {
@@ -275,6 +497,7 @@ export default function ProductChatWidget({ productId }: ProductChatWidgetProps)
           }
         } finally {
           abortControllerRef.current = null
+
           // Delay tắt trạng thái responding để @assistant-ui/react kịp cập nhật nội dung trả về
           setTimeout(() => {
             setIsAiResponding(false)
@@ -303,8 +526,18 @@ export default function ProductChatWidget({ productId }: ProductChatWidgetProps)
         role='dialog'
         aria-labelledby={panelId}
         aria-hidden={!open}
+        onDragEnter={handleDragEnter}
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+        onDrop={handleDrop}
         className={`absolute bottom-[calc(100%+0.9rem)] right-0 flex h-[min(76dvh,42rem)] max-h-[calc(100dvh-10rem)] w-[min(calc(100vw-1rem),26rem)] origin-bottom-right flex-col overflow-hidden rounded-[1.25rem] border border-blue/20 bg-white shadow-[0_24px_70px_rgba(20,33,96,0.26)] transition-all duration-200 sm:h-[min(78vh,42rem)] dark:border-strokedark dark:bg-boxdark ${panelVisibilityClass} ${panelInteractionClass}`}
       >
+        {isDragging && (
+          <div className='absolute inset-0 z-50 flex flex-col items-center justify-center rounded-[1.25rem] bg-blue/10 backdrop-blur-sm border-2 border-dashed border-blue pointer-events-none'>
+            <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' className='h-10 w-10 text-blue mb-2 animate-bounce'><path d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/><polyline points='17 8 12 3 7 8'/><line x1='12' y1='3' x2='12' y2='15'/></svg>
+            <p className='text-sm font-semibold text-blue'>Thả ảnh vào đây để tải lên</p>
+          </div>
+        )}
         <AssistantRuntimeProvider runtime={runtime}>
           <ThreadPrimitive.Root className='relative flex h-full min-h-0 flex-col bg-[radial-gradient(circle_at_top_right,rgba(60,80,224,0.10),transparent_45%),linear-gradient(to_bottom,#ffffff,#f7f9ff)] dark:bg-boxdark'>
             <div className='flex items-center justify-between border-b border-blue/15 bg-white/95 px-4 py-3 backdrop-blur dark:border-strokedark dark:bg-boxdark/95'>
@@ -361,117 +594,13 @@ export default function ProductChatWidget({ productId }: ProductChatWidgetProps)
               </AuiIf>
 
               <ThreadPrimitive.Messages>
-                {({ message }) => {
-                  const isUser = message.role === 'user'
-
-                  // Look up sent image by message id
-                  const sentImageUrl = isUser ? sentImagesMapRef.current.get(message.id) : undefined
-
-                  const assistantText = message.content
-                    .filter(isTextPart)
-                    .map(part => part.text.trim())
-                    .join(' ')
-                    .replace(/\n(\[.*?\]\(.*?\))/g, '\n\n$1')
-                    .trim()
-
-                  const showTypingAnimation = isAiResponding && !isUser && message.isLast && !assistantText
-
-                  return (
-                    <MessagePrimitive.Root
-                      className={`mb-3 flex items-end ${isUser ? 'justify-end' : 'justify-start'}`}
-                    >
-                      {!isUser ? (
-                        <span className='mr-2 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue/15 text-[10px] font-bold text-blue dark:bg-blue/20'>
-                          AI
-                        </span>
-                      ) : null}
-
-                      <div
-                        className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-6 shadow-sm ${
-                          isUser
-                            ? 'rounded-br-md bg-blue text-white'
-                            : 'rounded-bl-md border border-stroke bg-white text-body dark:border-strokedark dark:bg-meta-4 dark:text-bodydark'
-                        }`}
-                      >
-                        {showTypingAnimation ? (
-                          <span className='inline-flex items-center gap-2 text-xs'>
-                            <span className='inline-flex items-center gap-1.5'>
-                              <span className='h-2 w-2 animate-bounce rounded-full bg-blue [animation-delay:-0.32s]' />
-                              <span className='h-2 w-2 animate-bounce rounded-full bg-blue [animation-delay:-0.16s]' />
-                              <span className='h-2 w-2 animate-bounce rounded-full bg-blue' />
-                            </span>
-                            <span>AI đang trả lời...</span>
-                          </span>
-                        ) : (
-                          <div className='prose prose-sm max-w-none prose-headings:font-semibold prose-p:my-1 prose-ul:my-2 prose-ol:my-2 prose-li:my-0 prose-a:text-blue prose-a:underline dark:prose-invert'>
-                            {isUser ? (
-                              <div>
-                                {/* Show attached image in user bubble */}
-                                {sentImageUrl && (
-                                  <div className='mb-2'>
-                                    <img
-                                      src={sentImageUrl}
-                                      alt='Ảnh đính kèm'
-                                      className='h-28 w-28 rounded-lg object-cover border border-white/30 shadow-sm'
-                                    />
-                                  </div>
-                                )}
-                                <span className='whitespace-pre-wrap'>{assistantText}</span>
-                              </div>
-                            ) : (
-                              <ReactMarkdown
-                                remarkPlugins={[remarkGfm]}
-                                components={{
-                                  a: ({ node, ...props }) => (
-                                    <a
-                                      {...props}
-                                      target='_blank'
-                                      rel='noopener noreferrer'
-                                      className='text-blue hover:underline font-medium transition-colors'
-                                    />
-                                  ),
-                                  strong: ({ node, ...props }) => (
-                                    <strong {...props} className='font-bold text-dark dark:text-white' />
-                                  ),
-                                  ul: ({ node, ...props }) => (
-                                    <ul {...props} className='list-disc pl-5 my-2 space-y-1' />
-                                  ),
-                                  ol: ({ node, ...props }) => (
-                                    <ol {...props} className='list-decimal pl-5 my-2 space-y-1' />
-                                  ),
-                                  li: ({ node, ...props }) => <li {...props} className='leading-relaxed' />,
-                                  p: ({ node, ...props }) => <p {...props} className='my-2 leading-relaxed' />,
-                                  hr: ({ node, ...props }) => (
-                                    <hr {...props} className='my-4 border-t border-blue/15 dark:border-strokedark' />
-                                  ),
-                                  img: ({ node, ...props }) => (
-                                    <a href={props.src} target='_blank' rel='noopener noreferrer' className='block my-2 w-max rounded-lg overflow-hidden border border-stroke dark:border-strokedark shadow-sm transition-transform hover:scale-[1.02]'>
-                                      <img
-                                        {...props}
-                                        className='h-32 w-32 object-cover bg-white/50'
-                                        loading='lazy'
-                                      />
-                                    </a>
-                                  ),
-                                  table: ({ node, ...props }) => (
-                                    <div className='w-full overflow-x-auto my-3'>
-                                      <table {...props} className='w-full border-collapse border border-stroke text-left text-sm dark:border-strokedark' />
-                                    </div>
-                                  ),
-                                  thead: ({ node, ...props }) => <thead {...props} className='bg-gray-2 dark:bg-meta-4' />,
-                                  th: ({ node, ...props }) => <th {...props} className='border border-stroke px-3 py-2 font-semibold text-dark dark:border-strokedark dark:text-white' />,
-                                  td: ({ node, ...props }) => <td {...props} className='border border-stroke px-3 py-2 dark:border-strokedark' />,
-                                }}
-                              >
-                                {assistantText || 'Không có nội dung phản hồi.'}
-                              </ReactMarkdown>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    </MessagePrimitive.Root>
-                  )
-                }}
+                {({ message }) => (
+                  <ChatMessageItem
+                    message={message}
+                    isAiResponding={isAiResponding}
+                    sentImagesMapRef={sentImagesMapRef}
+                  />
+                )}
               </ThreadPrimitive.Messages>
             </ThreadPrimitive.Viewport>
 
