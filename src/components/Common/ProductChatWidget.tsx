@@ -158,19 +158,30 @@ function CustomComposerInput({ selectedImageFile }: { selectedImageFile: File | 
 function ChatMessageItem({
   message,
   isAiResponding,
-  sentImagesMapRef
+  sentImagesMapRef,
+  streamingMessageId,
+  streamingText
 }: {
   message: ThreadMessage & { isLast?: boolean }
   isAiResponding: boolean
   sentImagesMapRef: React.MutableRefObject<Map<string, string>>
+  streamingMessageId: string | null
+  streamingText: string
 }) {
   const isUser = message.role === 'user'
   const sentImageUrl = isUser ? sentImagesMapRef.current.get(message.id) : undefined
 
-  const assistantText = message.content
-    .filter(isTextPart)
-    .map(part => part.text.trim())
-    .join(' ')
+  const isStreamingMessage = streamingMessageId && message.id === streamingMessageId
+
+  const rawText = isStreamingMessage
+    ? streamingText
+    : message.content
+        .filter(isTextPart)
+        .map(part => part.text.trim())
+        .join(' ')
+        .trim()
+
+  const assistantText = rawText
     .replace(/\n(\[.*?\]\(.*?\))/g, '\n\n$1')
     .trim()
 
@@ -341,6 +352,8 @@ export default function ProductChatWidget({ productId }: ProductChatWidgetProps)
   const panelId = useId()
   const [open, setOpen] = useState(false)
   const [isAiResponding, setIsAiResponding] = useState(false)
+  const [streamingText, setStreamingText] = useState('')
+  const [streamingMessageId, setStreamingMessageId] = useState<string | null>(null)
 
   // AbortController để huỷ request khi user click Cancel
   const abortControllerRef = useRef<AbortController | null>(null)
@@ -454,20 +467,27 @@ return
   const selectedImageFileRef = useRef<File | null>(null)
   const imagePreviewRef = useRef<string | null>(null)
 
+  // Ref để tránh race condition khi gửi nhiều tin nhắn liên tiếp trong lúc stream đang chạy
+  const currentRunIdRef = useRef<number>(0)
+
   selectedImageFileRef.current = selectedImageFile
   imagePreviewRef.current = imagePreview
 
   const modelAdapter = useMemo<ChatModelAdapter>(
     () => ({
-      async run({ messages, unstable_threadId: _unstable_threadId }) {
+      async *run(options: Parameters<NonNullable<ChatModelAdapter['run']>>[0]) {
+        const { messages } = options
+        const unstable_assistantMessageId = (options as { unstable_assistantMessageId?: string }).unstable_assistantMessageId
         const message = extractLastUserText(messages)
         const file = selectedImageFileRef.current
         const currentPreview = imagePreviewRef.current
 
         if (!message && !file) {
-          return {
+          yield {
             content: [{ type: 'text', text: 'Bạn chưa nhập nội dung hoặc chọn ảnh.' }]
           }
+
+          return
         }
 
         setIsAiResponding(true)
@@ -490,6 +510,9 @@ return
 
         abortControllerRef.current = controller
 
+        // Đánh dấu ID của lượt chạy hiện tại để tránh race condition
+        const runId = ++currentRunIdRef.current
+
         try {
           const response = await aiChatService.send(
             {
@@ -504,15 +527,47 @@ return
 
           const replyText = response.data?.reply?.trim() || 'Mình chưa có câu trả lời phù hợp lúc này.'
 
-          return {
-            content: [{ type: 'text', text: replyText }]
+          // Kích hoạt local streaming state cho UI
+          const targetMsgId = unstable_assistantMessageId || 'last-ai-msg'
+
+          setStreamingMessageId(targetMsgId)
+          setStreamingText('')
+
+          // Tách từ để thực hiện fake streaming thông minh thích ứng theo độ dài văn bản
+          const words = replyText.split(' ')
+          const wordCount = words.length
+
+          // Số lượng step tối thiểu là 15 và tối đa là 80 để cân bằng thời gian hiển thị
+          const stepsCount = Math.min(80, Math.max(15, Math.ceil(wordCount / 2)))
+          const wordsPerStep = Math.ceil(wordCount / stepsCount)
+          const delay = 20
+
+          let currentWordIndex = 0
+
+          while (currentWordIndex < wordCount) {
+            // Kiểm tra tín hiệu hủy bỏ hoặc race condition
+            if (controller.signal.aborted || runId !== currentRunIdRef.current) {
+              break
+            }
+
+            currentWordIndex += wordsPerStep
+            const accumulatedText = words.slice(0, currentWordIndex).join(' ')
+
+            setStreamingText(accumulatedText)
+
+            yield {
+              content: [{ type: 'text', text: accumulatedText }]
+            }
+            await new Promise((resolve) => setTimeout(resolve, delay))
           }
         } catch (error) {
           // Kiểm tra user đã huỷ request (qua signal hoặc error type từ axios)
           if (controller.signal.aborted || (error && (error as Error).name === 'CanceledError')) {
-            return {
+            yield {
               content: [{ type: 'text', text: 'Đã huỷ yêu cầu. Vui lòng gửi câu hỏi mới.' }]
             }
+
+            return
           }
 
           const messageText =
@@ -520,15 +575,24 @@ return
               ? String((error as { response?: { data?: { message?: string } } }).response?.data?.message || '')
               : ''
 
-          return {
+          console.error('[AI Chat Widget] Lỗi chat API:', error)
+
+          yield {
             content: [{ type: 'text', text: messageText || 'Xin lỗi, hệ thống tư vấn đang bận. Bạn thử lại sau vài giây nhé.' }]
           }
         } finally {
-          abortControllerRef.current = null
+          // Reset local streaming states chỉ khi đây là lượt chạy hiện tại (tránh ghi đè khi spam tin nhắn)
+          if (runId === currentRunIdRef.current) {
+            setStreamingMessageId(null)
+            setStreamingText('')
+            abortControllerRef.current = null
+          }
 
           // Delay tắt trạng thái responding để @assistant-ui/react kịp cập nhật nội dung trả về
           setTimeout(() => {
-            setIsAiResponding(false)
+            if (runId === currentRunIdRef.current) {
+              setIsAiResponding(false)
+            }
           }, 150)
         }
       }
@@ -627,6 +691,8 @@ return
                     message={message}
                     isAiResponding={isAiResponding}
                     sentImagesMapRef={sentImagesMapRef}
+                    streamingMessageId={streamingMessageId}
+                    streamingText={streamingText}
                   />
                 )}
               </ThreadPrimitive.Messages>
