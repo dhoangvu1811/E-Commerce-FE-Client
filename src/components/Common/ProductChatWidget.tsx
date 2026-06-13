@@ -12,6 +12,7 @@ import {
   MessagePrimitive,
   ThreadPrimitive,
   type ChatModelAdapter,
+  type ChatModelRunOptions,
   type ThreadMessage,
   useLocalRuntime,
   useComposerRuntime,
@@ -185,6 +186,8 @@ function ChatMessageItem({
     .replace(/\n(\[.*?\]\(.*?\))/g, '\n\n$1')
     .trim()
 
+  const isStreaming = !!streamingMessageId && !isUser
+
   const showTypingAnimation = isAiResponding && !isUser && message.isLast && !assistantText
 
   const timeString = message.createdAt
@@ -320,7 +323,7 @@ function ChatMessageItem({
           ) : (
             <>
               {timeString && <span>{timeString}</span>}
-              {assistantText && !showTypingAnimation && (
+              {assistantText && !showTypingAnimation && !isStreaming && (
                 <button
                   type='button'
                   onClick={handleCopy}
@@ -475,9 +478,8 @@ return
 
   const modelAdapter = useMemo<ChatModelAdapter>(
     () => ({
-      async *run(options: Parameters<NonNullable<ChatModelAdapter['run']>>[0]) {
-        const { messages } = options
-        const unstable_assistantMessageId = (options as { unstable_assistantMessageId?: string }).unstable_assistantMessageId
+      async *run(options: ChatModelRunOptions) {
+        const { messages, unstable_assistantMessageId } = options
         const message = extractLastUserText(messages)
         const file = selectedImageFileRef.current
         const currentPreview = imagePreviewRef.current
