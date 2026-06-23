@@ -70,7 +70,10 @@ export const productService = {
     const response = await axiosClient.get<SimilarProductResponse>(
       API_ENDPOINTS.PRODUCTS.SIMILAR(id),
       {
-        params
+        params: {
+          ...params,
+          _t: Date.now() // Bypass browser/CDN cache
+        }
       }
     )
 
