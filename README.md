@@ -30,6 +30,7 @@
 - [Available Scripts](#-available-scripts)
 - [E2E Testing](#-e2e-testing)
 - [Architecture & Data Flow](#-architecture--data-flow)
+- [Related Projects](#-related-projects)
 
 ---
 
@@ -381,3 +382,16 @@ Once logged in, the `SocketProvider` automatically establishes a bi-directional 
 - **Order status changes** triggered by admins immediately update customer catalogs and lists (`dispatch(fetchMyOrders)`).
 - **New notifications** are added into `notificationReducer` and pop-up as user toasts.
 - **Logout actions** automatically clean sockets, clean listener events, and reset Redux slices.
+
+---
+
+## 🔗 Related Projects
+
+Here are the related repositories in the NextCommerce ecosystem:
+
+- **[Storefront Client (clientEC)](https://github.com/dhoangvu1811/E-Commerce-FE-Client)**: Customer-facing storefront.
+- **[Admin Dashboard](https://github.com/dhoangvu1811/AdminDashboard)**: Back-office management dashboard.
+- **[Commerce API Backend](https://github.com/dhoangvu1811/Commerce-Api)**: Core REST API gateway.
+- **[Embeddings & Vector Search](https://github.com/dhoangvu1811/ecommerce-Embeddings)**: FastAPI-based microservice for semantic search.
+- **[Product Recommendation Service](https://github.com/dhoangvu1811/ECommerce-Recommendation)**: FastAPI microservice for personalized recommendations.
+
