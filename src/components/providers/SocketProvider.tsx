@@ -9,15 +9,7 @@
  * - Lắng nghe order events và hiển thị toast notification
  */
 
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-  useCallback,
-  type ReactNode
-} from 'react'
+import { createContext, useContext, useEffect, useRef, useState, useCallback, type ReactNode } from 'react'
 
 import axios from 'axios'
 import { io, type Socket } from 'socket.io-client'
@@ -58,11 +50,7 @@ export const useSocket = () => useContext(SocketContext)
  */
 const fetchFreshAccessToken = async (): Promise<string | null> => {
   try {
-    const res = await axios.post(
-      `${API_BASE_URL}/users/refresh-token`,
-      {},
-      { withCredentials: true }
-    )
+    const res = await axios.post(`${API_BASE_URL}/users/refresh-token`, {}, { withCredentials: true })
 
     return res.data?.data?.accessToken || null
   } catch {
@@ -74,11 +62,23 @@ const fetchFreshAccessToken = async (): Promise<string | null> => {
 export function SocketProvider({ children }: { children: ReactNode }) {
   const socketRef = useRef<Socket | null>(null)
   const retryCountRef = useRef(0)
+  const isConnectingRef = useRef(false)
+  const ordersRefreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const maxRetries = 3
   const dispatch = useAppDispatch()
   const [isConnected, setIsConnected] = useState(false)
 
-  const { isAuthenticated } = useAppSelector((state) => state.authReducer)
+  const { isAuthenticated } = useAppSelector(state => state.authReducer)
+
+  const scheduleOrdersRefresh = useCallback(() => {
+    if (ordersRefreshTimerRef.current) clearTimeout(ordersRefreshTimerRef.current)
+
+    ordersRefreshTimerRef.current = setTimeout(() => {
+      ordersRefreshTimerRef.current = null
+      dispatch(fetchMyOrders({ page: 1 }))
+    }, 300)
+  }, [dispatch])
 
   /**
    * Xử lý khi nhận event cập nhật trạng thái đơn hàng
@@ -87,9 +87,9 @@ export function SocketProvider({ children }: { children: ReactNode }) {
   const handleOrderStatusUpdated = useCallback(
     (_data: OrderStatusUpdatedPayload) => {
       // Refresh danh sách đơn hàng
-      dispatch(fetchMyOrders({ page: 1 }))
+      scheduleOrdersRefresh()
     },
-    [dispatch]
+    [scheduleOrdersRefresh]
   )
 
   /**
@@ -98,9 +98,9 @@ export function SocketProvider({ children }: { children: ReactNode }) {
    */
   const handlePaymentUpdated = useCallback(
     (_data: OrderPaymentUpdatedPayload) => {
-      dispatch(fetchMyOrders({ page: 1 }))
+      scheduleOrdersRefresh()
     },
-    [dispatch]
+    [scheduleOrdersRefresh]
   )
 
   /**
@@ -109,9 +109,9 @@ export function SocketProvider({ children }: { children: ReactNode }) {
    */
   const handleOrderCancelled = useCallback(
     (_data: OrderCancelledPayload) => {
-      dispatch(fetchMyOrders({ page: 1 }))
+      scheduleOrdersRefresh()
     },
-    [dispatch]
+    [scheduleOrdersRefresh]
   )
 
   /**
@@ -120,9 +120,9 @@ export function SocketProvider({ children }: { children: ReactNode }) {
    */
   const handleMarkPaid = useCallback(
     (_data: OrderMarkPaidPayload) => {
-      dispatch(fetchMyOrders({ page: 1 }))
+      scheduleOrdersRefresh()
     },
-    [dispatch]
+    [scheduleOrdersRefresh]
   )
 
   /**
@@ -172,93 +172,150 @@ export function SocketProvider({ children }: { children: ReactNode }) {
     // Tránh kết nối lại nếu đã có
     if (socketRef.current?.connected) return
 
+    let isDisposed = false
+
     /**
      * Refresh token trước → kết nối socket → nếu TOKEN_EXPIRED thì refresh và retry
      */
     const connectSocket = async () => {
-      // Lấy access token mới qua refresh endpoint
-      const freshToken = await fetchFreshAccessToken()
+      if (isDisposed || document.hidden || isConnectingRef.current || socketRef.current) return
 
-      // Nếu đã bị disconnect trong lúc chờ refresh, bỏ qua
-      if (socketRef.current?.connected) return
+      isConnectingRef.current = true
 
-      // Nếu không lấy được token → không kết nối
-      if (!freshToken) {
-        // eslint-disable-next-line no-console
-        console.warn('[Socket] Không lấy được access token, bỏ qua kết nối')
+      try {
+        // Lấy access token mới qua refresh endpoint
+        const freshToken = await fetchFreshAccessToken()
 
-        return
-      }
+        // Nếu tab đã ẩn hoặc socket khác kết nối trong lúc refresh, bỏ qua.
+        if (isDisposed || document.hidden || socketRef.current) return
 
-      const socket = io(SOCKET_URL, {
-        withCredentials: true,
-        transports: ['websocket', 'polling'],
-        autoConnect: true,
-
-        // Truyền token trực tiếp qua auth (không phụ thuộc cookie trong WS handshake)
-        auth: { token: freshToken },
-
-        // Tắt auto reconnect mặc định, tự xử lý retry với refresh token
-        reconnection: false
-      })
-
-      // ── Lắng nghe sự kiện ──
-      socket.on('connect', () => {
-        retryCountRef.current = 0
-        setIsConnected(true)
-        // eslint-disable-next-line no-console
-        console.log('[Socket] Connected:', socket.id)
-      })
-
-      socket.on('disconnect', (reason) => {
-        setIsConnected(false)
-        // eslint-disable-next-line no-console
-        console.log('[Socket] Disconnected:', reason)
-
-        // Nếu server ngắt (không phải do client disconnect), thử reconnect
-        if (reason === 'io server disconnect' || reason === 'transport close') {
-          setTimeout(() => {
-            if (retryCountRef.current < maxRetries) {
-              retryCountRef.current++
-              // eslint-disable-next-line no-console
-              console.log(`[Socket] Reconnecting... (${retryCountRef.current}/${maxRetries})`)
-              connectSocket()
-            }
-          }, 2000)
-        }
-      })
-
-      socket.on('connect_error', async (err) => {
-        // eslint-disable-next-line no-console
-        console.error('[Socket] Connection error:', err.message)
-
-        // Token hết hạn → refresh rồi thử lại
-        if (err.message === 'TOKEN_EXPIRED' && retryCountRef.current < maxRetries) {
-          retryCountRef.current++
+        // Nếu không lấy được token → không kết nối
+        if (!freshToken) {
           // eslint-disable-next-line no-console
-          console.log(`[Socket] Token expired, refreshing... (${retryCountRef.current}/${maxRetries})`)
+          console.warn('[Socket] Không lấy được access token, bỏ qua kết nối')
 
-          socket.disconnect()
-          socketRef.current = null
-
-          // Retry sẽ gọi lại connectSocket → fetchFreshAccessToken → auth.token mới
-          setTimeout(() => connectSocket(), 500)
+          return
         }
-      })
 
-      // ── Order lifecycle events ──
-      socket.on(SOCKET_EVENTS.ORDER_STATUS_UPDATED, handleOrderStatusUpdated)
-      socket.on(SOCKET_EVENTS.ORDER_PAYMENT_UPDATED, handlePaymentUpdated)
-      socket.on(SOCKET_EVENTS.ORDER_CANCELLED, handleOrderCancelled)
-      socket.on(SOCKET_EVENTS.ORDER_MARK_PAID, handleMarkPaid)
-      socket.on(SOCKET_EVENTS.NOTIFICATION_NEW, handleNewNotification)
+        const socket = io(SOCKET_URL, {
+          withCredentials: true,
+          transports: ['websocket'],
+          autoConnect: true,
 
-      socketRef.current = socket
+          // Truyền token trực tiếp qua auth (không phụ thuộc cookie trong WS handshake)
+          auth: { token: freshToken },
+
+          // Tắt auto reconnect mặc định, tự xử lý retry với refresh token
+          reconnection: false
+        })
+
+        socketRef.current = socket
+
+        // ── Lắng nghe sự kiện ──
+        socket.on('connect', () => {
+          retryCountRef.current = 0
+          setIsConnected(true)
+          // eslint-disable-next-line no-console
+          console.log('[Socket] Connected:', socket.id)
+        })
+
+        socket.on('disconnect', reason => {
+          setIsConnected(false)
+          // eslint-disable-next-line no-console
+          console.log('[Socket] Disconnected:', reason)
+
+          // Nếu server ngắt (không phải do client disconnect), thử reconnect
+          if (reason === 'io server disconnect' || reason === 'transport close') {
+            if (socketRef.current === socket) socketRef.current = null
+            socket.removeAllListeners()
+            if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current)
+            reconnectTimerRef.current = setTimeout(() => {
+              reconnectTimerRef.current = null
+
+              if (retryCountRef.current < maxRetries) {
+                retryCountRef.current++
+                // eslint-disable-next-line no-console
+                console.log(`[Socket] Reconnecting... (${retryCountRef.current}/${maxRetries})`)
+                connectSocket()
+              }
+            }, 2000)
+          }
+        })
+
+        socket.on('connect_error', async err => {
+          // eslint-disable-next-line no-console
+          console.error('[Socket] Connection error:', err.message)
+
+          socket.removeAllListeners()
+          socket.disconnect()
+          if (socketRef.current === socket) socketRef.current = null
+
+          // Token hết hạn → refresh rồi thử lại
+          if (err.message === 'TOKEN_EXPIRED' && retryCountRef.current < maxRetries) {
+            retryCountRef.current++
+            // eslint-disable-next-line no-console
+            console.log(`[Socket] Token expired, refreshing... (${retryCountRef.current}/${maxRetries})`)
+
+            // Retry sẽ gọi lại connectSocket → fetchFreshAccessToken → auth.token mới
+            if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current)
+            reconnectTimerRef.current = setTimeout(() => {
+              reconnectTimerRef.current = null
+              connectSocket()
+            }, 500)
+          }
+        })
+
+        // ── Order lifecycle events ──
+        socket.on(SOCKET_EVENTS.ORDER_STATUS_UPDATED, handleOrderStatusUpdated)
+        socket.on(SOCKET_EVENTS.ORDER_PAYMENT_UPDATED, handlePaymentUpdated)
+        socket.on(SOCKET_EVENTS.ORDER_CANCELLED, handleOrderCancelled)
+        socket.on(SOCKET_EVENTS.ORDER_MARK_PAID, handleMarkPaid)
+        socket.on(SOCKET_EVENTS.NOTIFICATION_NEW, handleNewNotification)
+      } finally {
+        isConnectingRef.current = false
+      }
     }
 
     connectSocket()
 
+    // Ngắt socket khi tab ẩn → giải phóng compute Render free.
+    // Kết nối lại khi tab hiện → trải nghiệm realtime vẫn đảm bảo khi đang dùng.
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        if (reconnectTimerRef.current) {
+          clearTimeout(reconnectTimerRef.current)
+          reconnectTimerRef.current = null
+        }
+
+        if (socketRef.current) {
+          socketRef.current.removeAllListeners()
+          socketRef.current.disconnect()
+          socketRef.current = null
+          setIsConnected(false)
+        }
+      } else {
+        if (!socketRef.current?.connected) {
+          connectSocket()
+        }
+      }
+    }
+
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+
     return () => {
+      isDisposed = true
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
+
+      if (ordersRefreshTimerRef.current) {
+        clearTimeout(ordersRefreshTimerRef.current)
+        ordersRefreshTimerRef.current = null
+      }
+
+      if (reconnectTimerRef.current) {
+        clearTimeout(reconnectTimerRef.current)
+        reconnectTimerRef.current = null
+      }
+
       if (socketRef.current) {
         socketRef.current.removeAllListeners()
         socketRef.current.disconnect()
